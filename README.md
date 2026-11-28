@@ -15,7 +15,7 @@ customer accounts belong to the separate store project.
 - The Next.js starter runs locally on Windows.
 - The repository is on GitHub and has been deployed to Vercel.
 - French LTR public pages and an interactive admin UI prototype are implemented
-  with fictional content and locally stored generated images. Database
+  with fictional editorial content, sourced trophy milestones and locally stored images. Database
   persistence and real admin authentication are planned.
 - The Vercel production branch and demo access settings still need to be
   recorded after verification.
@@ -141,3 +141,61 @@ The font files in `app/fonts/` come from Google Fonts and are distributed with t
 6. Obtain verified content and asset permissions, review public-launch privacy
    requirements, and prepare indexing and metadata for the approved domain.
 7. Add Arabic RTL and the independent store as separate subsequent scopes.
+
+
+## Navbar, news and trophy refresh
+
+- Sticky navbar combines the USMA crest with the wordmark, active-route
+  indicators, a compact scrolled state and an Escape-dismissable mobile menu.
+- A new generated stadium hero replaces the original sprite photograph.
+- Eight fictional news stories are available: one large lead story and seven
+  horizontally scrollable cards, with previous/next controls and touch scrolling.
+- The homepage and `/palmares` share an interactive trophy cabinet. Clicking,
+  tapping or pressing Enter/Space selects and illuminates a trophy; clicking it
+  again switches its light off. The selected story has a CAF source link.
+- Scroll reveals run once per route through IntersectionObserver and the Web
+  Animations API. Content remains visible without JavaScript. Reduced-motion
+  preferences disable reveals, transforms and smooth programmatic scrolling.
+- No dependency, credential, database change or production-setting change is needed.
+
+### Asset provenance
+
+`public/images/hero-tribunes.webp` was generated using the built-in OpenAI image
+creation tool. Prompt: cinematic photorealistic Algerian football supporters at
+blue hour, red/black flags and scarf, dark left area for headline, wide 16:9,
+no text or logos. It is fictional scenery, not a photo of a named stadium.
+
+`public/images/trophy-{domestic,confederation,supercup}.webp` were exported from
+one generated transparent product-art sheet. Prompt: three isolated metallic
+football cups, domestic silver handled cup, artistic CAF Confederation and
+Super Cup interpretations, red rim light, full objects, no text/logos. These
+are artistic interpretations, not exact official trophy reproductions.
+
+`public/images/usma-crest.png`: Wikimedia Commons, `USMAlger4Stars.png`, author
+YamiiDZ, file dated 10 November 2026, marked CC0 on its description page:
+https://commons.wikimedia.org/wiki/File:USMAlger4Stars.png
+This is a community-hosted crest rendition; replace with the club's supplied
+master artwork before an official release.
+
+CAF sources for the selected trophy editions (not an exhaustive honours list):
+- https://www.cafonline.com/fr/supercoupe/news/usm-alger-veut-creer-une-nouvelle-surprise-face-a-mamelodi-sundowns-en-totalenergies-caf-supercoupe-2026/
+- https://www.cafonline.com/fr/supercoupe/news/totalenergies-caf-supercoupe-lusm-alger-renverse-mamelodi-sundowns-et-decroche-un-deuxieme-sacre/
+
+Sponsor artwork remains pending. A 2026/27 kit report identifies Macron,
+Groupe Serport and realme; this is not a verified complete current sponsor roster:
+https://www.footyheadlines.com/7598979143/usm-alger-26-27-home-away-kits-released.html
+Use supplied SVG or transparent PNG brand masters rather than generated logos.
+
+### Review this change
+
+1. Open `/` on desktop and phone: crest, headline, score strip and menu fit.
+2. Press the news arrows or swipe: all seven secondary cards can be reached;
+   each story opens its own article. The archive shows eight demo stories.
+3. Open `/palmares`: select each trophy, see its light and matching story,
+   then select again to turn it off. Check Tab, Enter and Space as well.
+4. Scroll through the homepage and archive. Repeat with reduced motion enabled.
+5. Check links, long titles and image crops at 375px, 768px and 1440px widths.
+
+Manual next steps: approve the visuals and provide official sponsor/crest
+masters and real approved news photography. No `.env` or pgAdmin work is
+required for this visual change. Real data/admin integration remains pending.

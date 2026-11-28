@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import localFont from "next/font/local";
+import ScrollReveals from "@/components/scroll-reveals";
 import SiteHeader from "@/components/site-header";
 import "./globals.css";
 
@@ -41,9 +42,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Aller au contenu
         </a>
         <div className="prototype-notice">
-          Concept indépendant · Images générées, personnes et contenus fictifs
+          Concept indépendant · Actualités et joueurs fictifs · Illustrations générées
         </div>
         <SiteHeader />
+        <ScrollReveals />
         {children}
         <footer className="site-footer">
           <div className="wrap footer-grid">

@@ -1,24 +1,28 @@
 import Link from "next/link";
-import { stories, squad } from "@/lib/demo-content";
+import Image from "next/image";
+import NewsSpotlight from "@/components/news-spotlight";
+import TrophyExplorer from "@/components/trophy-explorer";
+import { squad } from "@/lib/demo-content";
 
 export default function Home() {
   return (
     <main id="main">
       <section className="hero" id="top" aria-labelledby="hero-title">
-        <div className="editorial-photo crowd hero-photo" aria-hidden="true" />
+        <Image className="hero-photo hero-new-photo" src="/images/hero-tribunes.webp" alt="" fill preload sizes="100vw" />
         <div className="wrap hero-copy">
-          <p className="eyebrow">La capitale a ses couleurs.</p>
+          <p className="eyebrow hero-kicker"><span /> ALGER. NOTRE VILLE. NOS COULEURS.</p>
           <h1 id="hero-title">
-            Rouge et noir,
+            Le cœur rouge.
             <br />
-            toute la ville.
+            <em>Le sang noir.</em>
           </h1>
           <p>
             Des tribunes au terrain, une passion qui traverse les générations.
           </p>
           <Link className="button" href="/actualites">
-            Au cœur du club
+            Vivre le club <span aria-hidden="true">↗</span>
           </Link>
+        <a className="hero-scroll" href="#actualites">Explorer <span aria-hidden="true">↓</span></a>
         </div>
         <span className="hero-credit">Image conceptuelle générée</span>
       </section>
@@ -70,27 +74,7 @@ export default function Home() {
             Toutes les actualités
           </Link>
         </div>
-        <div className="news-grid">
-          {stories.slice(0, 3).map((story, index) => (
-            <Link
-              href={`/actualites/${story.slug}`}
-              className={`news-card ${index === 0 ? "lead-story" : ""}`}
-              key={story.title}
-            >
-              <div
-                className={`editorial-photo ${story.image} news-photo`}
-                role="img"
-                aria-label={`Photographie conceptuelle — ${story.category}`}
-              />
-              <div className="card-body">
-                <p className="category">{story.category}</p>
-                <h3>{story.title}</h3>
-                <p className="muted">{story.description}</p>
-                <span className="small muted">Récit fictif · Édition démo</span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <NewsSpotlight />
       </section>
 
       <section
@@ -167,27 +151,12 @@ export default function Home() {
         id="palmares"
         aria-labelledby="trophy-title"
       >
-        <div className="wrap feature-grid">
-          <div className="feature-copy">
-            <p className="eyebrow">La mémoire rouge & noire</p>
-            <h2 id="trophy-title">
-              Les émotions
-              <br />
-              ont une forme.
-            </h2>
-            <p className="muted">
-              Un musée à imaginer, une histoire à documenter. Les trophées et
-              leurs récits prendront place ici, après vérification des sources.
-            </p>
-            <Link className="button outline light-button" href="/palmares">
-              Explorer le musée
-            </Link>
+        <div className="wrap">
+          <div className="section-heading">
+            <div><p className="eyebrow">La mémoire rouge & noire</p><h2 id="trophy-title">Des soirées. Des étoiles.</h2></div>
+            <Link className="text-link" href="/palmares">Entrer dans le musée ↗</Link>
           </div>
-          <div
-            className="editorial-photo trophy feature-photo"
-            role="img"
-            aria-label="Trophée fictif dans une vitrine aux reflets rouges"
-          />
+          <TrophyExplorer compact />
         </div>
       </section>
 

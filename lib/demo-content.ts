@@ -54,6 +54,55 @@ export const stories = [
       "La boutique indépendante accueillera les fiches produits et les informations de commande lorsqu’elle sera prête. Cet aperçu présente uniquement l’intention visuelle.",
     ],
   },
+  {
+    "slug": "au-bord-du-terrain",
+    "category": "Équipe première",
+    "title": "Au bord du terrain, au plus près du groupe.",
+    "description": "Les détails de la préparation se racontent à hauteur de pelouse.",
+    "image": "player",
+    "date": "Édition démo · 3 min de lecture",
+    "paragraphs": [
+      "Les détails de la préparation se racontent à hauteur de pelouse.",
+      "Ce récit est un exemple éditorial fictif. Les noms, les photographies et les informations seront validés avant publication officielle."
+    ]
+  },
+  {
+    "slug": "une-ville-en-rouge-et-noir",
+    "category": "Supporters",
+    "title": "Une ville qui porte ses couleurs.",
+    "description": "Des ruelles aux gradins, une promenade imaginaire dans Alger les jours de match.",
+    "image": "crowd",
+    "date": "Édition démo · 3 min de lecture",
+    "paragraphs": [
+      "Des ruelles aux gradins, une promenade imaginaire dans Alger les jours de match.",
+      "Ce récit est un exemple éditorial fictif. Les noms, les photographies et les informations seront validés avant publication officielle."
+    ]
+  },
+  {
+    "slug": "le-maillot-se-transmet",
+    "category": "Le club",
+    "title": "Le maillot se transmet, la passion reste.",
+    "description": "Les objets qui relient les générations de supporters.",
+    "image": "merchandise",
+    "date": "Édition démo · 3 min de lecture",
+    "paragraphs": [
+      "Les objets qui relient les générations de supporters.",
+      "Ce récit est un exemple éditorial fictif. Les noms, les photographies et les informations seront validés avant publication officielle."
+    ]
+  },
+  {
+    "slug": "la-prochaine-generation",
+    "category": "Équipe première",
+    "title": "La prochaine génération prend sa place.",
+    "description": "Une proposition de reportage sur la formation, le travail et les rêves.",
+    "image": "player",
+    "date": "Édition démo · 3 min de lecture",
+    "paragraphs": [
+      "Une proposition de reportage sur la formation, le travail et les rêves.",
+      "Ce récit est un exemple éditorial fictif. Les noms, les photographies et les informations seront validés avant publication officielle."
+    ]
+  },
+
 ];
 export const squad = [
   {
@@ -154,19 +203,7 @@ export const historyChapters = [
   },
 ];
 export const trophyStories = [
-  {
-    label: "Championnat",
-    title: "Une saison de caractère.",
-    text: "Un espace pour présenter les titres nationaux, les saisons et les archives associées, une fois les données validées.",
-  },
-  {
-    label: "Coupe nationale",
-    title: "Un trophée, mille souvenirs.",
-    text: "Une finale se raconte par ses images, son déroulement et les voix des tribunes. Cette fiche donne la forme du futur musée.",
-  },
-  {
-    label: "Parcours continental",
-    title: "Alger au-delà des frontières.",
-    text: "Les déplacements et les grandes soirées continentales auront leur place dans cette collection de récits documentés.",
-  },
+  { label: "Coupe d’Algérie", title: "La coupe, une histoire de caractère.", years: "Éditions 2025 · 2026", image: "domestic", text: "Deux victoires consécutives en Coupe d’Algérie, documentées par la CAF. Une place à part dans la mémoire des tribunes.", source: "https://www.cafonline.com/fr/supercoupe/news/usm-alger-veut-creer-une-nouvelle-surprise-face-a-mamelodi-sundowns-en-totalenergies-caf-supercoupe-2026/" },
+  { label: "Coupe de la Confédération", title: "Alger rayonne sur le continent.", years: "Éditions 2023 · 2026", image: "confederation", text: "Les Rouge et Noir inscrivent leur nom au palmarès continental en 2023 puis en 2026. Deux campagnes, une même ferveur.", source: "https://www.cafonline.com/fr/supercoupe/news/usm-alger-veut-creer-une-nouvelle-surprise-face-a-mamelodi-sundowns-en-totalenergies-caf-supercoupe-2026/" },
+  { label: "Supercoupe de la CAF", title: "Les grandes nuits laissent une étoile.", years: "Éditions 2023 · 2026", image: "supercup", text: "Après le succès de 2023 face à Al Ahly, l’USMA remporte la Supercoupe 2026 face à Mamelodi Sundowns. Des souvenirs à partager.", source: "https://www.cafonline.com/fr/supercoupe/news/totalenergies-caf-supercoupe-lusm-alger-renverse-mamelodi-sundowns-et-decroche-un-deuxieme-sacre/" },
 ];

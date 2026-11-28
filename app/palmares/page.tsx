@@ -5,8 +5,8 @@ export default function TrophiesPage() {
   return (
     <main id="main" className="wrap page-content">
       <PageHeading
-        title="Les émotions ont une forme."
-        description="Le futur musée des titres et des grandes soirées. Une direction visuelle, sans affirmation historique non vérifiée."
+        title="Le rouge. Le noir. L’or."
+        description="Les grandes soirées prennent la lumière. Explorez une sélection de conquêtes de l’USMA, avec des récits sourcés et des illustrations conceptuelles."
       />
       <TrophyExplorer />
     </main>
