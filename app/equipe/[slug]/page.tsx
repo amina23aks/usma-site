@@ -1,30 +1,27 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { squad } from "@/lib/demo-content";
 export function generateStaticParams() {
-  return squad.map((player) => ({ slug: player.slug }));
+    return squad.map((player) => ({ slug: player.slug }));
 }
-export default async function PlayerPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
+export default async function PlayerPage({ params, }: {
+    params: Promise<{
+        slug: string;
+    }>;
 }) {
-  const { slug } = await params;
-  const player = squad.find((item) => item.slug === slug);
-  if (!player) notFound();
-  return (
-    <main id="main" className="wrap page-content">
+    const { slug } = await params;
+    const player = squad.find((item) => item.slug === slug);
+    if (!player)
+        notFound();
+    return (<main id="main" className="wrap page-content">
       <div className="breadcrumbs">
         <Link href="/equipe">Équipe</Link>
         <span>/</span>
         <span>{player.name}</span>
       </div>
       <div className="profile-grid">
-        <div
-          className="editorial-photo player profile-photo"
-          role="img"
-          aria-label="Portrait fictif généré pour la démonstration"
-        />
+        <div className="profile-photo profile-team-shot"><Image src="/images/team-tunnel.webp" alt="Portrait illustratif du joueur, personnage fictif" fill style={{ objectFit: "cover", objectPosition: ["32%", "58%", "87%", "100%"][squad.indexOf(player)] }} sizes="(max-width:600px) 100vw, 50vw"/></div>
         <div>
           <p className="eyebrow red">Équipe première · Profil fictif</p>
           <span className="profile-number">{player.number}</span>
@@ -54,6 +51,5 @@ export default async function PlayerPage({
           </Link>
         </div>
       </div>
-    </main>
-  );
+    </main>);
 }

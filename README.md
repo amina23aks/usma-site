@@ -15,7 +15,7 @@ customer accounts belong to the separate store project.
 - The Next.js starter runs locally on Windows.
 - The repository is on GitHub and has been deployed to Vercel.
 - French LTR public pages and an interactive admin UI prototype are implemented
-  with fictional editorial content, sourced trophy milestones and locally stored images. Database
+  with fictional editorial/player content, sourced honours/history and locally stored images. Database
   persistence and real admin authentication are planned.
 - The Vercel production branch and demo access settings still need to be
   recorded after verification.
@@ -102,9 +102,9 @@ See `AGENTS.md` for implementation and handoff instructions.
 - `/actualites` and `/actualites/[slug]`: category filtering and article layouts.
 - `/matchs` and `/matchs/[slug]`: fixtures, results, and match detail pages.
 - `/equipe` and `/equipe/[slug]`: squad groups and player profiles.
-- `/histoire`: selectable editorial chapters.
-- `/palmares`: selectable trophy categories with conceptual descriptions.
-- `/partenaires`: neutral sponsor presentation.
+- `/histoire`: sourced dated chapters and an interactive visual timeline.
+- `/palmares`: seven senior honour categories, complete year register and expandable stories.
+- `/partenaires`: sourced SERPORT, Macron and realme logo presentation.
 - `/boutique`: merchandise preview and an explicit unavailable-store state.
 - `/contact`: local form validation and a simulated confirmation.
 - `/admin`: explicitly public UI prototype with local article editing,
@@ -143,59 +143,90 @@ The font files in `app/fonts/` come from Google Fonts and are distributed with t
 7. Add Arabic RTL and the independent store as separate subsequent scopes.
 
 
-## Navbar, news and trophy refresh
+## Current visual refinement
 
-- Sticky navbar combines the USMA crest with the wordmark, active-route
-  indicators, a compact scrolled state and an Escape-dismissable mobile menu.
-- A new generated stadium hero replaces the original sprite photograph.
-- Eight fictional news stories are available: one large lead story and seven
-  horizontally scrollable cards, with previous/next controls and touch scrolling.
-- The homepage and `/palmares` share an interactive trophy cabinet. Clicking,
-  tapping or pressing Enter/Space selects and illuminates a trophy; clicking it
-  again switches its light off. The selected story has a CAF source link.
-- Scroll reveals run once per route through IntersectionObserver and the Web
-  Animations API. Content remains visible without JavaScript. Reduced-motion
-  preferences disable reveals, transforms and smooth programmatic scrolling.
-- No dependency, credential, database change or production-setting change is needed.
+The latest design uses a warm-white navbar with a larger crest, active links
+and a hover glow. The owner-requested top banner, navbar wordmark, right-hand
+fixture CTA and default `USM Alger · Concept` page label have been removed.
+A discreet footer explains the illustrative editorial/player/product content.
 
-### Asset provenance
+News: one large latest editorial selection on the left, three smaller stories
+on the right, and four additional compact stories in a horizontal rail. The
+content is still fictional; no publication timestamps or real-time feed exist.
 
-`public/images/hero-tribunes.webp` was generated using the built-in OpenAI image
-creation tool. Prompt: cinematic photorealistic Algerian football supporters at
-blue hour, red/black flags and scarf, dark left area for headline, wide 16:9,
-no text or logos. It is fictional scenery, not a photo of a named stadium.
+Honours: `/palmares` and the homepage offer seven senior-men's categories,
+all recorded winning editions/seasons, and a `+` disclosure that illuminates
+the selected object and opens the story to its right (below on small phones).
+The complete register separates four D2/group first places from major honours.
+There are 25 listed major honours and four D2/group first places as of the
+research date, 28 November 2026. Youth, friendly and regional competitions
+are outside this register. Every category carries its source URL in
+`lib/club-content.ts`. Trophy shapes remain artistic interpretations.
 
-`public/images/trophy-{domestic,confederation,supercup}.webp` were exported from
-one generated transparent product-art sheet. Prompt: three isolated metallic
-football cups, domestic silver handled cup, artistic CAF Confederation and
-Super Cup interpretations, red rim light, full objects, no text/logos. These
-are artistic interpretations, not exact official trophy reproductions.
+The team has a new campaign photograph, position filters and a shared layout
+for illustrative player profiles. History now has a Casbah-led hero and seven
+selectable dated chapters with sources. The shop presents two distinct generated
+jersey concepts with expandable descriptions; there is no checkout or stock.
 
-`public/images/usma-crest.png`: Wikimedia Commons, `USMAlger4Stars.png`, author
-YamiiDZ, file dated 10 November 2026, marked CC0 on its description page:
+The partner strip uses original files for SERPORT, Macron and realme in a
+monochrome presentation. These are the partners supported by the researched
+2026/27 kit and partnership reports, not a guaranteed complete sponsor roster.
+The footer includes club social profile links, the Omar-Hamadi address and a
+map link, plus the Stade du 5-Juillet landmark. A current general club phone
+number was not reliably confirmed and has not been published. Social profile
+ownership and the final sponsor roster should be confirmed with the club.
+
+### Assets and sources
+
+All new raster concept artwork was created using the built-in OpenAI image
+generator, then exported as local WebP assets:
+
+- `jersey-home.webp`, `jersey-away.webp`: separate ecommerce photographs of
+  conceptual red/black and ivory USMA supporter jerseys, supplied crest as
+  reference, realistic fabric, warm seamless backdrop, no sponsor claims.
+- `team-tunnel.webp`: four distinct fictional adult footballers in coordinated
+  red/black kits, stadium tunnel, dramatic sidelight, wide editorial frame.
+- `history-casbah.webp`: symbolic contemporary Casbah alley, scarf and football,
+  warm stone textures and Mediterranean light; not an archival photograph.
+- `trophy-{league,national-super,arab,division-two}.webp`: artistic metallic
+  trophy interpretations, generated on one transparent four-cell sheet and
+  exported individually. Existing domestic/CAF trophy artwork is reused.
+
+Original partner artwork:
+- SERPORT: https://g-serport.dz/storage/serport-1.png
+- Macron: https://commons.wikimedia.org/wiki/File:Macron_SPA_(2019)_logo.svg
+- realme: https://commons.wikimedia.org/wiki/File:Realme_2024_logo.svg
+
+Partnership evidence:
+- https://www.footyheadlines.com/7598979143/usm-alger-26-27-home-away-kits-released.html
+- https://infosport.dz/realme-nouveau-sponsor-de-lusma/
+
+Historical sources include CAF, UAFA, Radio Algérienne, RSSSF and the documented
+D2 register. Each honour and timeline chapter exposes its source link.
+The public 2026 club procurement notice used for the headquarters address is:
+https://web-staging.dztenders.com/en/archive/395380/selection-dune-agence-de-voyages-chargee-dachat-et-reservations-dhebergement-et-billet-davion/
+
+The existing crest remains the community-hosted CC0 rendition by YamiiDZ:
 https://commons.wikimedia.org/wiki/File:USMAlger4Stars.png
-This is a community-hosted crest rendition; replace with the club's supplied
-master artwork before an official release.
+Replace concept photographs, crest and product mockups with approved club
+masters before presenting them as official media or selling actual products.
 
-CAF sources for the selected trophy editions (not an exhaustive honours list):
-- https://www.cafonline.com/fr/supercoupe/news/usm-alger-veut-creer-une-nouvelle-surprise-face-a-mamelodi-sundowns-en-totalenergies-caf-supercoupe-2026/
-- https://www.cafonline.com/fr/supercoupe/news/totalenergies-caf-supercoupe-lusm-alger-renverse-mamelodi-sundowns-et-decroche-un-deuxieme-sacre/
+### Verification and owner review
 
-Sponsor artwork remains pending. A 2026/27 kit report identifies Macron,
-Groupe Serport and realme; this is not a verified complete current sponsor roster:
-https://www.footyheadlines.com/7598979143/usm-alger-26-27-home-away-kits-released.html
-Use supplied SVG or transparent PNG brand masters rather than generated logos.
+ESLint, TypeScript and the production build pass. HTML checks cover 27 concrete
+pages: one H1, noindex, unique IDs, valid internal routes and image references.
+Production HTTP checks verify nine routes return 200 and an unknown route 404.
+Interactive visual QA remains pending when the protected Vercel Preview cannot
+be opened by the agent and the local browser relay is unavailable. No automated
+security claims are made by these presentation checks.
 
-### Review this change
+1. At 375px and desktop width, review the larger crest, menu, hero and news grid.
+2. On `/palmares`, select every competition, inspect its years, press `+`,
+   then choose an edition. The object lights up and its story appears alongside.
+3. On `/histoire`, choose dates and use previous/next. Review the new imagery.
+4. Filter `/equipe` by position and open a profile. Check portraits and long text.
+5. Open the two shop model descriptions, sponsor links, social links and map.
+   Repeat navigation with Tab/Enter and reduced motion enabled.
 
-1. Open `/` on desktop and phone: crest, headline, score strip and menu fit.
-2. Press the news arrows or swipe: all seven secondary cards can be reached;
-   each story opens its own article. The archive shows eight demo stories.
-3. Open `/palmares`: select each trophy, see its light and matching story,
-   then select again to turn it off. Check Tab, Enter and Space as well.
-4. Scroll through the homepage and archive. Repeat with reduced motion enabled.
-5. Check links, long titles and image crops at 375px, 768px and 1440px widths.
-
-Manual next steps: approve the visuals and provide official sponsor/crest
-masters and real approved news photography. No `.env` or pgAdmin work is
-required for this visual change. Real data/admin integration remains pending.
+No `.env`, database migration or pgAdmin work is required. The owner reviews
+the branch Preview and merges the PR. Production/access settings are unchanged.

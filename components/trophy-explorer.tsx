@@ -1,28 +1,43 @@
 "use client";
-import { useId, useState, type PointerEvent } from "react";
-import { trophyStories } from "@/lib/demo-content";
-export default function TrophyExplorer({ compact = false }: { compact?: boolean }) {
-  const [selected, setSelected] = useState<number | null>(1);
-  const panelId = useId();
-  const trophy = selected === null ? null : trophyStories[selected];
-  function light(event: PointerEvent<HTMLButtonElement>) {
-    if (event.pointerType !== "mouse") return;
-    const box = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--light-x", `${(event.clientX - box.left) / box.width * 100}%`);
-    event.currentTarget.style.setProperty("--light-y", `${(event.clientY - box.top) / box.height * 100}%`);
-  }
-  return <div className={`museum-gallery ${compact ? "compact-museum" : ""}`}>
-    <p className="museum-instruction">Touchez un trophée. Faites revivre la lumière.</p>
-    <div className="museum-cards" role="group" aria-label="Éclairer un trophée du musée">
-      {trophyStories.map((item, index) => <button key={item.label} type="button" className={`museum-card ${selected === index ? "is-lit" : ""}`} aria-pressed={selected === index} aria-controls={panelId} onPointerMove={light} onClick={() => setSelected(selected === index ? null : index)}>
-        <span className="trophy-halo" aria-hidden="true" /><span className={`museum-object ${item.image}`} aria-hidden="true" />
-        <span className="museum-card-copy"><span className="museum-card-number">0{index + 1}</span><strong>{item.label}</strong><span>{item.years}</span></span>
-        <span className="museum-toggle" aria-hidden="true">{selected === index ? "−" : "+"}</span>
-      </button>)}
+import Image from "next/image";
+import { useId, useState } from "react";
+import { honours } from "@/lib/club-content";
+export default function TrophyExplorer({ compact = false }: {
+    compact?: boolean;
+}) {
+    const [selected, setSelected] = useState(1);
+    const [expanded, setExpanded] = useState(false);
+    const [edition, setEdition] = useState<string | null>(null);
+    const panelId = useId();
+    const trophy = honours[selected];
+    const year = edition ?? trophy.years[trophy.years.length - 1];
+    return <div className={`honours-explorer ${compact ? "honours-compact" : ""}`}>
+    <div className="honours-tabs" role="group" aria-label="Choisir une compétition">
+      {honours.map((item, index) => <button key={item.id} type="button" aria-pressed={selected === index} onClick={() => { setSelected(index); setEdition(null); setExpanded(false); }}><span>{item.years.length}</span>{item.short}</button>)}
     </div>
-    <div id={panelId} className="museum-story" aria-live="polite" aria-atomic="true">
-      {trophy ? <><div><p className="eyebrow">{trophy.years}</p><h3>{trophy.title}</h3></div><p>{trophy.text} <a href={trophy.source} target="_blank" rel="noreferrer">Source : CAF ↗</a></p></> : <p>Sélectionnez une coupe pour découvrir son récit.</p>}
-    </div>
-    <p className="museum-credit">Illustrations générées : interprétations artistiques, formes non contractuelles. Sélection de titres documentés, palmarès non exhaustif.</p>
+    <section className={`honours-stage ${expanded ? "is-open" : ""}`}>
+      <div className="honours-art" key={trophy.id}>
+        <span className="honours-ring" aria-hidden="true"/>
+        <span className="honours-art-count" aria-hidden="true">{String(trophy.years.length).padStart(2, "0")}</span>
+        <Image className="honours-cup" src={`/images/trophy-${trophy.image}.webp`} alt={`Interprétation artistique du trophée : ${trophy.label}`} width={500} height={600}/>
+        <span className="honours-art-caption">{trophy.scope}</span>
+      </div>
+      <div className="honours-description">
+        <p className="eyebrow">La collection / {String(selected + 1).padStart(2, "0")}</p>
+        <div className="honours-title-row"><h3>{trophy.label}</h3><button className="honours-plus" type="button" aria-expanded={expanded} aria-controls={panelId} aria-label={`${expanded ? "Fermer" : "Lire"} l’histoire : ${trophy.label}`} onClick={() => setExpanded(!expanded)}>{expanded ? "−" : "+"}</button></div>
+        <p className="honours-count">{trophy.years.length} {trophy.id === "division-deux" ? "premières places" : trophy.years.length > 1 ? "titres remportés" : "titre remporté"}</p>
+        <div className="honours-years" role="group" aria-label="Éditions victorieuses">
+          {trophy.years.map((value) => <button key={value} type="button" aria-pressed={value === year} onClick={() => { setEdition(value); setExpanded(true); }}>{value}</button>)}
+        </div>
+        <p className="honours-invitation">Chaque année, un souvenir. Ouvrez le récit avec +.</p>
+        <div id={panelId} className="honours-story" hidden={!expanded} aria-live="polite">
+          <p className="eyebrow">Édition {year}</p><h4>{trophy.title}</h4><p>{trophy.text}</p>
+          {year === trophy.highlight && <p className="honours-moment">{trophy.moment}</p>}
+          <a href={trophy.source} target="_blank" rel="noreferrer">{trophy.sourceLabel} ↗</a>
+        </div>
+      </div>
+    </section>
+    {!compact && <div className="honours-register"><div><p className="eyebrow">Le registre</p><h2>Toutes les années de victoire.</h2></div><div>{honours.map(item => <div className="honours-register-row" key={item.id}><strong>{item.label} <span>({item.years.length})</span></strong><p>{item.years.join(" · ")}</p></div>)}</div></div>}
+    <p className="honours-note">Équipe masculine senior · Années d’édition pour les coupes, saisons pour les championnats. D2 présentée séparément. Visuels artistiques des trophées.</p>
   </div>;
 }

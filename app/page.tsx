@@ -2,13 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import NewsSpotlight from "@/components/news-spotlight";
 import TrophyExplorer from "@/components/trophy-explorer";
-import { squad } from "@/lib/demo-content";
-
+import SquadShowcase from "@/components/squad-showcase";
+import ProductShowcase from "@/components/product-showcase";
+import PartnerStrip from "@/components/partner-strip";
 export default function Home() {
-  return (
-    <main id="main">
+    return (<main id="main">
       <section className="hero" id="top" aria-labelledby="hero-title">
-        <Image className="hero-photo hero-new-photo" src="/images/hero-tribunes.webp" alt="" fill preload sizes="100vw" />
+        <Image className="hero-photo hero-new-photo" src="/images/hero-tribunes.webp" alt="" fill preload sizes="100vw"/>
         <div className="wrap hero-copy">
           <p className="eyebrow hero-kicker"><span /> ALGER. NOTRE VILLE. NOS COULEURS.</p>
           <h1 id="hero-title">
@@ -27,11 +27,7 @@ export default function Home() {
         <span className="hero-credit">Image conceptuelle générée</span>
       </section>
 
-      <section
-        className="wrap match-section"
-        id="matchs"
-        aria-label="Résultats et prochaines rencontres de démonstration"
-      >
+      <section className="wrap match-section" id="matchs" aria-label="Résultats et prochaines rencontres de démonstration">
         <div className="match-strip">
           <article>
             <p className="category">
@@ -60,11 +56,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section
-        className="section wrap"
-        id="actualites"
-        aria-labelledby="news-title"
-      >
+      <section className="section wrap" id="actualites" aria-labelledby="news-title">
         <div className="section-heading">
           <div>
             <p className="eyebrow red">Dans la vie du club</p>
@@ -77,11 +69,7 @@ export default function Home() {
         <NewsSpotlight />
       </section>
 
-      <section
-        className="section dark-section"
-        id="equipe"
-        aria-labelledby="squad-title"
-      >
+      <section className="section dark-section" id="equipe" aria-labelledby="squad-title">
         <div className="wrap">
           <div className="section-heading">
             <div>
@@ -92,79 +80,28 @@ export default function Home() {
               Tout l’effectif
             </Link>
           </div>
-          <div className="squad-grid">
-            {squad.map((player) => (
-              <Link
-                className="player-card"
-                key={player.number}
-                href={`/equipe/${player.slug}`}
-              >
-                <div
-                  className="editorial-photo player player-photo"
-                  role="img"
-                  aria-label="Portrait fictif généré pour le concept"
-                >
-                  <span className="shirt-number">{player.number}</span>
-                </div>
-                <div className="player-copy">
-                  <h3>{player.name}</h3>
-                  <p className="small muted">{player.position}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <SquadShowcase compact/>
         </div>
       </section>
 
-      <section
-        className="section wrap"
-        id="histoire"
-        aria-labelledby="history-title"
-      >
-        <div className="feature-grid">
-          <div
-            className="editorial-photo crowd archive-photo"
-            role="img"
-            aria-label="Tribunes conceptuelles en noir et blanc"
-          />
-          <div className="feature-copy">
-            <p className="eyebrow red">Histoire & transmission</p>
-            <h2 id="history-title">
-              Bien plus
-              <br />
-              que des souvenirs.
-            </h2>
-            <p className="muted">
-              Des quartiers aux tribunes, les couleurs se portent et la passion
-              se transmet. Un espace pour raconter les grandes périodes du club
-              avec des archives et des témoignages vérifiés.
-            </p>
-            <Link className="button outline" href="/histoire">
-              Explorer notre histoire
-            </Link>
-          </div>
+      <section className="section wrap" id="histoire" aria-labelledby="history-title">
+        <div className="home-history-spread">
+          <div className="home-history-image"><Image src="/images/history-casbah.webp" alt="Évocation générée de la Casbah et des couleurs du club" fill sizes="(max-width: 800px) 100vw, 55vw"/><span>1937</span></div>
+          <div className="home-history-copy"><p className="eyebrow red">Notre histoire a une adresse.</p><h2 id="history-title">Alger dans<br />la peau.</h2><p>Une ville, des générations et des souvenirs qui nous relient. Des origines aux conquêtes, parcourez les grandes dates du club.</p><Link className="text-link" href="/histoire">Remonter le fil ↗</Link></div>
         </div>
       </section>
 
-      <section
-        className="section dark-section"
-        id="palmares"
-        aria-labelledby="trophy-title"
-      >
+      <section className="section dark-section" id="palmares" aria-labelledby="trophy-title">
         <div className="wrap">
           <div className="section-heading">
             <div><p className="eyebrow">La mémoire rouge & noire</p><h2 id="trophy-title">Des soirées. Des étoiles.</h2></div>
             <Link className="text-link" href="/palmares">Entrer dans le musée ↗</Link>
           </div>
-          <TrophyExplorer compact />
+          <TrophyExplorer compact/>
         </div>
       </section>
 
-      <section
-        className="section wrap"
-        id="boutique"
-        aria-labelledby="shop-title"
-      >
+      <section className="section wrap" id="boutique" aria-labelledby="shop-title">
         <div className="section-heading">
           <div>
             <p className="eyebrow red">Porter les couleurs</p>
@@ -178,49 +115,12 @@ export default function Home() {
             Découvrir la sélection
           </Link>
         </div>
-        <div className="product-grid">
-          {[
-            "Le maillot essentiel",
-            "L’écharpe des tribunes",
-            "La collection supporter",
-          ].map((name) => (
-            <article className="product-card" key={name}>
-              <div
-                className="editorial-photo merchandise product-photo"
-                role="img"
-                aria-label="Composition conceptuelle d’un maillot rouge et noir et d’une écharpe"
-              />
-              <div className="card-body">
-                <p className="category">Collection concept</p>
-                <h3>{name}</h3>
-                <p className="small muted">
-                  Boutique à venir · Visuel de démonstration
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
+        <ProductShowcase />
       </section>
 
-      <section
-        className="partners-section wrap"
-        id="partenaires"
-        aria-labelledby="partners-title"
-      >
+      <section className="partners-section wrap" id="partenaires" aria-labelledby="partners-title">
         <h2 id="partners-title">L’aventure se partage.</h2>
-        <p className="muted">
-          Emplacements de partenaires en attente d’approbation.
-        </p>
-        <div className="partner-grid">
-          {["Partenaire A", "Partenaire B", "Partenaire C", "Partenaire D"].map(
-            (name) => (
-              <div className="partner-placeholder" key={name}>
-                {name}
-              </div>
-            ),
-          )}
-        </div>
+        <PartnerStrip />
       </section>
-    </main>
-  );
+    </main>);
 }
