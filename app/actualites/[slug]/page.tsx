@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { getArticleMedia } from "@/lib/article-media";
 import { notFound } from "next/navigation";
 import { stories } from "@/lib/demo-content";
 import { StoryCard } from "@/components/editorial";
@@ -13,6 +15,8 @@ export default async function ArticlePage({
   const { slug } = await params;
   const story = stories.find((item) => item.slug === slug);
   if (!story) notFound();
+  const media = getArticleMedia(story.image);
+  const portrait = media.image.height > media.image.width;
   return (
     <main id="main" className="wrap page-content">
       <div className="breadcrumbs">
@@ -22,10 +26,10 @@ export default async function ArticlePage({
         <span>/</span>
         <span>{story.category}</span>
       </div>
-      <article className="article-split">
+      <article className={`article-split ${portrait ? "article-portrait" : "article-landscape"}`} data-image-orientation={portrait ? "portrait" : "landscape"}>
         <figure className="article-visual">
           <div className="article-image-frame">
-            <div className={`editorial-photo ${story.image} article-photo`} role="img" aria-label="Photographie conceptuelle générée" />
+            <Image className="article-photo" src={media.image} alt={media.alt} sizes={portrait ? "(max-width: 760px) 100vw, 45vw" : "(max-width: 1000px) 100vw, 1100px"} preload />
             <span className="article-image-mark" aria-hidden="true">ROUGE / NOIR</span>
           </div>
           <figcaption>Image générée pour ce prototype. Récit fictif.</figcaption>

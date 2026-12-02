@@ -17,8 +17,10 @@ customer accounts belong to the separate store project.
 - French LTR public pages and an interactive admin UI prototype are implemented
   with fictional editorial/player content, sourced honours/history and locally stored images. Database
   persistence and real admin authentication are planned.
-- The Vercel production branch and demo access settings still need to be
-  recorded after verification.
+- Vercel Production is served from `master` at https://usma-site.vercel.app.
+  Deployment metadata and alias mapping were verified on 2 December 2026.
+  Vercel SSO protection is enabled with `all_except_custom_domains`; this was
+  verified through project settings metadata, not a signed-out visual test.
 
 Update this section as each milestone is verified.
 
@@ -124,7 +126,10 @@ The homepage follows the owner-selected Claude prototype with warm off-white sur
 
 `public/images/concept-assets.webp` was generated for this demo with OpenAI image generation. It depicts a fictional crowd, player, trophy, and kit. The same portrait and product composition are reused as temporary concept assets. Replace them with approved individual photographs before an official release. No external image or font download is required to build.
 
-The GitHub default branch is `master`. Production branch mapping and Vercel access protection remain to be verified in project settings.
+The GitHub default and Vercel Production branch are `master`. The verified
+Production alias is https://usma-site.vercel.app. Production remains a noindex
+demo; its current protection metadata is recorded above. The owner explicitly
+requested this release to Production on 2 December 2026.
 
 The font files in `app/fonts/` come from Google Fonts and are distributed with their SIL Open Font License files. They are loaded locally through `next/font/local`.
 
@@ -152,9 +157,10 @@ to avoid resize feedback. Other routes reserve the same header space. The owner-
 fixture CTA and default `USM Alger · Concept` page label have been removed.
 A discreet footer explains the illustrative editorial/player/product content.
 
-News: one large latest editorial selection on the left, three smaller stories
-on the right, and four additional compact stories in a horizontal rail. The
-content is still fictional; no publication timestamps or real-time feed exist.
+News: one large latest editorial selection on the left and three smaller
+stories on the right. The owner-requested removal of the lower four-card rail
+includes its arrow controls. All eight stories remain in the news archive.
+The content is still fictional; no real-time feed exists.
 
 Honours: `/palmares` and the homepage offer seven senior-men's categories,
 all recorded winning editions/seasons, and a `+` disclosure that illuminates
@@ -173,12 +179,17 @@ The shop presents four distinct generated concepts (two jerseys, a jacket and a
 scarf) with smaller images and expandable descriptions. The grid has four columns
 above 1050px and two below; there is no checkout or stock.
 
-Article detail uses an image frame on the left and copy on the right, stacking
-image then text at 760px and below. Category filters and trophy selections use
-underlined editorial controls. Trophy hover/focus adds a light sweep and glow;
+Article detail derives orientation from static image imports and their intrinsic
+width/height in `lib/article-media.ts`. Landscape (including square) assets appear
+above a centred reading column. Portrait assets appear left of the copy on
+desktop. Both stack image then text at 760px and below, with full-image
+`object-fit: contain` rendering. Cover assets are the existing landscape crowd/
+team photos and portrait trophy/jersey concepts. News filters stay underlined;
+trophy competition buttons use the restored rounded, red-selected pill design. Trophy hover/focus adds a light sweep and glow;
 clicking the object or `+` opens the same story. Reduced-motion preferences
 disable motion. Results display the USMA crest; fictional opponents use neutral
-letter shields. The news rail and sponsor strip remain without their old headings.
+letter shields. The sponsor strip remains without its old heading; the lower
+news rail has been removed entirely.
 
 The partner strip uses original files for SERPORT, Macron and realme in a
 monochrome presentation. These are the partners supported by the researched
@@ -238,15 +249,19 @@ security claims are made by these presentation checks.
 1. At 375px and desktop width, scroll repeatedly through the first 100px on `/`
    and `/equipe`: the crest must remain the same size without a page jump. The
    header starts transparent, then becomes opaque; open/close the phone menu.
-2. Open any `/actualites/[slug]`: desktop image left and text right, phone image
-   first and text underneath. Check the frame and long titles without overflow.
+2. Open `/actualites/les-tribunes-donnent-le-tempo` (landscape): copy below the
+   photo on desktop. Open `/actualites/les-couleurs-au-quotidien` (portrait):
+   photo left/copy right. At 375px both must stack photo above text, without
+   image distortion, horizontal overflow or headings hidden by the fixed header.
 3. On `/palmares`, hover or keyboard-focus the cup, then click it or `+`. Select
    categories/years and confirm the correct story. Repeat with reduced motion.
 4. On `/histoire`, read each dated chapter and use previous/next; the visible
    source CTA is absent. On `/matchs`, select results: crest visible, 0–0 preserved.
-5. On `/` and `/boutique`, confirm four distinct compact products: one desktop
-   row, two phone columns, all descriptions/links usable. Confirm the two old
-   news/sponsor headings are absent. No real purchasing action is implemented.
+5. On `/`, confirm one lead story plus three supporting stories with no lower
+   scrolling news rail or arrow controls. On `/palmares`, rounded competition
+   buttons return and the selected one is red. Product previews still have
+   four desktop columns and two phone columns. No purchasing action exists.
 
 No `.env`, database migration or pgAdmin work is required. The owner reviews
-the branch Preview and merges the PR. Production/access settings are unchanged.
+the branch Preview. The owner authorized merging the current design PR into
+`master` for the Production release. Deployment protection settings are unchanged.

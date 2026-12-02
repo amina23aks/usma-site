@@ -1849,17 +1849,6 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 }
 .filter-button[aria-pressed="true"] { color: #9c1230; border-bottom-color: #b71436; }
 .filter-button:hover { color: #9c1230; }
-.honours-tabs { gap: 12px 23px; border-bottom: 1px solid #d5cec5; }
-.honours-tabs button, .honours-tabs button[aria-pressed="true"] {
-  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-  padding: 12px 0; background: transparent; color: #655963;
-}
-.honours-tabs button > span { font: 700 1.3rem var(--font-headings); }
-.honours-tabs button[aria-pressed="true"] { color: #9c1230; border-bottom-color: #b71436; }
-.honours-tabs button[aria-pressed="true"] > span { color: #9c1230; }
-.dark-section .honours-tabs { border-color: #65585f; }
-.dark-section .honours-tabs button[aria-pressed="true"],
-.dark-section .honours-tabs button[aria-pressed="true"] > span { color: #ffafc0; border-bottom-color: #ffafc0; }
 .honours-years { gap: 8px 17px; }
 .honours-years button, .honours-years button[aria-pressed="true"] {
   border: 0; border-bottom: 1px solid #6c535f; border-radius: 0;
@@ -1960,4 +1949,24 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 
 @media (max-width: 420px) {
   .match-teams .team-identity { flex-direction: column; gap: 3px; }
+}
+
+/* Article composition follows intrinsic image dimensions, never a category. */
+.article-image-frame .article-photo {
+  display: block; width: 100%; height: auto; aspect-ratio: auto;
+  min-height: 0; object-fit: contain;
+}
+.article-image-frame:hover .article-photo { transform: none; }
+.article-image-frame { transition: border-color .3s ease, box-shadow .3s ease; }
+.article-image-frame:hover { border-color: #b49b90; box-shadow: 0 8px 30px #44202c0c; }
+.article-portrait .article-photo { max-height: 650px; }
+.article-landscape { grid-template-columns: minmax(0,1fr); gap: 38px; }
+.article-landscape .article-visual { position: static; }
+.article-landscape .article-copy { width: min(100%,780px); margin-inline: auto; }
+.honours-tabs button { transition: background-color .2s ease, border-color .2s ease; }
+.dark-section .honours-tabs button[aria-pressed="true"] { border-color: #ba2949; }
+@media (max-width: 760px) {
+  .article-portrait, .article-landscape { grid-template-columns: minmax(0,1fr); gap: 26px; }
+  .article-portrait .article-visual { position: static; }
+  .article-portrait .article-photo { max-height: 560px; }
 }
