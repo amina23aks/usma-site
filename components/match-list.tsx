@@ -1,4 +1,5 @@
 "use client";
+import TeamIdentity from "./team-identity";
 import Link from "next/link";
 import { useState } from "react";
 import { fixtures } from "@/lib/demo-content";
@@ -32,7 +33,7 @@ export default function MatchList() {
                 <p className="small muted">{match.date}</p>
               </div>
               <h2>
-                USMA <span className="muted">/</span> {match.opponent}
+                <TeamIdentity name="USMA" /> <span className="muted duel-divider">/</span> <TeamIdentity name={match.opponent} />
               </h2>
               <div>
                 <strong className="score">

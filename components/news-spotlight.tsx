@@ -19,7 +19,7 @@ export default function NewsSpotlight() {
         {stories.slice(1, 4).map((story, index) => <Link href={`/actualites/${story.slug}`} key={story.slug} className="news-side-story"><div className={`editorial-photo ${story.image} side-story-image`}/><div><p className="category">{story.category}</p><h3>{story.title}</h3><span className="small muted">0{index + 2} / Lire ↗</span></div></Link>)}
       </div>
     </div>
-    <div className="news-rail-heading"><p>Le fil du club</p><div className="rail-buttons"><button type="button" aria-controls="news-rail" aria-label="Défiler vers les articles précédents" onClick={() => move(-1)}>←</button><button type="button" aria-controls="news-rail" aria-label="Défiler vers les articles suivants" onClick={() => move(1)}>→</button></div></div>
+    <div className="news-rail-heading"><div className="rail-buttons"><button type="button" aria-controls="news-rail" aria-label="Défiler vers les articles précédents" onClick={() => move(-1)}>←</button><button type="button" aria-controls="news-rail" aria-label="Défiler vers les articles suivants" onClick={() => move(1)}>→</button></div></div>
     <div className="news-rail small-news-rail" id="news-rail" ref={rail} role="region" aria-label="Autres articles à faire défiler" tabIndex={0}>
       {stories.slice(4).map(story => <Link className="rail-story" href={`/actualites/${story.slug}`} key={story.slug}><div className={`editorial-photo ${story.image} rail-photo`}/><div className="card-body"><p className="category">{story.category}</p><h3>{story.title}</h3><span className="small muted">Lire le récit ↗</span></div></Link>)}
     </div>

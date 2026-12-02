@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import TeamIdentity from "@/components/team-identity";
 import NewsSpotlight from "@/components/news-spotlight";
 import TrophyExplorer from "@/components/trophy-explorer";
 import SquadShowcase from "@/components/squad-showcase";
@@ -34,9 +35,9 @@ export default function Home() {
               Dernier résultat <span className="demo-label">Démo</span>
             </p>
             <div className="match-teams">
-              <strong>USMA</strong>
+              <strong><TeamIdentity name="USMA" /></strong>
               <span className="score">2 – 1</span>
-              <strong>Club A</strong>
+              <strong><TeamIdentity name="Club A" /></strong>
             </div>
             <p className="small muted">Match terminé · Rencontre fictive</p>
           </article>
@@ -45,9 +46,9 @@ export default function Home() {
               Prochain rendez-vous <span className="demo-label">Démo</span>
             </p>
             <div className="match-teams">
-              <strong>USMA</strong>
+              <strong><TeamIdentity name="USMA" /></strong>
               <span className="versus">VS</span>
-              <strong>Club B</strong>
+              <strong><TeamIdentity name="Club B" /></strong>
             </div>
             <p className="small muted">
               Samedi · 19h00, heure d’Alger · Stade à confirmer
@@ -118,8 +119,7 @@ export default function Home() {
         <ProductShowcase />
       </section>
 
-      <section className="partners-section wrap" id="partenaires" aria-labelledby="partners-title">
-        <h2 id="partners-title">L’aventure se partage.</h2>
+      <section className="partners-section wrap" id="partenaires" aria-label="Partenaires du club">
         <PartnerStrip />
       </section>
     </main>);

@@ -16,12 +16,20 @@ export default function TrophyExplorer({ compact = false }: {
       {honours.map((item, index) => <button key={item.id} type="button" aria-pressed={selected === index} onClick={() => { setSelected(index); setEdition(null); setExpanded(false); }}><span>{item.years.length}</span>{item.short}</button>)}
     </div>
     <section className={`honours-stage ${expanded ? "is-open" : ""}`}>
-      <div className="honours-art" key={trophy.id}>
+      <button className="honours-art" key={trophy.id} type="button"
+        aria-label={`${expanded ? "Fermer" : "Lire"} l’histoire du trophée : ${trophy.label}`}
+        aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}
+        onPointerMove={(event) => {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const bounds = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty("--shine-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
+          event.currentTarget.style.setProperty("--shine-y", `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
+        }}>
         <span className="honours-ring" aria-hidden="true"/>
         <span className="honours-art-count" aria-hidden="true">{String(trophy.years.length).padStart(2, "0")}</span>
         <Image className="honours-cup" src={`/images/trophy-${trophy.image}.webp`} alt={`Interprétation artistique du trophée : ${trophy.label}`} width={500} height={600}/>
         <span className="honours-art-caption">{trophy.scope}</span>
-      </div>
+      </button>
       <div className="honours-description">
         <p className="eyebrow">La collection / {String(selected + 1).padStart(2, "0")}</p>
         <div className="honours-title-row"><h3>{trophy.label}</h3><button className="honours-plus" type="button" aria-expanded={expanded} aria-controls={panelId} aria-label={`${expanded ? "Fermer" : "Lire"} l’histoire : ${trophy.label}`} onClick={() => setExpanded(!expanded)}>{expanded ? "−" : "+"}</button></div>

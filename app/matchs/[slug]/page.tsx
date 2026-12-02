@@ -1,3 +1,4 @@
+import TeamIdentity from "@/components/team-identity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fixtures } from "@/lib/demo-content";
@@ -22,13 +23,13 @@ export default async function MatchPage({
       <section className="match-detail">
         <p className="eyebrow">Rencontre fictive · {match.status}</p>
         <div className="match-duel">
-          <h1>USMA</h1>
+          <h1><TeamIdentity name="USMA" /></h1>
           <strong className="score">
             {match.homeScore === null
               ? "VS"
               : `${match.homeScore} – ${match.awayScore}`}
           </strong>
-          <h2>{match.opponent}</h2>
+          <h2><TeamIdentity name={match.opponent} /></h2>
         </div>
         <p>{match.date}</p>
         <p className="small">{match.venue}</p>

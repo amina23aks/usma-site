@@ -145,8 +145,10 @@ The font files in `app/fonts/` come from Google Fonts and are distributed with t
 
 ## Current visual refinement
 
-The latest design uses a warm-white navbar with a larger crest, active links
-and a hover glow. The owner-requested top banner, navbar wordmark, right-hand
+The navbar overlays the homepage and squad hero transparently, then gains a
+warm-white background after scrolling. Header and crest dimensions stay fixed
+at each breakpoint; scroll uses separate enter/exit thresholds and requestAnimationFrame
+to avoid resize feedback. Other routes reserve the same header space. The owner-requested top banner, navbar wordmark, right-hand
 fixture CTA and default `USM Alger · Concept` page label have been removed.
 A discreet footer explains the illustrative editorial/player/product content.
 
@@ -165,8 +167,18 @@ are outside this register. Every category carries its source URL in
 
 The team has a new campaign photograph, position filters and a shared layout
 for illustrative player profiles. History now has a Casbah-led hero and seven
-selectable dated chapters with sources. The shop presents two distinct generated
-jersey concepts with expandable descriptions; there is no checkout or stock.
+selectable dated chapters with original French copy. Historical source URLs remain
+in `lib/club-content.ts`; the owner-requested visible history source link is removed.
+The shop presents four distinct generated concepts (two jerseys, a jacket and a
+scarf) with smaller images and expandable descriptions. The grid has four columns
+above 1050px and two below; there is no checkout or stock.
+
+Article detail uses an image frame on the left and copy on the right, stacking
+image then text at 760px and below. Category filters and trophy selections use
+underlined editorial controls. Trophy hover/focus adds a light sweep and glow;
+clicking the object or `+` opens the same story. Reduced-motion preferences
+disable motion. Results display the USMA crest; fictional opponents use neutral
+letter shields. The news rail and sponsor strip remain without their old headings.
 
 The partner strip uses original files for SERPORT, Macron and realme in a
 monochrome presentation. These are the partners supported by the researched
@@ -184,6 +196,9 @@ generator, then exported as local WebP assets:
 - `jersey-home.webp`, `jersey-away.webp`: separate ecommerce photographs of
   conceptual red/black and ivory USMA supporter jerseys, supplied crest as
   reference, realistic fabric, warm seamless backdrop, no sponsor claims.
+- `training-jacket.webp`, `supporter-scarf.webp`: independently generated black
+  training jacket and red/black knitted scarf, supplied crest reference, ivory
+  studio backdrop, no sponsor or manufacturer claim; non-official concepts.
 - `team-tunnel.webp`: four distinct fictional adult footballers in coordinated
   red/black kits, stadium tunnel, dramatic sidelight, wide editorial frame.
 - `history-casbah.webp`: symbolic contemporary Casbah alley, scarf and football,
@@ -202,7 +217,7 @@ Partnership evidence:
 - https://infosport.dz/realme-nouveau-sponsor-de-lusma/
 
 Historical sources include CAF, UAFA, Radio Algérienne, RSSSF and the documented
-D2 register. Each honour and timeline chapter exposes its source link.
+D2 register. Each honour exposes its source link; timeline provenance is retained in the data file.
 The public 2026 club procurement notice used for the headquarters address is:
 https://web-staging.dztenders.com/en/archive/395380/selection-dune-agence-de-voyages-chargee-dachat-et-reservations-dhebergement-et-billet-davion/
 
@@ -220,13 +235,18 @@ Interactive visual QA remains pending when the protected Vercel Preview cannot
 be opened by the agent and the local browser relay is unavailable. No automated
 security claims are made by these presentation checks.
 
-1. At 375px and desktop width, review the larger crest, menu, hero and news grid.
-2. On `/palmares`, select every competition, inspect its years, press `+`,
-   then choose an edition. The object lights up and its story appears alongside.
-3. On `/histoire`, choose dates and use previous/next. Review the new imagery.
-4. Filter `/equipe` by position and open a profile. Check portraits and long text.
-5. Open the two shop model descriptions, sponsor links, social links and map.
-   Repeat navigation with Tab/Enter and reduced motion enabled.
+1. At 375px and desktop width, scroll repeatedly through the first 100px on `/`
+   and `/equipe`: the crest must remain the same size without a page jump. The
+   header starts transparent, then becomes opaque; open/close the phone menu.
+2. Open any `/actualites/[slug]`: desktop image left and text right, phone image
+   first and text underneath. Check the frame and long titles without overflow.
+3. On `/palmares`, hover or keyboard-focus the cup, then click it or `+`. Select
+   categories/years and confirm the correct story. Repeat with reduced motion.
+4. On `/histoire`, read each dated chapter and use previous/next; the visible
+   source CTA is absent. On `/matchs`, select results: crest visible, 0–0 preserved.
+5. On `/` and `/boutique`, confirm four distinct compact products: one desktop
+   row, two phone columns, all descriptions/links usable. Confirm the two old
+   news/sponsor headings are absent. No real purchasing action is implemented.
 
 No `.env`, database migration or pgAdmin work is required. The owner reviews
 the branch Preview and merges the PR. Production/access settings are unchanged.

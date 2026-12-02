@@ -22,29 +22,22 @@ export default async function ArticlePage({
         <span>/</span>
         <span>{story.category}</span>
       </div>
-      <article className="article-body">
-        <p className="category">{story.category}</p>
-        <h1>{story.title}</h1>
-        <p className="small muted">{story.date}</p>
-        <p className="article-intro">{story.description}</p>
-        <figure>
-          <div
-            className={`editorial-photo ${story.image} article-photo`}
-            role="img"
-            aria-label="Photographie conceptuelle générée"
-          />
-          <figcaption>
-            Image générée pour ce prototype. Récit fictif.
-          </figcaption>
+      <article className="article-split">
+        <figure className="article-visual">
+          <div className="article-image-frame">
+            <div className={`editorial-photo ${story.image} article-photo`} role="img" aria-label="Photographie conceptuelle générée" />
+            <span className="article-image-mark" aria-hidden="true">ROUGE / NOIR</span>
+          </div>
+          <figcaption>Image générée pour ce prototype. Récit fictif.</figcaption>
         </figure>
-        {story.paragraphs.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-        <blockquote>
-          Les couleurs se portent.
-          <br />
-          La passion se transmet.
-        </blockquote>
+        <div className="article-copy">
+          <p className="category">{story.category}</p>
+          <h1>{story.title}</h1>
+          <p className="small muted">{story.date}</p>
+          <p className="article-intro">{story.description}</p>
+          {story.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <blockquote>Les couleurs se portent.<br />La passion se transmet.</blockquote>
+        </div>
       </article>
       <section className="section">
         <h2>À lire aussi.</h2>
