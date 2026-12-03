@@ -15,8 +15,11 @@ customer accounts belong to the separate store project.
 - The Next.js starter runs locally on Windows.
 - The repository is on GitHub and has been deployed to Vercel.
 - French LTR public pages and an interactive admin UI prototype are implemented
-  with fictional editorial/player content, sourced honours/history and locally stored images. Database
-  persistence and real admin authentication are planned.
+  with fictional editorial/player content, sourced honours/history and locally stored images. Public database persistence and real admin authentication are planned.
+- The database-foundation branch adds Prisma 7.10.1, reviewed PostgreSQL migrations,
+  guarded setup commands and a read-only local/Preview status page. Its real-PostgreSQL
+  tests used only an isolated `usma_test`; owner `usma_dev` and hosted Preview
+  connectivity are pending private configuration. No hosted database was provisioned.
 - Vercel Production is served from `master` at https://usma-site.vercel.app.
   Deployment metadata and alias mapping were verified on 2 December 2026.
   Vercel SSO protection is enabled with `all_except_custom_domains`; this was
@@ -36,14 +39,17 @@ Open the URL printed in the terminal, usually http://localhost:3000.
 Use Ctrl+C to stop the development server.
 
 Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` to check the
-project. No test script is currently configured. The demo uses locally hosted Barlow Condensed and Source Sans 3 fonts
-and needs no database credentials or external image service.
+project. `npm test` runs database-configuration safety tests. `npm run test:db`
+requires an explicitly configured isolated loopback `usma_test` database.
+The demo uses locally hosted Barlow Condensed and Source Sans 3 fonts; the public
+static pages still build without database credentials or an external image service.
 
 ## Stack and environments
 
 - Foundation: Next.js App Router, TypeScript, Tailwind CSS, and npm.
-- Planned data layer: PostgreSQL, Prisma migrations, and server-side Zod
-  validation.
+- Database foundation: standard PostgreSQL, pinned Prisma 7.10.1, the `pg` driver
+  adapter and reviewed migrations. Server-side Zod validation will accompany
+  authenticated write features. No provider-specific Neon SDK is used.
 - Planned admin authentication: Auth.js with an established provider.
 - Local development: PostgreSQL 18 on `localhost:5432`. The application
   database is `usma_dev`. Verify the connection during the Prisma task.
@@ -51,10 +57,21 @@ and needs no database credentials or external image service.
 - Official production: dedicated credentials and a separate database,
   configured when the owner approves the release.
 
-The homepage foundation requires no database credentials. During the
-Prisma task, document the required variables and placeholder values in
-`.env.example`. Record the actual local environment filename and verified
-migration, client generation, and seed commands.
+The public demo builds without database credentials. See
+[Database setup and owner checks](docs/database-setup.md) for the exact Windows,
+role, environment, migration and seed steps. [.env.example](.env.example) contains
+local placeholders only. Use `.env` locally and an optional private
+`.env.preview.local` when manually applying Preview migrations.
+
+`npm ci` generates Prisma Client; it never connects, migrates or seeds a database.
+`/setup/database` is a read-only configuration/connection check in local/Preview
+and is disabled on Production builds. Missing credentials produce a clear setup
+state without breaking the public demo. The status never reveals credentials,
+server addresses or connection strings.
+
+No hosted provider or paid plan is required to complete local setup. If the
+owner selects Neon, [the optional Preview guide](docs/preview-database-neon.md)
+explains separate runtime/migration roles and Vercel Preview variables.
 
 Enter real secrets in the documented local environment file or in the
 appropriate Vercel environment. Keep secrets, database URLs, and database
@@ -136,8 +153,9 @@ The font files in `app/fonts/` come from Google Fonts and are distributed with t
 ## Remaining delivery stages
 
 1. Approve desktop/mobile layouts and replace repeated concept imagery.
-2. Configure Prisma, migrations, a local `usma_dev` connection, and a separate
-   hosted Preview connection. Verify targets and safe application roles.
+2. Complete owner configuration for the prepared Prisma/migration foundation:
+   verify local `usma_dev`, then a separate hosted Preview connection and safe
+   runtime roles. Provider choice remains with the owner.
 3. Add real admin authentication and authorization tests, then replace the
    local news simulation with persistent draft/publish/unpublish behaviour.
 4. Connect fixtures and player data; verify cache freshness and validation.
@@ -262,6 +280,28 @@ security claims are made by these presentation checks.
    buttons return and the selected one is red. Product previews still have
    four desktop columns and two phone columns. No purchasing action exists.
 
-No `.env`, database migration or pgAdmin work is required. The owner reviews
-the branch Preview. The owner authorized merging the current design PR into
-`master` for the Production release. Deployment protection settings are unchanged.
+The previous visual release required no database configuration. For this
+database foundation, follow the dedicated setup guide and keep this PR in
+Preview until the owner reviews it. No Production credentials, migrations or
+deployment protection settings are changed by this feature.
+
+
+## Database foundation verification
+
+- Models: `Article` and `Match`, draft/published/archived news states, nullable
+  kickoff and score fields, UTC timestamps, unique slugs and list indexes.
+- SQL CHECK constraints reject negative/incomplete scores, finished matches
+  without a score, invalid cover dimensions and published articles without a timestamp.
+- Server-only public-query helpers exclude drafts, archived articles and future
+  publications. They are not wired into public pages yet; HTTP draft 404 and
+  anonymous-write tests belong to the subsequent authenticated publishing feature.
+- No new write endpoint or real admin login is added in this PR.
+- Six configuration tests and seven real PostgreSQL integration tests passed
+  against disposable `usma_test`, including persistence after reconnecting and
+  a runtime role without schema creation, table ownership or migration-table writes.
+- Demo seed was run twice and retained exactly two articles/two matches.
+- HTTP tests verified ready/missing/unreachable states without exposing connection
+  details, and a real Production build returned 404 for `/setup/database`.
+- Fresh `npm ci` generated the client and built the Preview with no database credentials.
+- Owner Windows `usma_dev` and hosted Preview remain unverified until privately
+  configured. Production remains the existing static demo on `master`.

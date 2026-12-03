@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Reviewed template only; generated database client is recreated at install.
+!.env.example
+/generated/prisma/
