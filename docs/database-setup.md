@@ -35,7 +35,7 @@ Expected target: `usma_dev`. The initial migration assumes an empty application 
 
 ## 3. Create separate local migration and runtime roles
 
-Still connected to `usma_dev` as `postgres`, review and run `docs/sql/local-roles.sql`. It checks the database name before making changes, creates missing dedicated roles, and grants schema creation only to the migration role. If either role already exists with unexpected privileges or is used elsewhere, review it first.
+Still connected to `usma_dev` as `postgres`, review and run `docs/sql/local-roles.sql`. It checks the database name before making changes, creates missing dedicated roles, and grants schema creation only to the migration role. PostgreSQL requires database-level CREATE for Prisma’s CREATE SCHEMA IF NOT EXISTS statement, even when public already exists; this permission is scoped to usma_dev and does not allow creating other databases. The runtime role receives neither database nor schema CREATE. If either role already exists with unexpected privileges or is used elsewhere, review it first.
 
 In pgAdmin > Login/Group Roles, refresh the list. Open each role's Properties > Definition and enter a private password, then Save:
 

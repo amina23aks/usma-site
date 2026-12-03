@@ -305,3 +305,8 @@ deployment protection settings are changed by this feature.
 - Fresh `npm ci` generated the client and built the Preview with no database credentials.
 - Owner Windows `usma_dev` and hosted Preview remain unverified until privately
   configured. Production remains the existing static demo on `master`.
+
+Migration-role setup also grants database-level CREATE only on `usma_dev` to
+`usma_dev_migrator`, because Prisma can issue CREATE SCHEMA IF NOT EXISTS public.
+The role remains NOSUPERUSER/NOCREATEDB/NOCREATEROLE; the runtime role gets no
+CREATE privilege. This was verified with a separate non-owner PostgreSQL migration role.

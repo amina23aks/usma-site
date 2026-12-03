@@ -14,6 +14,9 @@ BEGIN
   END IF;
 END $$;
 GRANT CONNECT ON DATABASE usma_dev TO usma_dev_migrator, usma_dev_app;
+-- Prisma may issue CREATE SCHEMA IF NOT EXISTS public, which needs DB CREATE
+-- even when public already exists. This is not the cluster CREATEDB attribute.
+GRANT CREATE ON DATABASE usma_dev TO usma_dev_migrator;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE, CREATE ON SCHEMA public TO usma_dev_migrator;
 GRANT USAGE ON SCHEMA public TO usma_dev_app;
