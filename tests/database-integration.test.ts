@@ -7,6 +7,7 @@ import { readDatabaseConfig } from "../lib/database/config";
 import { getDatabaseClient } from "../lib/database/client";
 import { findPublishedArticle, getPublishedArticles } from "../lib/database/articles";
 import { getDatabaseReadiness } from "../lib/database/readiness";
+import { isDatabaseHealthy } from "../lib/database/health";
 
 if (!process.env.TEST_DATABASE_URL) throw new Error("Set TEST_DATABASE_URL to a fresh local usma_test database, then apply its migration. Never use usma_dev, Preview or Production.");
 process.env.APP_ENV = "test";
@@ -71,4 +72,12 @@ test("runtime role has business-table access without schema creation or migratio
   assert.equal(permissions.create_schema, false);
   assert.equal(permissions.owns_articles, false);
   assert.equal(permissions.edit_migrations, false);
+});
+test("the public health probe verifies the target without returning database details", async () => {
+  assert.equal(await isDatabaseHealthy(), true);
+  const previousTarget = process.env.EXPECTED_DATABASE_NAME;
+  try {
+    process.env.EXPECTED_DATABASE_NAME = "wrong_database";
+    assert.equal(await isDatabaseHealthy(), false);
+  } finally { process.env.EXPECTED_DATABASE_NAME = previousTarget; }
 });

@@ -71,7 +71,10 @@ server addresses or connection strings.
 
 No hosted provider or paid plan is required to complete local setup. If the
 owner selects Neon, [the optional Preview guide](docs/preview-database-neon.md)
-explains separate runtime/migration roles and Vercel Preview variables.
+explains separate runtime/migration roles and Vercel Preview variables. The
+[Production guide](docs/production-database-neon.md) uses a second project,
+an explicit migration confirmation and a minimal read-only `/api/health` probe.
+Windows migration/seed examples invoke Node directly to preserve `--target`.
 
 Enter real secrets in the documented local environment file or in the
 appropriate Vercel environment. Keep secrets, database URLs, and database
@@ -296,7 +299,7 @@ deployment protection settings are changed by this feature.
   publications. They are not wired into public pages yet; HTTP draft 404 and
   anonymous-write tests belong to the subsequent authenticated publishing feature.
 - No new write endpoint or real admin login is added in this PR.
-- Six configuration tests and seven real PostgreSQL integration tests passed
+- Six configuration tests and eight real PostgreSQL integration tests passed
   against disposable `usma_test`, including persistence after reconnecting and
   a runtime role without schema creation, table ownership or migration-table writes.
 - Demo seed was run twice and retained exactly two articles/two matches.
@@ -310,3 +313,16 @@ Migration-role setup also grants database-level CREATE only on `usma_dev` to
 `usma_dev_migrator`, because Prisma can issue CREATE SCHEMA IF NOT EXISTS public.
 The role remains NOSUPERUSER/NOCREATEDB/NOCREATEROLE; the runtime role gets no
 CREATE privilege. This was verified with a separate non-owner PostgreSQL migration role.
+
+### Hosted database handoff
+
+Production migrations are refused unless the exact target and
+`--confirm-production-migration` are supplied with a private migration URL.
+Demo seeding is always refused in Production. No migration runs at Vercel
+build time. `/api/health` is available for browser checks in either hosted
+environment and returns only an OK/unavailable status; `/setup/database`
+remains unavailable in Production. A health result does not prove publishing,
+authentication, backups or that the static public pages read the database.
+HTTP checks also confirmed `/api/health` returns 200 with a migrated limited-role
+connection, 503 with missing Production configuration, and 405 for POST.
+No owner database credentials or Vercel environment values were changed.

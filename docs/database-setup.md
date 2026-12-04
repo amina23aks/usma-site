@@ -70,10 +70,12 @@ Target: local `usma_dev`. The migration only adds enums, `articles`, `matches`, 
 
 ```powershell
 npm run db:validate
-npm run db:migrate -- --target usma_dev
+node --conditions=react-server --import tsx scripts/database.ts migrate --target usma_dev
 ```
 
-The command verifies BOTH connection strings resolve to the expected database before applying reviewed migrations. It requires an explicit target and refuses Production. These safeguards cover the supplied npm wrappers; direct administrator SQL/Prisma CLI access still has its own authority and must be handled carefully.
+The command verifies BOTH connection strings resolve to the expected database before applying reviewed migrations. It requires an explicit target. Production is blocked by default; the separate hosted guide documents a deliberate migration-only confirmation. Demo seeding always refuses Production. These safeguards cover the supplied npm wrappers; direct administrator SQL/Prisma CLI access still has its own authority and must be handled carefully.
+
+Use these direct Node commands on Windows: some PowerShell/npm combinations consume `--target` instead of forwarding it through `npm run`. The direct invocation keeps the same target guard. Keep Prisma pinned to 7.10.1; an update banner is not an instruction to install a release candidate.
 
 After the migration succeeds, run `docs/sql/local-table-grants.sql` in pgAdmin as `postgres` on `usma_dev`. This grants the runtime role only the business-table CRUD privileges it needs, not table ownership, schema creation or migration-table writes.
 
@@ -81,7 +83,7 @@ Then:
 
 ```powershell
 npm run db:check
-npm run db:seed -- --target usma_dev
+node --conditions=react-server --import tsx scripts/database.ts seed --target usma_dev
 npm run db:check
 npm run dev
 ```
@@ -158,3 +160,7 @@ Integration tests require a fresh, separate LOOPBACK database named exactly `usm
 - Connect the static public pages and admin prototype to the reviewed read/write paths.
 - Add authorization/HTTP visibility tests, publishing cache invalidation, uploads, monitoring and backup restoration as those features are implemented.
 - Keep the current Production demo unchanged until the owner approves a separate merge/release.
+
+## 10. Browser verification on Production
+
+After Preview acceptance, follow [the separate Production setup](production-database-neon.md). Production keeps `/setup/database` disabled (404); `/api/health` returns only `{"status":"ok"}` (200) or `{"status":"unavailable"}` (503). It checks connectivity, the intended database and table SELECT privileges, not the full admin workflow. No row counts, connection details or exceptions are exposed. A successful probe can be cached for up to ten seconds per running instance.

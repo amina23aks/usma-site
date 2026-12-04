@@ -29,10 +29,14 @@ test("preview runtime and direct URLs use TLS and the expected database", () => 
     DIRECT_URL: "postgresql://migrator:private-value@db.example/neondb?sslmode=verify-full" });
   assert.equal(config.environment, "preview");
 });
-test("foundation write commands cannot target production", () => {
+test("production requires the exact target and explicit migration confirmation, and never allows demo seeding", () => {
   const config = readDatabaseConfig({ APP_ENV: "production", VERCEL_ENV: "production", EXPECTED_DATABASE_NAME: "usma_prod",
     DATABASE_URL: "postgresql://app:private-value@db.example/usma_prod?sslmode=verify-full" });
-  assert.throws(() => assertWriteTarget(config, "usma_prod"), /not enabled/);
+  assert.throws(() => assertWriteTarget(config, "usma_prod"), /blocked/);
+  assert.throws(() => assertWriteTarget(config, "usma_prod", { operation: "migrate" }), /blocked/);
+  assert.throws(() => assertWriteTarget(config, "other", { operation: "migrate", confirmProductionMigration: true }), /--target/);
+  assert.throws(() => assertWriteTarget(config, "usma_prod", { operation: "seed", confirmProductionMigration: true }), /blocked/);
+  assert.doesNotThrow(() => assertWriteTarget(config, "usma_prod", { operation: "migrate", confirmProductionMigration: true }));
 });
 test("integration tests can only use the isolated loopback usma_test database", () => {
   const config = readDatabaseConfig({ APP_ENV: "test", EXPECTED_DATABASE_NAME: "usma_test", DATABASE_URL: "postgresql://app:test-only@127.0.0.1:55432/usma_test" });

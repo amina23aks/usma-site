@@ -49,10 +49,14 @@ export function readDatabaseConfig(env: Readonly<Record<string, string | undefin
   return { environment, expectedDatabase, connectionString, migrationConnectionString };
 }
 
-export function assertWriteTarget(config: DatabaseConfig, explicitTarget: string | undefined) {
-  if (config.environment === "production") throw new Error("Production database changes are not enabled in this foundation.");
+export function assertWriteTarget(config: DatabaseConfig, explicitTarget: string | undefined,
+  options: { operation?: "migrate" | "seed"; confirmProductionMigration?: boolean } = {}) {
   if (explicitTarget !== config.expectedDatabase) {
     throw new Error("Pass --target followed by the expected database name before writing.");
+  }
+  if (config.environment === "production" &&
+      (options.operation !== "migrate" || !options.confirmProductionMigration)) {
+    throw new Error("Production writes are blocked. Only a reviewed migration with --confirm-production-migration is allowed; demo seeding is never allowed.");
   }
 }
 

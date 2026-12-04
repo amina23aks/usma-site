@@ -8,14 +8,20 @@ import { getDatabaseReadiness } from "../lib/database/readiness";
 
 const envFileIndex = process.argv.indexOf("--env-file");
 const explicitEnvFile = envFileIndex >= 0 ? process.argv[envFileIndex + 1] : undefined;
-const loaded = loadEnv({ path: explicitEnvFile || ".env", quiet: true });
+const loaded = loadEnv({ path: explicitEnvFile || ".env", quiet: true, override: Boolean(explicitEnvFile) });
 async function main() {
   if (envFileIndex >= 0 && (!explicitEnvFile || loaded.error)) throw new Error("The requested private environment file could not be loaded.");
   const command = process.argv[2];
   if (!["check", "migrate", "seed"].includes(command)) throw new Error("Unknown database command.");
   const config = readDatabaseConfig();
   const targetIndex = process.argv.indexOf("--target");
-  if (command !== "check") assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1]);
+  if (command !== "check") assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1], {
+    operation: command as "migrate" | "seed",
+    confirmProductionMigration: process.argv.includes("--confirm-production-migration"),
+  });
+  if (config.environment === "production" && command === "migrate" && !process.env.DIRECT_URL) {
+    throw new Error("Production migrations require an explicit private DIRECT_URL for the migration identity.");
+  }
   // Check both live connection targets before any schema/data mutation.
   for (const connectionString of new Set([config.connectionString, config.migrationConnectionString])) {
     const connection = new Client({ connectionString, connectionTimeoutMillis: 5000, query_timeout: 5000 });

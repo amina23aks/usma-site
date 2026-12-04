@@ -16,25 +16,25 @@ No Neon account, resource, paid plan or connection was created by the coding tas
 
 Neon Console/API-created roles can receive administrative membership. Create the limited runtime role with SQL instead; never use the default owner as the deployed application's `DATABASE_URL` identity.
 
-In this NEW Preview project's SQL Editor, replace ONLY the password assignment below with a private random password (prefer a password manager, 32+ random alphanumeric characters for simple URL handling). Run it only in the intended Preview database. The untouched placeholder deliberately fails. Do not save a filled-in copy in Git or paste it into chat.
+In this NEW Preview project's SQL Editor, select the owner role and the intended database. This script creates a new limited role with a server-generated temporary password. It deliberately stops on the wrong database or if the role already exists. No password needs to be typed into SQL or chat.
 
 ```sql
 DO $setup$
-DECLARE runtime_password text := 'REPLACE_WITH_PRIVATE_RANDOM_PASSWORD';
 BEGIN
-  IF runtime_password LIKE 'REPLACE_%' THEN
-    RAISE EXCEPTION 'Set a private password in this editor first.';
+  IF current_database() <> 'neondb' THEN
+    RAISE EXCEPTION 'Select the Preview neondb database first.';
   END IF;
-  EXECUTE format('CREATE ROLE usma_preview_app WITH LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS', runtime_password);
+  EXECUTE format(
+    'CREATE ROLE usma_preview_app WITH LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS',
+    replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '')
+  );
 END $setup$;
-```
-
-The role must be new. If it already exists, review its privileges and credentials rather than resetting or recreating it blindly. For the default `neondb` database, grant:
-
-```sql
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT CONNECT ON DATABASE neondb TO usma_preview_app;
 GRANT USAGE ON SCHEMA public TO usma_preview_app;
 ```
+
+Now go to **Roles**, select `usma_preview_app` and choose **Reset password**. Save the generated final password privately. Resetting this existing SQL-created role does not change its privileges. This also avoids putting the final password into SQL Editor query history. Do not use Console **Add role**, which can grant administrative membership.
 
 Replace `neondb` if your actual database name differs.
 
@@ -58,10 +58,12 @@ DIRECT_URL="postgresql://YOUR_MIGRATION_OWNER:YOUR_PRIVATE_PASSWORD@YOUR_DIRECT_
 
 Copy hosts/connection details from the SAME Neon project/branch/database. The app URL uses pooling (`-pooler` hostname) and the limited `usma_preview_app` credentials; the migration URL is direct/unpooled and uses the owner credentials. Preserve provider-required connection options and TLS verification. Credentials containing reserved characters need URL encoding. Neither URL belongs in source code, screenshots, PR text or chat.
 
+Use the direct Node command on Windows to avoid npm/PowerShell swallowing flags. An explicit private profile overrides inherited values for keys defined in that file; keep all four entries present. It does not overwrite your local `.env`.
+
 Apply ONLY the reviewed initial migration to that Preview database:
 
 ```powershell
-npm run db:migrate -- --env-file .env.preview.local --target neondb
+node --conditions=react-server --import tsx scripts/database.ts migrate --env-file .env.preview.local --target neondb
 ```
 
 No migration runs during a Vercel build. If a command fails because the database is not empty or the schema differs, stop and review; do not reset/drop it.
@@ -79,9 +81,9 @@ The app must not own these tables or have schema-creation or migration-table pri
 Then, locally:
 
 ```powershell
-npm run db:check -- --env-file .env.preview.local
-npm run db:seed -- --env-file .env.preview.local --target neondb
-npm run db:check -- --env-file .env.preview.local
+node --conditions=react-server --import tsx scripts/database.ts check --env-file .env.preview.local
+node --conditions=react-server --import tsx scripts/database.ts seed --env-file .env.preview.local --target neondb
+node --conditions=react-server --import tsx scripts/database.ts check --env-file .env.preview.local
 ```
 
 Expected after one or repeated seeds: two demo articles and two demo matches, provided the database had no other application records. Local `usma_dev` is untouched because this command explicitly loads a separate private profile.
@@ -98,3 +100,7 @@ Official references:
 - https://neon.com/docs/manage/database-access
 - https://neon.com/docs/connect/connection-pooling
 - https://neon.com/pricing
+
+## F. Production comes from a separate project
+
+Do not select both Vercel targets for these Preview values. After this Preview passes, follow [Production setup](production-database-neon.md), using a second project and a separate private profile. `/api/health` can also be opened in Preview; it reports only a coarse status.
