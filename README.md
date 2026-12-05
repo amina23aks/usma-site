@@ -11,7 +11,8 @@ and generated imagery identifiable until the club supplies approved material.
   connectivity with two articles/two matches on 5 December 2026.
 - Database foundation PR #2 is merged into `master`, the Production branch.
   The Production alias is https://usma-site.vercel.app. Online Production
-  database health and Google consent still require owner verification.
+  database health and the Production login still require owner verification.
+  The owner confirmed real Google login on the feature Preview on 5 December 2026.
 - The owner chose ONE hosted Neon demonstration database (`neondb`) shared
   by Preview and Production. Local `usma_dev` stays separate. Deployment
   environment labels do not create separate databases. Do not provision a
@@ -24,7 +25,8 @@ and generated imagery identifiable until the club supplies approved material.
   A pre-stream visibility check gives hidden article URLs a real HTTP 404.
 - No owner database, OAuth account/client, secret, paid resource, Vercel environment
   variable or deployment-protection setting was changed by the implementation.
-  Private Google configuration and owner acceptance remain pending.
+  The owner configured Google login privately and demonstrated Preview admin access.
+  Publishing/unpublishing acceptance and Production login remain to be checked.
 
 ## Stack and commands
 
@@ -93,6 +95,10 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
 - `/connexion`: Google sign-in. Missing settings disable login; no test bypass
   is deployed. A temporary deployment URL redirects to the configured stable
   host before OAuth so callback state cookies stay on the same host.
+- `/admin` has its own compact workspace: a desktop sidebar with logout at the
+  bottom, a native modal navigation on phones, a small new-article button,
+  status/date rows, mobile article cards and a two-column desktop editor. Public
+  header/footer stay on public routes. Server authorization is unchanged.
 - `/admin`: protected, paginated article management. Save creates a draft;
   publish, edit, unpublish and archive persist in PostgreSQL. Images are chosen
   from the existing local asset catalogue; arbitrary URLs/uploads are deferred.
@@ -242,6 +248,30 @@ were HttpOnly/Secure/SameSite=Lax; absent config kept access closed.
 Validation uses isolated loopback `usma_test`, fake provider credentials and
 signed local test sessions for admin UI checks. These do not prove a real Google
 consent/callback or MFA challenge.
-Owner-configured deployed login remains a manual acceptance step. No owner/Neon/
+The owner confirmed real Google login on Preview; the redesigned workspace and
+Production login still require owner acceptance. No owner/Neon/
 Production data, cloud credentials or protection settings are changed. No
 independent security audit is claimed.
+
+## Admin workspace design review
+
+The owner requested a compact modern dashboard after confirming Google login.
+The layout takes organizational cues from https://ui.shadcn.com/blocks/dashboard
+and https://ui.shadcn.com/docs/components/base/sidebar; it uses original markup,
+existing fonts and local CSS, without installing shadcn or another dependency.
+Administration styles are imported only by the admin route. There are no decorative
+analytics or invented metrics. Sidebar links to matches and squad open the public
+pages; protected match/player editing remains future scope.
+
+This interface change requires no migration, environment-variable change, Google
+client change or owner database write. The owner reviews the same feat/admin-news
+Preview before merging PR #3 into master. Current database contents remain shared
+by connected demo deployments.
+
+Workspace verification: lint, typecheck and production build passed. The 34
+existing unit/config, PostgreSQL and HTTP tests passed during the change. Chromium
+then verified the compact desktop geometry, bottom-left logout, real editor
+save/publish/unpublish, mobile cards without horizontal overflow, native mobile
+menu/Escape/logout, public header/footer presence and persistence after restart.
+Only disposable local test data was used. No schema or authentication setting
+changed in this interface update.

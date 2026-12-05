@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
+import AdminIcon from "@/components/admin-icons";
 import {
   categories,
   coverKeys,
@@ -115,264 +116,323 @@ export default function AdminNews({ initial }: { initial: Listing }) {
     });
   }
   return (
-    <div className="admin-grid live-admin">
-      <aside className="admin-sidebar" aria-label="Navigation de gestion">
-        <span className="admin-current">Actualités</span>
-        <Link href="/matchs">Voir les matchs ↗</Link>
-        <Link href="/equipe">Voir l’équipe ↗</Link>
-        <p>
-          La gestion persistante des matchs et des joueurs sera ajoutée dans les
-          prochaines étapes.
-        </p>
-      </aside>
-      <section aria-label="Gestion des articles" aria-busy={busy}>
-        <p className="information-note">
-          Les articles sont enregistrés dans PostgreSQL. Preview et Production
-          partagent actuellement la même base de démonstration : une publication
-          sera visible sur les deux après actualisation.
-        </p>
-        {message && (
-          <p className="form-status" role="status">
-            {message}
-          </p>
-        )}
-        {error && (
-          <p className="form-error" role="alert">
-            {error} <Link href="/connexion">Connexion ↗</Link>
-          </p>
-        )}
-        {edit ? (
-          <form
-            className="form-panel article-editor"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void perform(async () => {
-                const saved = await api<{ article: AdminArticle }>(
-                  edit.record
-                    ? `/api/admin/articles/${edit.record.id}`
-                    : "/api/admin/articles",
-                  edit.record ? "PATCH" : "POST",
-                  edit.record
-                    ? {
-                        action: "save",
-                        updatedAt: edit.record.updatedAt,
-                        article: edit.value,
-                      }
-                    : { action: "create", article: edit.value },
-                );
-                await refresh(1);
-                setEdit(null);
-                setMessage(
-                  saved.article.status === "PUBLISHED"
-                    ? "Modifications enregistrées sur l’article publié."
-                    : "Brouillon enregistré. Il reste invisible aux visiteurs.",
-                );
-              });
+    <section
+      className="workspace-news"
+      aria-label="Gestion des articles"
+      aria-busy={busy}
+    >
+      <div className="workspace-page-heading">
+        <div>
+          <p className="workspace-kicker">Édition du site</p>
+          <h1>
+            Actualités <span>{listing.total}</span>
+          </h1>
+          <p>Rédigez, publiez et retrouvez les récits du club.</p>
+        </div>
+        {!edit && (
+          <button
+            className="button workspace-create"
+            disabled={busy}
+            onClick={() => {
+              setEdit({ record: null, value: { ...blank } });
+              setError("");
+              setMessage("");
+              focusEditor();
             }}
           >
-            <h2 ref={editorHeading} tabIndex={-1}>
-              {edit.record ? "Modifier l’article" : "Nouvel article"}
-            </h2>
-            <p className="small muted">
-              Enregistrer conserve le statut actuel. Publier est une action
-              séparée.
-            </p>
-            <fieldset disabled={busy}>
-              <label htmlFor="news-title">Titre</label>
-              <input
-                id="news-title"
-                value={edit.value.title}
-                onChange={(event) => update("title", event.target.value)}
-                required
-                minLength={3}
-                maxLength={180}
-              />
-              <label htmlFor="news-slug">Identifiant du lien</label>
-              <input
-                id="news-slug"
-                value={edit.value.slug}
-                onChange={(event) => update("slug", event.target.value)}
-                readOnly={Boolean(edit.record)}
-                required
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                maxLength={180}
-                aria-describedby="slug-help"
-              />
-              <p id="slug-help" className="small muted">
-                Lettres minuscules, chiffres et tirets. Le lien reste fixe après
-                le premier enregistrement.
-              </p>
-              <label htmlFor="news-category">Catégorie</label>
-              <select
-                id="news-category"
-                value={edit.value.category}
-                onChange={(event) => update("category", event.target.value)}
-              >
-                {categories.map((category) => (
-                  <option key={category}>{category}</option>
-                ))}
-              </select>
-              <label htmlFor="news-excerpt">Introduction</label>
-              <textarea
-                id="news-excerpt"
-                value={edit.value.excerpt}
-                onChange={(event) => update("excerpt", event.target.value)}
-                rows={3}
-                minLength={10}
-                maxLength={500}
-                required
-              />
-              <label htmlFor="news-body">Texte de l’article</label>
-              <textarea
-                id="news-body"
-                value={edit.value.body}
-                onChange={(event) => update("body", event.target.value)}
-                rows={12}
-                minLength={20}
-                maxLength={25000}
-                required
-              />
-              <p className="small muted">
-                Texte simple : séparez les paragraphes par une ligne vide. Les
-                balises HTML ne sont pas exécutées.
-              </p>
-              <fieldset className="cover-options">
-                <legend>Illustration disponible</legend>
-                {coverKeys.map((key) => (
-                  <label
-                    key={key}
-                    className={edit.value.cover === key ? "selected" : ""}
+            <AdminIcon name="plus" />
+            Nouvel article
+          </button>
+        )}
+      </div>
+      <details className="workspace-demo-note">
+        <summary>
+          <AdminIcon name="info" />
+          Données de démonstration partagées
+        </summary>
+        <p>
+          Preview et Production utilisent actuellement la même base de
+          démonstration. Un article publié sera visible sur les deux après
+          actualisation.
+        </p>
+      </details>
+      {message && (
+        <p className="form-status" role="status">
+          {message}
+        </p>
+      )}
+      {error && (
+        <p className="form-error" role="alert">
+          {error} <Link href="/connexion">Connexion ↗</Link>
+        </p>
+      )}
+      {edit ? (
+        <form
+          className="form-panel article-editor workspace-editor"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void perform(async () => {
+              const saved = await api<{ article: AdminArticle }>(
+                edit.record
+                  ? `/api/admin/articles/${edit.record.id}`
+                  : "/api/admin/articles",
+                edit.record ? "PATCH" : "POST",
+                edit.record
+                  ? {
+                      action: "save",
+                      updatedAt: edit.record.updatedAt,
+                      article: edit.value,
+                    }
+                  : { action: "create", article: edit.value },
+              );
+              await refresh(1);
+              setEdit(null);
+              setMessage(
+                saved.article.status === "PUBLISHED"
+                  ? "Modifications enregistrées sur l’article publié."
+                  : "Brouillon enregistré. Il reste invisible aux visiteurs.",
+              );
+            });
+          }}
+        >
+          <button
+            type="button"
+            className="workspace-back"
+            disabled={busy}
+            onClick={() => setEdit(null)}
+          >
+            <AdminIcon name="arrow" />
+            Retour aux articles
+          </button>
+          <h2 ref={editorHeading} tabIndex={-1}>
+            {edit.record ? "Modifier l’article" : "Nouvel article"}
+          </h2>
+          <p className="small muted">
+            Enregistrer conserve le statut actuel. Publier est une action
+            séparée.
+          </p>
+          <fieldset disabled={busy}>
+            <div className="workspace-editor-grid">
+              <div className="workspace-editor-writing">
+                <div className="workspace-editor-field">
+                  <label htmlFor="news-title">Titre</label>
+                  <input
+                    id="news-title"
+                    value={edit.value.title}
+                    onChange={(event) => update("title", event.target.value)}
+                    required
+                    minLength={3}
+                    maxLength={180}
+                  />
+                </div>
+                <div className="workspace-editor-field">
+                  <label htmlFor="news-excerpt">Introduction</label>
+                  <textarea
+                    id="news-excerpt"
+                    value={edit.value.excerpt}
+                    onChange={(event) => update("excerpt", event.target.value)}
+                    rows={3}
+                    minLength={10}
+                    maxLength={500}
+                    required
+                  />
+                </div>
+                <div className="workspace-editor-field">
+                  <label htmlFor="news-body">Texte de l’article</label>
+                  <textarea
+                    id="news-body"
+                    value={edit.value.body}
+                    onChange={(event) => update("body", event.target.value)}
+                    rows={12}
+                    minLength={20}
+                    maxLength={25000}
+                    required
+                  />
+                  <p className="small muted">
+                    Texte simple : séparez les paragraphes par une ligne vide.
+                    Les balises HTML ne sont pas exécutées.
+                  </p>
+                </div>
+              </div>
+              <aside className="workspace-editor-settings">
+                <h3>Détails de l’article</h3>
+                <div className="workspace-editor-field">
+                  <label htmlFor="news-slug">Identifiant du lien</label>
+                  <input
+                    id="news-slug"
+                    value={edit.value.slug}
+                    onChange={(event) => update("slug", event.target.value)}
+                    readOnly={Boolean(edit.record)}
+                    required
+                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                    maxLength={180}
+                    aria-describedby="slug-help"
+                  />
+                  <p id="slug-help" className="small muted">
+                    Lettres minuscules, chiffres et tirets. Le lien reste fixe
+                    après le premier enregistrement.
+                  </p>
+                </div>
+                <div className="workspace-editor-field">
+                  <label htmlFor="news-category">Catégorie</label>
+                  <select
+                    id="news-category"
+                    value={edit.value.category}
+                    onChange={(event) => update("category", event.target.value)}
                   >
-                    {/* Approved local assets only; uploads and arbitrary external URLs are deferred. */}
-                    <input
-                      type="radio"
-                      name="cover"
-                      value={key}
-                      checked={edit.value.cover === key}
-                      onChange={() => update("cover", key)}
-                    />
-                    <span
-                      className={`editorial-photo ${key}`}
-                      role="img"
-                      aria-label={newsAssets[key].alt}
-                    />
-                    <span>
-                      {
+                    {categories.map((category) => (
+                      <option key={category}>{category}</option>
+                    ))}
+                  </select>
+                </div>
+                <fieldset className="cover-options">
+                  <legend>Illustration disponible</legend>
+                  {coverKeys.map((key) => (
+                    <label
+                      key={key}
+                      className={edit.value.cover === key ? "selected" : ""}
+                    >
+                      {/* Approved local assets only; uploads and arbitrary external URLs are deferred. */}
+                      <input
+                        type="radio"
+                        name="cover"
+                        value={key}
+                        checked={edit.value.cover === key}
+                        onChange={() => update("cover", key)}
+                      />
+                      <span
+                        className={`editorial-photo ${key}`}
+                        role="img"
+                        aria-label={newsAssets[key].alt}
+                      />
+                      <span>
                         {
-                          crowd: "Tribunes",
-                          player: "Équipe",
-                          trophy: "Trophée",
-                          merchandise: "Maillot",
-                        }[key]
-                      }
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
+                          {
+                            crowd: "Tribunes",
+                            player: "Équipe",
+                            trophy: "Trophée",
+                            merchandise: "Maillot",
+                          }[key]
+                        }
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              </aside>
+            </div>
+            <div className="filter-row workspace-editor-actions">
+              <button className="button" type="submit">
+                {busy ? "Enregistrement…" : "Enregistrer"}
+              </button>
+              <button
+                className="button outline"
+                type="button"
+                onClick={() => setEdit(null)}
+              >
+                Annuler
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      ) : (
+        <>
+          <div className="workspace-list-toolbar">
+            <p>
+              <strong>{listing.total}</strong> article
+              {listing.total > 1 ? "s" : ""} enregistré
+              {listing.total > 1 ? "s" : ""}
+            </p>
+            <button
+              className="workspace-refresh"
+              disabled={busy}
+              onClick={() => void perform(() => refresh())}
+            >
+              <AdminIcon name="refresh" />
+              Actualiser
+            </button>
+          </div>
+          {pendingAction && (
+            <div
+              className="confirmation-panel"
+              role="group"
+              aria-label="Confirmer le changement de statut"
+            >
+              <p>
+                {pendingAction.action === "archive" ? "Archiver" : "Dépublier"}{" "}
+                « {pendingAction.article.title} » ? Son lien public affichera
+                une page introuvable.
+              </p>
               <div className="filter-row">
-                <button className="button" type="submit">
-                  {busy ? "Enregistrement…" : "Enregistrer"}
+                <button
+                  className="button"
+                  disabled={busy}
+                  onClick={() =>
+                    void changeStatus(
+                      pendingAction.article,
+                      pendingAction.action,
+                    )
+                  }
+                >
+                  Confirmer
                 </button>
                 <button
                   className="button outline"
-                  type="button"
-                  onClick={() => setEdit(null)}
+                  disabled={busy}
+                  onClick={() => setPendingAction(null)}
                 >
                   Annuler
                 </button>
               </div>
-            </fieldset>
-          </form>
-        ) : (
-          <>
-            <div className="admin-heading">
-              <h2>
-                Actualités{" "}
-                <span className="small muted">({listing.total})</span>
-              </h2>
-              <button
-                className="button"
-                disabled={busy}
-                onClick={() => {
-                  setEdit({ record: null, value: { ...blank } });
-                  setError("");
-                  setMessage("");
-                  focusEditor();
-                }}
-              >
-                Nouvel article
-              </button>
             </div>
-            {pendingAction && (
-              <div
-                className="confirmation-panel"
-                role="group"
-                aria-label="Confirmer le changement de statut"
-              >
-                <p>
-                  {pendingAction.action === "archive"
-                    ? "Archiver"
-                    : "Dépublier"}{" "}
-                  « {pendingAction.article.title} » ? Son lien public affichera
-                  une page introuvable.
-                </p>
-                <div className="filter-row">
-                  <button
-                    className="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void changeStatus(
-                        pendingAction.article,
-                        pendingAction.action,
-                      )
-                    }
-                  >
-                    Confirmer
-                  </button>
-                  <button
-                    className="button outline"
-                    disabled={busy}
-                    onClick={() => setPendingAction(null)}
-                  >
-                    Annuler
-                  </button>
-                </div>
-              </div>
-            )}
-            {!listing.articles.length ? (
-              <p className="form-panel">
-                Aucun article sur cette page. Créez votre premier brouillon.
-              </p>
-            ) : (
-              <div className="table-scroll">
-                <table>
-                  <caption className="sr-only">
-                    Articles enregistrés et actions de publication
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Titre</th>
-                      <th scope="col">Statut</th>
-                      <th scope="col">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {listing.articles.map((article) => (
-                      <tr key={article.id}>
-                        <th scope="row">
-                          {article.title}
-                          <span className="small muted article-slug">
-                            /{article.slug}
-                          </span>
-                        </th>
-                        <td>
-                          <span
-                            className={`status-label ${article.status === "PUBLISHED" ? "published" : ""}`}
-                          >
-                            {labels[article.status]}
-                          </span>
-                        </td>
-                        <td className="table-actions">
+          )}
+          {!listing.articles.length ? (
+            <p className="form-panel">
+              Aucun article sur cette page. Créez votre premier brouillon.
+            </p>
+          ) : (
+            <div className="table-scroll">
+              <table>
+                <caption className="sr-only">
+                  Articles enregistrés et actions de publication
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Titre</th>
+                    <th scope="col">Statut</th>
+                    <th scope="col" className="article-date">
+                      Mis à jour
+                    </th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {listing.articles.map((article) => (
+                    <tr key={article.id}>
+                      <th scope="row">
+                        {article.title}
+                        <span className="small muted article-slug">
+                          /{article.slug}
+                        </span>
+                      </th>
+                      <td>
+                        <span
+                          className={`status-label ${article.status.toLowerCase()}`}
+                        >
+                          {labels[article.status]}
+                        </span>
+                      </td>
+                      <td className="article-date">
+                        <time dateTime={article.updatedAt}>
+                          {new Intl.DateTimeFormat("fr-FR", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                            timeZone: "Africa/Algiers",
+                          }).format(new Date(article.updatedAt))}
+                        </time>
+                      </td>
+                      <td className="table-actions">
+                        <div>
                           <button
                             disabled={busy}
                             onClick={() =>
@@ -439,13 +499,20 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                               Voir ↗
                             </Link>
                           )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="workspace-table-footer">
+            <p>
+              {listing.total
+                ? `${(listing.page - 1) * 12 + 1}–${Math.min(listing.page * 12, listing.total)} sur ${listing.total}`
+                : "Aucun article"}
+            </p>
             <nav className="pagination" aria-label="Pages de gestion">
               <button
                 className="button outline"
@@ -465,38 +532,38 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                 Suivant
               </button>
             </nav>
-            <details
-              className="demo-import"
-              open={importOpen}
-              onToggle={(event) => setImportOpen(event.currentTarget.open)}
+          </div>
+          <details
+            className="demo-import"
+            open={importOpen}
+            onToggle={(event) => setImportOpen(event.currentTarget.open)}
+          >
+            <summary>Conserver les récits de la maquette</summary>
+            <p>
+              Importer les huit récits fictifs du prototype dans la base
+              partagée. Cette action publie les récits manquants, sans remplacer
+              les articles existants ni leurs statuts.
+            </p>
+            <button
+              className="button outline"
+              disabled={busy}
+              onClick={() =>
+                void perform(async () => {
+                  await api("/api/admin/articles", "POST", {
+                    action: "import-demo",
+                  });
+                  await refresh(1);
+                  setMessage(
+                    "Import terminé. Les articles déjà présents sont conservés sans modification.",
+                  );
+                })
+              }
             >
-              <summary>Conserver les récits de la maquette</summary>
-              <p>
-                Importer les huit récits fictifs du prototype dans la base
-                partagée. Cette action publie les récits manquants, sans
-                remplacer les articles existants ni leurs statuts.
-              </p>
-              <button
-                className="button outline"
-                disabled={busy}
-                onClick={() =>
-                  void perform(async () => {
-                    await api("/api/admin/articles", "POST", {
-                      action: "import-demo",
-                    });
-                    await refresh(1);
-                    setMessage(
-                      "Import terminé. Les articles déjà présents sont conservés sans modification.",
-                    );
-                  })
-                }
-              >
-                Importer les 8 récits de démonstration
-              </button>
-            </details>
-          </>
-        )}
-      </section>
-    </div>
+              Importer les 8 récits de démonstration
+            </button>
+          </details>
+        </>
+      )}
+    </section>
   );
 }
