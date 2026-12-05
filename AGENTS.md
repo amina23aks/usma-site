@@ -88,8 +88,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 - Keep database access and credentials on the server. Use least-privilege
   application credentials. Document placeholder values in `.env.example`
   and keep real secrets out of Git, client bundles, and logs.
-- Use Auth.js/NextAuth with Google, the owner-selected authentication provider. Explain the tradeoffs and
-  get the owner's decision before changing the authentication approach.
+- Use Auth.js/NextAuth Credentials for the owner-selected single admin email/password login.
+  Keep only an Argon2id password hash in private server configuration, rate-limit
+  password verification, and invalidate sessions when credentials change. No public
+  registration. Get the owner's decision before changing this approach.
 - Verify the session and role on the server for every protected read and
   write. Enforce authorization inside each Server Action or Route Handler
   that writes data, using shared authorization logic where appropriate.

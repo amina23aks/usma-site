@@ -2007,3 +2007,11 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .article-editor .cover-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .auth-panel { padding: 22px; }
 }
+
+/* Private single-admin setup and password login. */
+.admin-login-form,.password-setup-results { display:grid; gap:12px; margin-block:24px; }
+.admin-login-form label,.password-setup-results label { font-weight:600; }
+.admin-login-form input,.password-setup-results textarea { width:100%; min-width:0; padding:14px 16px; border:1px solid #b7b0a6; border-radius:10px; background:#fff; color:#17181b; font:inherit; }
+.admin-login-form .button { justify-self:start; margin-top:8px; }
+.password-setup-results textarea { font-family:monospace; font-size:14px; overflow-wrap:anywhere; }
+.password-setup h1 { font-size:clamp(2.5rem,7vw,5rem); }

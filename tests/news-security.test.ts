@@ -4,6 +4,7 @@ import {
   allowedAdminEmails,
   adminFromClaims,
   authConfiguration,
+  credentialVersion,
 } from "../lib/auth/policy";
 import {
   articleInput,
@@ -19,37 +20,44 @@ import {
   NewsHttpError,
 } from "../lib/news/http";
 
+const formatHash =
+  "$argon2id$v=19$m=65536,t=3,p=1$" + "A".repeat(22) + "$" + "B".repeat(43);
 const allowed = allowedAdminEmails("Editor@example.test");
 const claims = {
-  sub: "google-test-subject",
+  sub: "admin",
   email: "editor@example.test",
-  provider: "google",
-  googleVerified: true,
+  provider: "credentials",
+  credentialVersion: "current-version",
 };
-test("only allowlisted verified Google identities can become admins", () => {
-  assert.deepEqual(adminFromClaims(claims, allowed), {
-    subject: "google-test-subject",
+test("only the configured admin with current credential version can enter", () => {
+  assert.deepEqual(adminFromClaims(claims, allowed, "current-version"), {
+    subject: "admin",
     email: "editor@example.test",
   });
   for (const changes of [
-    { googleVerified: false },
-    { googleVerified: "true" },
-    { provider: "other" },
+    { credentialVersion: "old-version" },
+    { credentialVersion: undefined },
+    { provider: "google" },
     { sub: "" },
     { email: "other@example.test" },
-  ]) {
-    assert.equal(adminFromClaims({ ...claims, ...changes }, allowed), null);
-  }
-  assert.equal(adminFromClaims(claims, new Set()), null);
+  ])
+    assert.equal(
+      adminFromClaims({ ...claims, ...changes }, allowed, "current-version"),
+      null,
+    );
+  assert.equal(adminFromClaims(claims, new Set(), "current-version"), null);
+  assert.equal(adminFromClaims(claims, allowed, ""), null);
   assert.equal(allowedAdminEmails("*@example.test").size, 0);
-  assert.equal(allowedAdminEmails("editor@example.test,invalid").size, 0);
+  assert.equal(
+    allowedAdminEmails("editor@example.test,other@example.test").size,
+    0,
+  );
 });
-test("authentication fails closed without all private settings and accepts only a safe explicit origin", () => {
+test("authentication fails closed without private settings or with an unsafe origin/hash", () => {
   const config = {
     NEXTAUTH_SECRET: "test-only-secret-32-characters-long-example",
-    GOOGLE_CLIENT_ID: "test-only-client",
-    GOOGLE_CLIENT_SECRET: "test-only-client-secret",
-    ADMIN_EMAILS: "editor@example.test",
+    ADMIN_PASSWORD_HASH: formatHash,
+    ADMIN_EMAIL: "editor@example.test",
     NEXTAUTH_URL: "https://usma.example",
   };
   assert.equal(authConfiguration(config)?.origin, "https://usma.example");
@@ -69,6 +77,24 @@ test("authentication fails closed without all private settings and accepts only 
       NEXTAUTH_URL: "http://localhost:3000",
     }),
     null,
+  );
+  assert.equal(
+    authConfiguration({
+      ...config,
+      ADMIN_PASSWORD_HASH: formatHash.replace("m=65536", "m=999999999"),
+    }),
+    null,
+  );
+  assert.notEqual(
+    credentialVersion(config),
+    credentialVersion({ ...config, ADMIN_EMAIL: "other@example.test" }),
+  );
+  assert.notEqual(
+    credentialVersion(config),
+    credentialVersion({
+      ...config,
+      ADMIN_PASSWORD_HASH: formatHash.replace("BBBB", "CCCC"),
+    }),
   );
 });
 const article = {
@@ -201,51 +227,84 @@ test("errors never expose connection strings or driver details", async () => {
   assert.equal(limited.headers.get("Retry-After"), "30");
 });
 
-test("the configured Google callback enforces the verified-email allowlist", async () => {
+test("the real Credentials provider verifies Argon2id, rejects wrong credentials and revokes old sessions", async () => {
+  const { argon2id } = await import("hash-wasm");
+  const { passwordHashOptions, validAdminPassword } =
+    await import("../lib/auth/password-format");
+  const { verifyAdminPassword } = await import("../lib/auth/password");
   const { getAuthOptions } = await import("../lib/auth/session");
+  const password = "Test-only passphrase with Unicode é and spaces";
+  const hash = await argon2id({
+    ...passwordHashOptions,
+    password,
+    salt: new Uint8Array(16).fill(9),
+    outputType: "encoded",
+  });
   const settings = {
     NEXTAUTH_URL: "http://localhost:3000",
     NEXTAUTH_SECRET: "unit-test-only-secret-that-is-at-least-32-characters",
-    GOOGLE_CLIENT_ID: "unit-client",
-    GOOGLE_CLIENT_SECRET: "unit-client-secret",
-    ADMIN_EMAILS: "editor@example.test",
+    ADMIN_EMAIL: "editor@example.test",
+    ADMIN_PASSWORD_HASH: hash,
   };
   const previous = Object.fromEntries(
     Object.keys(settings).map((key) => [key, process.env[key]]),
   );
   Object.assign(process.env, settings);
   try {
-    const signIn = getAuthOptions().callbacks!.signIn!;
+    assert.equal(validAdminPassword("short"), false);
+    assert.equal(validAdminPassword("a".repeat(30)), false);
+    assert.equal(validAdminPassword("x".repeat(129)), false);
+    assert.equal(await verifyAdminPassword(password, hash), true);
+    assert.equal(await verifyAdminPassword(password + "wrong", hash), false);
+    const options = getAuthOptions();
+    const provider = options.providers[0] as unknown as {
+      options: {
+        authorize: (credentials: {
+          email: string;
+          password: string;
+        }) => Promise<{
+          id: string;
+          email: string;
+          credentialVersion: string;
+        } | null>;
+      };
+    };
+    const authorize = provider.options.authorize;
+    const user = await authorize({ email: "EDITOR@example.test", password });
+    assert.ok(user);
+    assert.equal(
+      await authorize({ email: "other@example.test", password }),
+      null,
+    );
+    assert.equal(
+      await authorize({
+        email: settings.ADMIN_EMAIL,
+        password: "a wrong long password",
+      }),
+      null,
+    );
+    const token = {
+      sub: user.id,
+      email: user.email,
+      provider: "credentials",
+      credentialVersion: user.credentialVersion,
+    };
+    assert.ok(adminFromClaims(token));
+    process.env.ADMIN_PASSWORD_HASH = hash.replace(
+      /.$/,
+      hash.endsWith("A") ? "B" : "A",
+    );
+    assert.equal(adminFromClaims(token), null);
+    process.env.ADMIN_PASSWORD_HASH = hash;
     const input = {
-      user: { id: "google-editor", email: "editor@example.test" },
-      account: {
-        provider: "google",
-        type: "oauth" as const,
-        providerAccountId: "google-editor",
-      },
-      profile: {
-        sub: "google-editor",
-        email: "editor@example.test",
-        email_verified: true,
+      token,
+      session: {
+        user: {},
+        expires: new Date(Date.now() + 10000).toISOString(),
       },
     };
-    assert.equal(await signIn(input), true);
-    const unverifiedProfile = { ...input.profile, email_verified: false };
-    assert.equal(await signIn({ ...input, profile: unverifiedProfile }), false);
-    assert.equal(
-      await signIn({
-        ...input,
-        profile: { ...input.profile, email: "other@example.test" },
-      }),
-      false,
-    );
-    assert.equal(
-      await signIn({
-        ...input,
-        account: { ...input.account, provider: "other" },
-      }),
-      false,
-    );
+    const session = await options.callbacks!.session!(input as never);
+    assert.equal((session.user as { role?: string }).role, "admin");
   } finally {
     for (const key of Object.keys(settings)) {
       if (previous[key] === undefined) delete process.env[key];

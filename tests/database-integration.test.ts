@@ -164,7 +164,7 @@ test("the public health probe verifies the target without returning database det
 test("admin data access rejects anonymous or non-allowlisted identities before any write", async () => {
   const { createAdminArticle, listAdminArticles } =
     await import("../lib/news/admin");
-  process.env.ADMIN_EMAILS = "editor@example.test";
+  process.env.ADMIN_EMAIL = "editor@example.test";
   await assert.rejects(
     createAdminArticle(null, {}),
     (error) =>
@@ -180,8 +180,8 @@ test("admin data access rejects anonymous or non-allowlisted identities before a
 test("the real news workflow persists drafts, validates publication, preserves edits and hides unpublished URLs", async () => {
   const { createAdminArticle, updateAdminArticle, readAdminArticle } =
     await import("../lib/news/admin");
-  process.env.ADMIN_EMAILS = "editor@example.test";
-  const editor = { subject: "google-editor", email: "editor@example.test" };
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const editor = { subject: "admin", email: "editor@example.test" };
   const input = {
     title: "Actualité intégrée",
     slug: slug(),
@@ -227,8 +227,8 @@ test("the real news workflow persists drafts, validates publication, preserves e
 test("stale editors cannot overwrite a newer version, and unknown publication fields are rejected", async () => {
   const { createAdminArticle, updateAdminArticle } =
     await import("../lib/news/admin");
-  process.env.ADMIN_EMAILS = "editor@example.test";
-  const editor = { subject: "google-editor", email: "editor@example.test" };
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const editor = { subject: "admin", email: "editor@example.test" };
   const input = {
     title: "Version initiale",
     slug: slug(),
@@ -268,8 +268,8 @@ test("stale editors cannot overwrite a newer version, and unknown publication fi
 
 test("demo import is repeatable and never republishes or replaces an existing private article", async () => {
   const { createAdminArticle } = await import("../lib/news/admin");
-  process.env.ADMIN_EMAILS = "editor@example.test";
-  const editor = { subject: "google-editor", email: "editor@example.test" };
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const editor = { subject: "admin", email: "editor@example.test" };
   const protectedSlug = "les-tribunes-donnent-le-tempo";
   const existing = await db.article.create({
     data: {

@@ -1,30 +1,81 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { signIn, signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
 
-export function GoogleSignIn({ disabled = false }: { disabled?: boolean }) {
+const subscribe = () => () => {};
+export function PasswordSignIn({ disabled = false }: { disabled?: boolean }) {
+  const hydrated = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   return (
-    <>
-      <button
-        className="button auth-google"
-        disabled={disabled || busy}
-        onClick={async () => {
-          setBusy(true);
-          setError("");
-          try {
-            await signIn("google", { callbackUrl: "/admin" });
-          } catch {
-            setError("La connexion est indisponible. Réessayez.");
-            setBusy(false);
+    <form
+      className="admin-login-form"
+      method="post"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (busy || disabled || !hydrated) return;
+        const form = event.currentTarget;
+        const fields = new FormData(form);
+        setBusy(true);
+        setError("");
+        try {
+          const result = await signIn("credentials", {
+            email: String(fields.get("email") ?? ""),
+            password: String(fields.get("password") ?? ""),
+            redirect: false,
+            callbackUrl: "/admin",
+          });
+          if (result?.ok && !result.error) {
+            form.reset();
+            router.replace("/admin");
+            router.refresh();
+            return;
           }
-        }}
-      >
-        {busy ? "Ouverture de Google…" : "Continuer avec Google"}
+          setError(
+            "Connexion refusée. Vérifiez vos identifiants ou réessayez dans dix minutes.",
+          );
+        } catch {
+          setError("Connexion indisponible. Réessayez dans quelques instants.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <label htmlFor="admin-email">Adresse e-mail</label>
+      <input
+        id="admin-email"
+        name="email"
+        type="email"
+        autoComplete="username"
+        required
+        maxLength={254}
+        disabled={disabled || busy || !hydrated}
+      />
+      <label htmlFor="admin-password">Mot de passe du site</label>
+      <input
+        id="admin-password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        required
+        maxLength={256}
+        disabled={disabled || busy || !hydrated}
+      />
+      <button className="button" disabled={disabled || busy || !hydrated}>
+        {busy ? "Connexion…" : "Se connecter"}
       </button>
-      {error && <p role="alert">{error}</p>}
-    </>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
   );
 }
 export function AdminSignOut() {

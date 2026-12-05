@@ -1,31 +1,43 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
-
+import { validPasswordHash } from "./password-format";
 export type AdminIdentity = { subject: string; email: string };
 export type AdminClaims = {
   sub?: unknown;
   email?: unknown;
-  googleVerified?: unknown;
   provider?: unknown;
+  credentialVersion?: unknown;
 };
 export function allowedAdminEmails(
-  value = process.env.ADMIN_EMAILS,
+  value = process.env.ADMIN_EMAIL,
 ): Set<string> {
-  const items = (value ?? "")
-    .split(",")
-    .map((item) => item.trim().toLowerCase())
-    .filter(Boolean);
-  if (!items.length || items.some((item) => !z.email().safeParse(item).success))
-    return new Set();
-  return new Set(items);
+  const email = (value ?? "").trim().toLowerCase();
+  return z.email().safeParse(email).success ? new Set([email]) : new Set();
+}
+export function credentialVersion(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+) {
+  if (
+    !validPasswordHash(env.ADMIN_PASSWORD_HASH) ||
+    !allowedAdminEmails(env.ADMIN_EMAIL ?? "").size
+  )
+    return "";
+  return createHash("sha256")
+    .update(
+      `${env.ADMIN_EMAIL!.trim().toLowerCase()}:${env.ADMIN_PASSWORD_HASH}`,
+    )
+    .digest("hex");
 }
 export function adminFromClaims(
   claims: AdminClaims | null | undefined,
   allowed = allowedAdminEmails(),
+  version = credentialVersion(),
 ): AdminIdentity | null {
   if (
     !claims ||
-    claims.provider !== "google" ||
-    claims.googleVerified !== true ||
+    claims.provider !== "credentials" ||
+    !version ||
+    claims.credentialVersion !== version ||
     typeof claims.sub !== "string" ||
     !claims.sub ||
     typeof claims.email !== "string"
@@ -33,19 +45,6 @@ export function adminFromClaims(
     return null;
   const email = claims.email.trim().toLowerCase();
   return allowed.has(email) ? { subject: claims.sub, email } : null;
-}
-export function acceptsGoogleProfile(
-  profile:
-    { sub?: unknown; email?: unknown; email_verified?: unknown } | undefined,
-) {
-  return (
-    adminFromClaims({
-      sub: profile?.sub,
-      email: profile?.email,
-      provider: "google",
-      googleVerified: profile?.email_verified,
-    }) !== null
-  );
 }
 export function authConfiguration(
   env: Readonly<Record<string, string | undefined>> = process.env,
@@ -55,9 +54,8 @@ export function authConfiguration(
       !env.NEXTAUTH_SECRET ||
       env.NEXTAUTH_SECRET.length < 32 ||
       /CHANGE_ME|YOUR_SECRET/.test(env.NEXTAUTH_SECRET) ||
-      !env.GOOGLE_CLIENT_ID ||
-      !env.GOOGLE_CLIENT_SECRET ||
-      !allowedAdminEmails(env.ADMIN_EMAILS ?? "").size
+      !validPasswordHash(env.ADMIN_PASSWORD_HASH) ||
+      !allowedAdminEmails(env.ADMIN_EMAIL ?? "").size
     )
       return null;
     const url = new URL(env.NEXTAUTH_URL ?? "");
@@ -76,8 +74,9 @@ export function authConfiguration(
     return {
       origin: url.origin,
       secret: env.NEXTAUTH_SECRET,
-      clientId: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      email: env.ADMIN_EMAIL!.trim().toLowerCase(),
+      passwordHash: env.ADMIN_PASSWORD_HASH!,
+      version: credentialVersion(env),
     };
   } catch {
     return null;

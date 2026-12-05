@@ -11,29 +11,29 @@ and generated imagery identifiable until the club supplies approved material.
   connectivity with two articles/two matches on 5 December 2026.
 - Database foundation PR #2 is merged into `master`, the Production branch.
   The Production alias is https://usma-site.vercel.app. Online Production
-  database health and Google consent still require owner verification.
+  database health and password-login acceptance still require owner verification.
 - The owner chose ONE hosted Neon demonstration database (`neondb`) shared
   by Preview and Production. Local `usma_dev` stays separate. Deployment
   environment labels do not create separate databases. Do not provision a
   second hosted database for this demo without a new instruction.
 - `feat/admin-news` replaces the public local-state admin simulation with
-  Google-only admin access and persistent news. Only allowlisted verified
-  Google accounts may enter; there is no public registration or password login.
+  single-admin email/password access and persistent news. The private admin email
+  and Argon2id password hash are configured by the owner; no public registration.
 - Homepage news, the paginated/category archive and article detail read published
   database records. Drafts, archived items and future publications are excluded.
   A pre-stream visibility check gives hidden article URLs a real HTTP 404.
-- No owner database, OAuth account/client, secret, paid resource, Vercel environment
+- No owner database, account, secret, paid resource, Vercel environment
   variable or deployment-protection setting was changed by the implementation.
-  Private Google configuration and owner acceptance remain pending.
+  Private admin configuration and owner acceptance remain pending.
 
 ## Stack and commands
 
 Next.js 16.4.6 App Router, React 19, TypeScript, Tailwind 4, PostgreSQL, pinned
 Prisma 7.10.1/pg adapter, stable NextAuth 4.24.15 (Auth.js) and Zod 4.6.7.
-NextAuth provides Google OAuth, encrypted JWT sessions and CSRF/state/PKCE
-protections; Zod validates server inputs. No provider-specific database SDK,
-new animation library, upload service or custom password/session implementation
-is added. Fonts and approved concept images are served locally.
+NextAuth provides Credentials sign-in, encrypted JWT sessions and CSRF protection.
+`hash-wasm` 4.13.0 provides portable Argon2id hashing on Windows, Node and browsers
+without a native compiler or external hashing service; Zod validates server inputs.
+No provider-specific database SDK, animation library or upload service is added. Fonts and approved concept images are served locally.
 
 Temporary compatible security overrides pin `cross-spawn` 7.1.1 and
 `@prisma/config`’s `effect` 3.22.1 to address GHSA-w3gc-668g-rf8f and
@@ -57,14 +57,14 @@ npm test
 npm run build
 ```
 
-`npm test` covers configuration, identity allowlisting, origin/body validation
+`npm test` covers configuration, credential versioning and identity restrictions, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
 `usma_test` with both migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
-Read [Google admin/news setup](docs/admin-news-setup.md) for exact migration,
-Google Cloud, environment-variable and browser acceptance steps.
+Read [Password admin/news setup](docs/admin-news-setup.md) for exact migration,
+password preparation, environment-variable and browser acceptance steps.
 [Arabic owner walkthrough](docs/admin-news-setup.ar.md) explains each manual step
 and the remaining delivery plan. [Database setup](docs/database-setup.md) retains
 local onboarding details.
@@ -73,9 +73,9 @@ local onboarding details.
 
 | Location | Purpose |
 | --- | --- |
-| `.env` on the owner's PC | Local `APP_ENV=development`, `usma_dev` DB URLs and local Google login settings |
+| `.env` on the owner's PC | Local `APP_ENV=development`, `usma_dev` DB URLs and local login settings |
 | `.env.preview.local` on the owner's PC | Private migration/check profile for the shared hosted demo DB; `APP_ENV=preview`, expected DB `neondb` |
-| Vercel Environment Variables | Runtime DB and Google settings scoped to Preview or Production |
+| Vercel Environment Variables | Runtime DB and admin settings scoped to Preview or Production |
 
 Real `.env*` files remain ignored; only [.env.example](.env.example) is tracked.
 Never prefix credentials with `NEXT_PUBLIC_`, commit backups, or paste secrets
@@ -84,15 +84,18 @@ in chat/PRs. Database migration-owner `DIRECT_URL` stays on the owner's PC.
 Vercel Preview and Production use the same limited pooled `DATABASE_URL` and
 `EXPECTED_DATABASE_NAME=neondb`, but their `APP_ENV` values are respectively
 `preview` and `production`. Each has its own canonical `NEXTAUTH_URL` and private
-session secret. Google client credentials can be reused when their registered
-redirect URIs cover each environment. Exact Google admin emails are configured
-through `ADMIN_EMAILS`. See the setup guide before adding values.
+session secret. `ADMIN_EMAIL` is one exact authorized email; `ADMIN_PASSWORD_HASH`
+is an Argon2id PHC value, never a plaintext password. `/setup/admin-password`
+creates a hash and random session secrets entirely in the owner's browser. It
+sends no password/hash to the server, changes no configuration, creates no account
+and never reads server secrets. Copy values privately into Vercel; no Google Cloud
+client, mailbox password or email delivery service is required.
 
 ## News and admin behaviour
 
-- `/connexion`: Google sign-in. Missing settings disable login; no test bypass
+- `/connexion`: email and site-password sign-in. Missing settings disable login; no test bypass
   is deployed. A temporary deployment URL redirects to the configured stable
-  host before OAuth so callback state cookies stay on the same host.
+  host so credentials and cookies stay on the configured host.
 - `/admin`: protected, paginated article management. Save creates a draft;
   publish, edit, unpublish and archive persist in PostgreSQL. Images are chosen
   from the existing local asset catalogue; arbitrary URLs/uploads are deferred.
@@ -115,26 +118,28 @@ through `ADMIN_EMAILS`. See the setup guide before adding values.
 The additive migration `20261205130000_admin_request_limits` creates only the
 transient `request_limits` table/index/check. Existing articles/matches remain
 untouched. Grant its CRUD access to the limited runtime role after migration.
-Google sign-in initiation allows 20 starts per ten-minute fixed window/client
-key; news writes allow 60/minute/Google subject. Atomic counters work across
+Password sign-in allows 10 attempts per ten-minute fixed window/client key,
+plus 50 verification attempts per ten-minute window/deployment across source
+IPs. Rate limits are checked before password verification. News writes allow
+60/minute/admin subject. Atomic counters work across
 instances, use HMAC-derived identifiers and expire through cleanup during later
 accepted activity. These controls do not replace monitoring or traffic budgets.
 
 `/setup/database` is a read-only local/Preview diagnostic and is 404 in Production.
 `/api/health` is a coarse read-only 200/503 probe for expected DB and required table
-read access. A healthy result does not prove Google consent, uploads or backups.
+read access. A healthy result does not prove admin login, uploads or backups.
 
 ## Review and release
 
 1. Work in a feature branch and open a PR targeting `master`.
-2. Push for Vercel Preview; the owner privately configures Google and applies the
+2. Push for Vercel Preview; the owner privately configures admin credentials and applies the
    reviewed migration/grant before testing login and publishing.
 3. Verify a draft stays hidden, publishing appears in a visitor session,
    unpublishing returns 404, values survive reload, unauthorized writes fail,
    logout closes access and mobile/keyboard layouts remain usable.
 4. The owner merges when satisfied. A merge to `master` publishes code to
    https://usma-site.vercel.app; it does not move/reset/import database contents.
-5. Configure Production OAuth values before accepting the Production admin flow.
+5. Configure Production admin values before accepting the Production admin flow.
 
 The demo remains `noindex, nofollow`, including Production. Vercel access
 protection is separate from application admin authorization and indexing.
@@ -147,7 +152,7 @@ create public bypass/share links as part of implementation.
 | Area | Current state / next acceptance |
 | --- | --- |
 | Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
-| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | Connected news implementation prepared; owner Google setup and deployed acceptance pending |
+| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | Connected news implementation prepared; owner private admin setup and deployed acceptance pending |
 | `/matchs`, `/matchs/[slug]` | Still illustrative; next feature connects admin score/fixture edits, statuses, zero vs NULL and Algerian kickoff display |
 | `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
@@ -210,28 +215,48 @@ Replace concept photographs, crest and product mockups with approved club
 masters before presenting them as official media or selling actual products.
 
 
+## Password login details
+
+The owner changed the authentication choice from Google to email/password on
+5 December 2026. The site password must be unique and different from the mailbox
+password. Minimum 15 and maximum 128 Unicode characters; spaces are supported.
+The setup form also rejects passwords with fewer than five distinct characters;
+this is not a comprehensive breached-password check. Use a password manager.
+
+Argon2id uses 64 MiB, three iterations, parallelism one, a random 16-byte salt
+and 32-byte output. The server accepts only this reviewed PHC format and compares
+the derived bytes using `timingSafeEqual`. A different email still incurs the same
+hash check for a well-formed password. Signed JWT claims bind identity to the
+current hash/email version; changing either and redeploying invalidates old
+sessions. Old Google sessions are rejected. Login errors do not disclose which
+credential failed. Cookies remain HttpOnly, Secure on HTTPS and SameSite=Lax.
+
+This single-admin deployment does not include self-service registration,
+password-reset emails, multiple admin accounts or MFA. Reset is owner-controlled:
+generate a new hash, update private environment values and redeploy. Before a
+client launch, review MFA/passkeys, recovery, monitoring, abuse thresholds and
+individual staff access. Password login is not inherently stronger than a
+well-protected Google account with MFA.
+
 ## Verification record
 
-On 5 December 2026:
+On 5 December 2026 the replacement password flow passed:
 
-- Fresh `npm ci` generated Prisma Client successfully. Compatible security overrides
-  were subsequently installed and the generator, migrations and build passed again.
-- ESLint, TypeScript and the production build passed. `npm audit --omit=dev`
-  reported zero known vulnerabilities after the documented compatible fixes.
-- 14 unit/configuration tests, 14 real PostgreSQL integration tests and five real
-  HTTP tests passed (33 total). All database writes used only disposable loopback
-  `usma_test`, separate migrator/runtime roles and locally generated test secrets.
-- Coverage includes anonymous/unauthorized/expired/tampered-session rejection,
-  verified-email allowlisting, bounded inputs, cross-origin rejection, draft hiding,
-  real public 404s, publish/edit/unpublish, stale edits, repeatable imports, zero/NULL
-  score constraints, atomic rate limits and persistence after reconnect/restart.
-- Chromium checks exercised the actual admin forms with a signed local test session:
-  draft/publish/unpublish, reload persistence, logout, 375px/desktop layouts,
-  portrait placement, no phone overflow, keyboard focus and reduced motion.
-- HTTPS auth configuration emitted HttpOnly/Secure/SameSite=Lax cookies. Missing
-  auth configuration kept login disabled and protected reads at HTTP 401.
+- ESLint, TypeScript and the production build; `npm audit --omit=dev` reported
+  zero known vulnerabilities with the documented compatible overrides.
+- 14 configuration/security unit tests, 14 real PostgreSQL integration tests
+  and six HTTP tests (34 total), all writes isolated to loopback `usma_test`.
+- Actual Credentials/CSRF sign-in with correct and incorrect passwords, restricted
+  email, old Google/stale credential/tampered/expired session rejection, and the
+  persistent login limiter. Argon2id verification supports Unicode and spaces.
+- Real Chromium login/logout and news draft/publish/unpublish forms, saved records
+  after reload/server restart, phone/desktop portrait layout, keyboard focus,
+  reduced motion and no phone overflow.
+- Browser-only setup generated a hash accepted by an independent library verify
+  call, sent no POST and cleared its displayed values on request.
+- HTTPS auth emitted HttpOnly/Secure/SameSite=Lax cookies. Missing private config
+  kept login disabled and protected reads at HTTP 401.
 
-Real owner Google consent/callback and authenticated deployed acceptance remain
-pending private setup. Local test sessions are not a substitute for that check.
-No owner/Neon/Production data, cloud credentials or protection settings were changed,
-and no claim of an independent security audit is made.
+Owner-configured login on the protected deployed Preview and Production remains
+an acceptance step. No owner/Neon/Production data, cloud credentials or protection
+settings were changed. No independent security audit is claimed.

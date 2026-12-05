@@ -1,8 +1,8 @@
 import "server-only";
 import { getServerSession, type NextAuthOptions } from "next-auth";
-import GoogleProvider from "next-auth/providers/google";
+import CredentialsProvider from "next-auth/providers/credentials";
+import { verifyAdminPassword } from "./password";
 import {
-  acceptsGoogleProfile,
   adminFromClaims,
   authConfiguration,
   type AdminIdentity,
@@ -14,28 +14,55 @@ export function getAuthOptions(): NextAuthOptions {
   return {
     secret: config.secret,
     providers: [
-      GoogleProvider({
-        clientId: config.clientId,
-        clientSecret: config.clientSecret,
+      CredentialsProvider({
+        name: "Email et mot de passe",
+        credentials: {
+          email: { label: "Adresse e-mail", type: "email" },
+          password: { label: "Mot de passe", type: "password" },
+        },
+        async authorize(credentials) {
+          // Always verify the hash for a well-formed password, even for another email.
+          const valid = await verifyAdminPassword(
+            credentials?.password,
+            config.passwordHash,
+          );
+          const email =
+            typeof credentials?.email === "string"
+              ? credentials.email.trim().toLowerCase()
+              : "";
+          return valid && email === config.email
+            ? { id: "admin", email, credentialVersion: config.version }
+            : null;
+        },
       }),
     ],
     session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
     useSecureCookies: config.origin.startsWith("https:"),
     pages: { signIn: "/connexion", error: "/connexion" },
     callbacks: {
-      signIn({ account, profile }) {
-        return account?.provider === "google" && acceptsGoogleProfile(profile);
+      signIn({ account, user }) {
+        return (
+          account?.provider === "credentials" &&
+          user.id === "admin" &&
+          user.email === config.email
+        );
       },
-      jwt({ token, account, profile }) {
-        // Never trust a client session update to assign claims or permissions.
+      jwt({ token, account, user }) {
+        // Client session updates never assign identity or extend credential validity.
         if (account) {
-          if (account.provider !== "google" || !acceptsGoogleProfile(profile))
+          if (
+            account.provider !== "credentials" ||
+            user?.id !== "admin" ||
+            user.email !== config.email ||
+            (user as { credentialVersion?: unknown }).credentialVersion !==
+              config.version
+          )
             return {};
           return {
-            sub: profile?.sub,
-            email: profile?.email?.trim().toLowerCase(),
-            provider: "google",
-            googleVerified: true,
+            sub: user.id,
+            email: user.email,
+            provider: "credentials",
+            credentialVersion: config.version,
           };
         }
         return token;
@@ -62,11 +89,11 @@ export function getAuthOptions(): NextAuthOptions {
     logger: {
       error() {
         console.error(
-          "Authentication request failed. Check private configuration and provider settings.",
+          "Authentication request failed. Check private configuration.",
         );
       },
       warn() {
-        /* Never log OAuth objects, authorization codes or token details. */
+        /* Never log credentials, password hashes or token details. */
       },
       debug() {
         /* Disabled, including in development. */
