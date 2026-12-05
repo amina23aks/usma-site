@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  FINISHED
+  POSTPONED
+  CANCELLED
+}
+
+model Article {
+  id            String        @id @default(uuid()) @db.Uuid
+  slug          String        @unique @db.VarChar(180)
+  title         String        @db.VarChar(180)
+  excerpt       String        @db.VarChar(500)
+  body          String        @db.Text
+  category      String        @default("Le club") @db.VarChar(80)
+  status        ArticleStatus @default(DRAFT)
+  coverImageUrl String?       @map("cover_image_url") @db.Text
+  coverAlt      String?       @map("cover_alt") @db.VarChar(250)
+  coverWidth    Int?          @map("cover_width")
+  coverHeight   Int?          @map("cover_height")
+  publishedAt   DateTime?     @map("published_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, publishedAt(sort: Desc)])
+  @@map("articles")
+}
+
+model Match {
+  id              String      @id @default(uuid()) @db.Uuid
+  slug            String      @unique @db.VarChar(180)
+  opponent        String      @db.VarChar(100)
+  opponentLogoUrl String?     @map("opponent_logo_url") @db.Text
+  competition     String      @db.VarChar(120)
+  venue           String?     @db.VarChar(180)
+  kickoffAt       DateTime?   @map("kickoff_at") @db.Timestamptz(3)
+  status          MatchStatus @default(SCHEDULED)
+  usmaGoals       Int?        @map("usma_goals")
+  opponentGoals   Int?        @map("opponent_goals")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, kickoffAt])
+  @@map("matches")
+}
