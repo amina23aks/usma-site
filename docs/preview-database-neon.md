@@ -1,4 +1,6 @@
-# Optional Neon Preview setup
+# Neon hosted demo setup
+
+**Current owner decision (5 December 2026): use this ONE hosted demonstration database for both Vercel Preview and Production. The original separate-Production instructions below are an alternative for a future official dataset, not a requirement for the current demo. Follow `admin-news-setup.md` for the current shared-database deployment and Google setup.**
 
 Neon hosts PostgreSQL online; no new desktop program is needed. Local `usma_dev` stays on your PC. This guide is optional: the same foundation can use another standard hosted PostgreSQL service.
 
@@ -73,7 +75,7 @@ No migration runs during a Vercel build. If a command fails because the database
 After migration, in the same Neon SQL Editor as the owner:
 
 ```sql
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.articles, public.matches TO usma_preview_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.articles, public.matches, public.request_limits TO usma_preview_app;
 ```
 
 The app must not own these tables or have schema-creation or migration-table privileges. Verify permissions as in the main setup guide, replacing the local role name with `usma_preview_app`. If a new database has public schema CREATE granted to PUBLIC, review/revoke that grant in this isolated project before using the runtime role.
@@ -88,11 +90,20 @@ node --conditions=react-server --import tsx scripts/database.ts check --env-file
 
 Expected after one or repeated seeds: two demo articles and two demo matches, provided the database had no other application records. Local `usma_dev` is untouched because this command explicitly loads a separate private profile.
 
-## E. Configure ONLY Vercel Preview
+## E. Configure the shared Vercel demo database
 
-In Vercel > usma-site > Settings > Environment Variables, add Preview-only `APP_ENV=preview`, `EXPECTED_DATABASE_NAME=neondb` (actual name), and the limited pooled `DATABASE_URL`. Restrict to the feature branch for this task if available. Save the URL as a sensitive/secret value. Do not add the migration owner's `DIRECT_URL`, and do not change Production variables or deployment protection.
+The owner chose this same hosted database for Preview and Production. In Vercel > usma-site > Settings > Environment Variables, set:
 
-Redeploy the feature branch after setting values. Open `<Preview URL>/setup/database`; it should report `Connexion et tables vérifiées`, `preview`, and the demo counts. Without variables, the expected state is `Configuration à compléter`. The public site still uses static demo stories until the authenticated publishing feature is implemented.
+| Key | Value | Target |
+| --- | --- | --- |
+| DATABASE_URL | Limited pooled usma_preview_app TLS URL | Preview and Production |
+| EXPECTED_DATABASE_NAME | neondb (actual database name) | Preview and Production |
+| APP_ENV | preview | Preview only |
+| APP_ENV | production | Production only |
+
+Keep the migration owner's DIRECT_URL private on the PC. Do not add it to Vercel. A project/role name containing preview does not restrict its deployment target. Redeploy after changing variables. Test Preview first, then merge to master and verify Production's health endpoint.
+
+For Google credentials, the new request_limits grant, news acceptance and the stable OAuth Preview alias, use [the current admin/news guide](admin-news-setup.md). /setup/database is available only locally/Preview; /api/health is available in either environment.
 
 Official references:
 - https://neon.com/docs/get-started/connect-neon
@@ -101,6 +112,6 @@ Official references:
 - https://neon.com/docs/connect/connection-pooling
 - https://neon.com/pricing
 
-## F. Production comes from a separate project
+## F. Future official hosting
 
-Do not select both Vercel targets for these Preview values. After this Preview passes, follow [Production setup](production-database-neon.md), using a second project and a separate private profile. `/api/health` can also be opened in Preview; it reports only a coarse status.
+A separate official Production dataset is an optional later client decision, not required for this shared demo. Do not provision a second project or migrate official data without the owner's instruction.

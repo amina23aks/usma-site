@@ -1,20 +1,46 @@
 import "server-only";
 import { getDatabaseClient } from "./client";
 
-const publicFields = {
-  slug: true, title: true, excerpt: true, body: true, category: true,
-  coverImageUrl: true, coverAlt: true, coverWidth: true, coverHeight: true,
+const publicSummaryFields = {
+  slug: true,
+  title: true,
+  excerpt: true,
+  category: true,
+  coverImageUrl: true,
+  coverAlt: true,
+  coverWidth: true,
+  coverHeight: true,
   publishedAt: true,
 } as const;
-// These are read-only building blocks. Public pages are still the static demo.
+function publicWhere() {
+  return { status: "PUBLISHED" as const, publishedAt: { lte: new Date() } };
+}
 export async function getPublishedArticles() {
   return getDatabaseClient().article.findMany({
-    where: { status: "PUBLISHED", publishedAt: { lte: new Date() } },
-    orderBy: [{ publishedAt: "desc" }, { id: "desc" }], take: 20, select: publicFields,
+    where: publicWhere(),
+    orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+    take: 20,
+    select: publicSummaryFields,
   });
+}
+export async function getPublishedArticlePage(page = 1, category?: string) {
+  const db = getDatabaseClient();
+  const where = { ...publicWhere(), ...(category ? { category } : {}) };
+  const [articles, total] = await Promise.all([
+    db.article.findMany({
+      where,
+      orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * 12,
+      take: 12,
+      select: publicSummaryFields,
+    }),
+    db.article.count({ where }),
+  ]);
+  return { articles, total };
 }
 export async function findPublishedArticle(slug: string) {
   return getDatabaseClient().article.findFirst({
-    where: { slug, status: "PUBLISHED", publishedAt: { lte: new Date() } }, select: publicFields,
+    where: { slug, ...publicWhere() },
+    select: { ...publicSummaryFields, body: true },
   });
 }

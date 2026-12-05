@@ -78,15 +78,23 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Data and admin
 
-- Use `usma_dev` locally and a separate hosted PostgreSQL database for
-  Vercel Preview. Keep demo data separate from official data. Before
+- Use `usma_dev` locally. The owner explicitly chose ONE hosted Neon demo
+  database shared by Vercel Preview and Production; do not create a second
+  hosted database or change this choice without a new instruction. Both
+  deployed environments see the same content changes. Keep this demo data
+  separate from any future official client dataset. Before
   running a migration, state the target database and the intended change.
   Commit reviewed migration files and document how to verify them.
 - Keep database access and credentials on the server. Use least-privilege
   application credentials. Document placeholder values in `.env.example`
   and keep real secrets out of Git, client bundles, and logs.
-- Prefer Auth.js with an established provider. Explain the tradeoffs and
-  get the owner's decision before changing the authentication approach.
+- Use Auth.js/NextAuth with Google-only sign-in, as selected by the owner for
+  security. Allow one exact verified Google email from private ADMIN_EMAIL.
+  Keep PKCE, state and nonce checks, session/role checks and login rate limits.
+  The owner must enable Google 2-Step Verification or a passkey; the application
+  does not claim to enforce or inspect the Google account's MFA settings.
+  No password login or public registration. Get the owner's decision before
+  changing this approach.
 - Verify the session and role on the server for every protected read and
   write. Enforce authorization inside each Server Action or Route Handler
   that writes data, using shared authorization logic where appropriate.

@@ -1,0 +1,203 @@
+import "server-only";
+import { getDatabaseClient } from "../database/client";
+import { allowedAdminEmails, type AdminIdentity } from "../auth/policy";
+import {
+  articleCreate,
+  articleUpdate,
+  articleInput,
+  articleId,
+  type AdminArticle,
+  type AdminArticleSummary,
+} from "./validation";
+import { coverKeyForUrl, newsAssets } from "./assets";
+import { stories } from "../demo-content";
+import { NewsHttpError } from "./http";
+import type { Article } from "../../generated/prisma/client";
+
+function assertAdmin(identity: AdminIdentity | null) {
+  if (!identity)
+    throw new NewsHttpError(401, "Connectez-vous pour accéder à la gestion.");
+  if (!identity.subject || !allowedAdminEmails().has(identity.email))
+    throw new NewsHttpError(403, "Ce compte n’est pas autorisé.");
+}
+function recordDto(row: Article): AdminArticle {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt,
+    body: row.body,
+    category: row.category as AdminArticle["category"],
+    cover: coverKeyForUrl(row.coverImageUrl),
+    status: row.status,
+    updatedAt: row.updatedAt.toISOString(),
+    publishedAt: row.publishedAt?.toISOString() ?? null,
+  };
+}
+function coverFields(key: keyof typeof newsAssets) {
+  const image = newsAssets[key];
+  return {
+    coverImageUrl: image.src,
+    coverAlt: image.alt,
+    coverWidth: image.width,
+    coverHeight: image.height,
+  };
+}
+export async function listAdminArticles(
+  identity: AdminIdentity | null,
+  page = 1,
+) {
+  assertAdmin(identity);
+  const db = getDatabaseClient();
+  const currentPage =
+    Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1;
+  const [records, total] = await Promise.all([
+    db.article.findMany({
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+      skip: (currentPage - 1) * 12,
+      take: 12,
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        status: true,
+        updatedAt: true,
+        publishedAt: true,
+      },
+    }),
+    db.article.count(),
+  ]);
+  const articles: AdminArticleSummary[] = records.map((row) => ({
+    ...row,
+    updatedAt: row.updatedAt.toISOString(),
+    publishedAt: row.publishedAt?.toISOString() ?? null,
+  }));
+  return {
+    articles,
+    total,
+    page: currentPage,
+    pages: Math.max(1, Math.ceil(total / 12)),
+  };
+}
+export async function readAdminArticle(
+  identity: AdminIdentity | null,
+  id: string,
+) {
+  assertAdmin(identity);
+  if (!articleId.safeParse(id).success)
+    throw new NewsHttpError(400, "Identifiant invalide.");
+  const row = await getDatabaseClient().article.findUnique({ where: { id } });
+  if (!row) throw new NewsHttpError(404, "Article introuvable.");
+  return recordDto(row);
+}
+export async function createAdminArticle(
+  identity: AdminIdentity | null,
+  input: unknown,
+) {
+  assertAdmin(identity);
+  const parsed = articleCreate.safeParse(input);
+  if (!parsed.success)
+    throw new NewsHttpError(
+      422,
+      "Vérifiez le titre, le lien, la catégorie, l’introduction et le texte. Les champs inconnus sont refusés.",
+    );
+  const db = getDatabaseClient();
+  if (parsed.data.action === "import-demo") {
+    await db.$transaction(
+      stories.map((story) =>
+        db.article.upsert({
+          where: { slug: story.slug },
+          update: {},
+          create: {
+            slug: story.slug,
+            title: story.title,
+            excerpt: story.description,
+            body: story.paragraphs.join("\n\n"),
+            category: story.category,
+            ...coverFields(story.image as keyof typeof newsAssets),
+            status: "PUBLISHED",
+            publishedAt: new Date("2026-11-28T12:00:00Z"),
+          },
+        }),
+      ),
+    );
+    return { imported: stories.length };
+  }
+  const { cover, ...article } = parsed.data.article;
+  const row = await db.article.create({
+    data: {
+      ...article,
+      ...coverFields(cover),
+      status: "DRAFT",
+      publishedAt: null,
+    },
+  });
+  return { article: recordDto(row) };
+}
+export async function updateAdminArticle(
+  identity: AdminIdentity | null,
+  id: string,
+  input: unknown,
+) {
+  assertAdmin(identity);
+  if (!articleId.safeParse(id).success)
+    throw new NewsHttpError(400, "Identifiant invalide.");
+  const parsed = articleUpdate.safeParse(input);
+  if (!parsed.success)
+    throw new NewsHttpError(
+      422,
+      "Modification invalide. Rechargez l’article et vérifiez les champs.",
+    );
+  const db = getDatabaseClient();
+  const current = await db.article.findUnique({ where: { id } });
+  if (!current) throw new NewsHttpError(404, "Article introuvable.");
+  const command = parsed.data;
+  let data;
+  if (command.action === "save") {
+    if (command.article.slug !== current.slug)
+      throw new NewsHttpError(
+        422,
+        "Le lien d’un article enregistré reste inchangé.",
+      );
+    const { cover, ...article } = command.article;
+    data = { ...article, ...coverFields(cover) };
+  } else if (command.action === "publish") {
+    const valid = articleInput.safeParse({
+      title: current.title,
+      slug: current.slug,
+      excerpt: current.excerpt,
+      body: current.body,
+      category: current.category,
+      cover: coverKeyForUrl(current.coverImageUrl),
+    });
+    if (!valid.success)
+      throw new NewsHttpError(422, "Complétez l’article avant de le publier.");
+    data = {
+      status: "PUBLISHED" as const,
+      publishedAt: current.publishedAt ?? new Date(),
+    };
+  } else {
+    data = {
+      status:
+        command.action === "archive"
+          ? ("ARCHIVED" as const)
+          : ("DRAFT" as const),
+      publishedAt: null,
+    };
+  }
+  const result = await db.article.updateMany({
+    where: { id, updatedAt: new Date(command.updatedAt) },
+    data: {
+      ...data,
+      updatedAt: new Date(
+        Math.max(Date.now(), current.updatedAt.getTime() + 1),
+      ),
+    },
+  });
+  if (result.count !== 1)
+    throw new NewsHttpError(
+      409,
+      "Cet article a changé dans une autre fenêtre. Rechargez-le avant de modifier.",
+    );
+  return readAdminArticle(identity, id);
+}

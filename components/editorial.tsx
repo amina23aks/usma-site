@@ -14,7 +14,7 @@ export function PageHeading({ title, description, label, }: {
 export function StoryCard({ story }: {
     story: (typeof stories)[number];
 }) {
-    return (<Link className="news-card archive-card" href={`/actualites/${story.slug}`}>
+    return (<Link className="news-card archive-card" href={`/actualites/${story.slug}`} prefetch={false}>
       <div className={`editorial-photo ${story.image} news-photo`} role="img" aria-label={`Image générée — ${story.category}`}/>
       <div className="card-body">
         <p className="category">{story.category}</p>

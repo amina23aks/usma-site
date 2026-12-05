@@ -17,14 +17,14 @@ async function DatabaseStatus() {
     invalid: ["Configuration à vérifier", "L’environnement, le nom de base attendu ou les paramètres de connexion ne correspondent pas. Aucune donnée de connexion n’est affichée ici."],
     unreachable: ["Connexion indisponible", "Vérifiez la connexion et les droits du compte, puis réessayez. Aucun détail sensible n’est affiché."],
     "migration-required": ["Tables à préparer", "La base répond. Appliquez la migration revue avec le guide docs/database-setup.md, puis rechargez cette page."],
-    ready: ["Connexion et tables vérifiées", "La base répond et les tables articles et matches peuvent être lues. Cette page ne crée ni ne modifie de données."],
+    ready: ["Connexion et tables vérifiées", "La base répond et les tables articles, matches et request_limits peuvent être lues. Cette page ne crée ni ne modifie de données."],
   };
   const [title, description] = messages[result.state];
   return <div className="information-note" data-database-state={result.state}>
     <p className="eyebrow red">{result.environment ? `Environnement : ${result.environment}` : "Initialisation"}</p>
     <h2>{title}</h2><p>{description}</p>
     {result.state === "ready" && <p>{result.articles} article(s) · {result.matches} rencontre(s)</p>}
-    <p className="small muted">L’adresse du serveur, les identifiants et la chaîne de connexion restent côté serveur. Le site public utilise encore les contenus de démonstration.</p>
+    <p className="small muted">L’adresse du serveur, les identifiants et la chaîne de connexion restent côté serveur. Les actualités peuvent être reliées à cette base ; les autres contenus restent illustratifs.</p>
   </div>;
 }
 export default function DatabaseSetupPage() {
