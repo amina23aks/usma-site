@@ -5,11 +5,17 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client";
 import { readDatabaseConfig } from "../lib/database/config";
 import { getDatabaseClient } from "../lib/database/client";
-import { findPublishedArticle, getPublishedArticles } from "../lib/database/articles";
+import {
+  findPublishedArticle,
+  getPublishedArticles,
+} from "../lib/database/articles";
 import { getDatabaseReadiness } from "../lib/database/readiness";
 import { isDatabaseHealthy } from "../lib/database/health";
 
-if (!process.env.TEST_DATABASE_URL) throw new Error("Set TEST_DATABASE_URL to a fresh local usma_test database, then apply its migration. Never use usma_dev, Preview or Production.");
+if (!process.env.TEST_DATABASE_URL)
+  throw new Error(
+    "Set TEST_DATABASE_URL to a fresh local usma_test database, then apply its migration. Never use usma_dev, Preview or Production.",
+  );
 process.env.APP_ENV = "test";
 process.env.EXPECTED_DATABASE_NAME = "usma_test";
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
@@ -18,43 +24,108 @@ delete process.env.VERCEL_ENV;
 readDatabaseConfig();
 const db = getDatabaseClient();
 const slug = () => `integration-${randomUUID()}`;
-const articleData = () => ({ slug: slug(), title: "Test de persistance", excerpt: "Test isolé", body: "Donnée de test." });
-after(async () => { await db.$disconnect(); });
+const articleData = () => ({
+  slug: slug(),
+  title: "Test de persistance",
+  excerpt: "Test isolé",
+  body: "Donnée de test.",
+});
+after(async () => {
+  await db.$disconnect();
+});
 
 test("a committed article persists across client connections", async () => {
   const record = await db.article.create({ data: articleData() });
-  const independentClient = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.TEST_DATABASE_URL!, max: 1 }) });
-  try { assert.equal((await independentClient.article.findUnique({ where: { id: record.id } }))?.title, record.title); }
-  finally { await independentClient.$disconnect(); }
+  const independentClient = new PrismaClient({
+    adapter: new PrismaPg({
+      connectionString: process.env.TEST_DATABASE_URL!,
+      max: 1,
+    }),
+  });
+  try {
+    assert.equal(
+      (await independentClient.article.findUnique({ where: { id: record.id } }))
+        ?.title,
+      record.title,
+    );
+  } finally {
+    await independentClient.$disconnect();
+  }
 });
 test("public queries hide drafts, archived articles and future publications, including direct lookups", async () => {
   const hidden = await Promise.all([
     db.article.create({ data: articleData() }),
     db.article.create({ data: { ...articleData(), status: "ARCHIVED" } }),
-    db.article.create({ data: { ...articleData(), status: "PUBLISHED", publishedAt: new Date(Date.now() + 86400000) } }),
+    db.article.create({
+      data: {
+        ...articleData(),
+        status: "PUBLISHED",
+        publishedAt: new Date(Date.now() + 86400000),
+      },
+    }),
   ]);
-  const published = await db.article.create({ data: { ...articleData(), status: "PUBLISHED", publishedAt: new Date(Date.now() - 1000) } });
-  for (const record of hidden) assert.equal(await findPublishedArticle(record.slug), null);
-  assert.equal((await findPublishedArticle(published.slug))?.slug, published.slug);
-  const publicSlugs = (await getPublishedArticles()).map(item => item.slug);
+  const published = await db.article.create({
+    data: {
+      ...articleData(),
+      status: "PUBLISHED",
+      publishedAt: new Date(Date.now() - 1000),
+    },
+  });
+  for (const record of hidden)
+    assert.equal(await findPublishedArticle(record.slug), null);
+  assert.equal(
+    (await findPublishedArticle(published.slug))?.slug,
+    published.slug,
+  );
+  const publicSlugs = (await getPublishedArticles()).map((item) => item.slug);
   for (const record of hidden) assert.ok(!publicSlugs.includes(record.slug));
 });
 test("database rejects negative scores, incomplete score pairs and a finished match without scores", async () => {
   const base = { opponent: "Club test", competition: "Test" };
-  await assert.rejects(db.match.create({ data: { ...base, slug: slug(), usmaGoals: -1, opponentGoals: 0 } }));
-  await assert.rejects(db.match.create({ data: { ...base, slug: slug(), usmaGoals: 1 } }));
-  await assert.rejects(db.match.create({ data: { ...base, slug: slug(), status: "FINISHED" } }));
+  await assert.rejects(
+    db.match.create({
+      data: { ...base, slug: slug(), usmaGoals: -1, opponentGoals: 0 },
+    }),
+  );
+  await assert.rejects(
+    db.match.create({ data: { ...base, slug: slug(), usmaGoals: 1 } }),
+  );
+  await assert.rejects(
+    db.match.create({ data: { ...base, slug: slug(), status: "FINISHED" } }),
+  );
 });
 test("zero scores persist and unknown kickoff/scores stay null", async () => {
-  const zero = await db.match.create({ data: { slug: slug(), opponent: "Club test", competition: "Test", status: "FINISHED", usmaGoals: 0, opponentGoals: 0 } });
-  assert.equal(zero.usmaGoals, 0); assert.equal(zero.opponentGoals, 0);
-  const unknown = await db.match.create({ data: { slug: slug(), opponent: "Club test", competition: "Test" } });
-  assert.equal(unknown.usmaGoals, null); assert.equal(unknown.opponentGoals, null); assert.equal(unknown.kickoffAt, null);
+  const zero = await db.match.create({
+    data: {
+      slug: slug(),
+      opponent: "Club test",
+      competition: "Test",
+      status: "FINISHED",
+      usmaGoals: 0,
+      opponentGoals: 0,
+    },
+  });
+  assert.equal(zero.usmaGoals, 0);
+  assert.equal(zero.opponentGoals, 0);
+  const unknown = await db.match.create({
+    data: { slug: slug(), opponent: "Club test", competition: "Test" },
+  });
+  assert.equal(unknown.usmaGoals, null);
+  assert.equal(unknown.opponentGoals, null);
+  assert.equal(unknown.kickoffAt, null);
 });
 test("published content needs a timestamp and cover dimensions must be positive pairs", async () => {
-  await assert.rejects(db.article.create({ data: { ...articleData(), status: "PUBLISHED" } }));
-  await assert.rejects(db.article.create({ data: { ...articleData(), coverWidth: -1, coverHeight: 400 } }));
-  await assert.rejects(db.article.create({ data: { ...articleData(), coverWidth: 400 } }));
+  await assert.rejects(
+    db.article.create({ data: { ...articleData(), status: "PUBLISHED" } }),
+  );
+  await assert.rejects(
+    db.article.create({
+      data: { ...articleData(), coverWidth: -1, coverHeight: 400 },
+    }),
+  );
+  await assert.rejects(
+    db.article.create({ data: { ...articleData(), coverWidth: 400 } }),
+  );
 });
 test("readiness confirms the migrated target and never returns credentials or server details", async () => {
   const status = await getDatabaseReadiness();
@@ -65,7 +136,13 @@ test("readiness confirms the migrated target and never returns credentials or se
   assert.ok(!JSON.stringify(status).includes("55432"));
 });
 test("runtime role has business-table access without schema creation or migration-table writes", async () => {
-  const [permissions] = await db.$queryRaw<Array<{ create_schema: boolean; owns_articles: boolean; edit_migrations: boolean }>>`
+  const [permissions] = await db.$queryRaw<
+    Array<{
+      create_schema: boolean;
+      owns_articles: boolean;
+      edit_migrations: boolean;
+    }>
+  >`
     SELECT has_schema_privilege(current_user, 'public', 'CREATE') AS create_schema,
       pg_has_role(current_user, (SELECT relowner FROM pg_class WHERE oid = 'public.articles'::regclass), 'MEMBER') AS owns_articles,
       has_table_privilege(current_user, 'public._prisma_migrations', 'UPDATE') AS edit_migrations`;
@@ -79,5 +156,181 @@ test("the public health probe verifies the target without returning database det
   try {
     process.env.EXPECTED_DATABASE_NAME = "wrong_database";
     assert.equal(await isDatabaseHealthy(), false);
-  } finally { process.env.EXPECTED_DATABASE_NAME = previousTarget; }
+  } finally {
+    process.env.EXPECTED_DATABASE_NAME = previousTarget;
+  }
+});
+
+test("admin data access rejects anonymous or non-allowlisted identities before any write", async () => {
+  const { createAdminArticle, listAdminArticles } =
+    await import("../lib/news/admin");
+  process.env.ADMIN_EMAILS = "editor@example.test";
+  await assert.rejects(
+    createAdminArticle(null, {}),
+    (error) =>
+      error instanceof Error && "status" in error && error.status === 401,
+  );
+  await assert.rejects(
+    listAdminArticles({ subject: "not-admin", email: "other@example.test" }),
+    (error) =>
+      error instanceof Error && "status" in error && error.status === 403,
+  );
+});
+
+test("the real news workflow persists drafts, validates publication, preserves edits and hides unpublished URLs", async () => {
+  const { createAdminArticle, updateAdminArticle, readAdminArticle } =
+    await import("../lib/news/admin");
+  process.env.ADMIN_EMAILS = "editor@example.test";
+  const editor = { subject: "google-editor", email: "editor@example.test" };
+  const input = {
+    title: "Actualité intégrée",
+    slug: slug(),
+    excerpt: "Introduction de test de publication.",
+    body: "Premier paragraphe du texte enregistré.\n\nDeuxième paragraphe de test.",
+    category: "Le club",
+    cover: "trophy",
+  };
+  const created = await createAdminArticle(editor, {
+    action: "create",
+    article: input,
+  });
+  assert.ok("article" in created);
+  const draft = created.article!;
+  assert.equal(draft.status, "DRAFT");
+  assert.equal(await findPublishedArticle(draft.slug), null);
+  const stored = await readAdminArticle(editor, draft.id);
+  assert.equal(stored.body, input.body);
+  const published = await updateAdminArticle(editor, draft.id, {
+    action: "publish",
+    updatedAt: draft.updatedAt,
+  });
+  assert.equal((await findPublishedArticle(draft.slug))?.title, input.title);
+  const saved = await updateAdminArticle(editor, draft.id, {
+    action: "save",
+    updatedAt: published.updatedAt,
+    article: { ...input, title: "Titre modifié et conservé" },
+  });
+  assert.equal(saved.status, "PUBLISHED");
+  assert.equal(
+    (await findPublishedArticle(draft.slug))?.title,
+    "Titre modifié et conservé",
+  );
+  const unpublished = await updateAdminArticle(editor, draft.id, {
+    action: "unpublish",
+    updatedAt: saved.updatedAt,
+  });
+  assert.equal(unpublished.status, "DRAFT");
+  assert.equal(unpublished.publishedAt, null);
+  assert.equal(await findPublishedArticle(draft.slug), null);
+});
+
+test("stale editors cannot overwrite a newer version, and unknown publication fields are rejected", async () => {
+  const { createAdminArticle, updateAdminArticle } =
+    await import("../lib/news/admin");
+  process.env.ADMIN_EMAILS = "editor@example.test";
+  const editor = { subject: "google-editor", email: "editor@example.test" };
+  const input = {
+    title: "Version initiale",
+    slug: slug(),
+    excerpt: "Introduction de test suffisamment longue.",
+    body: "Texte de l’article avec assez de caractères.",
+    category: "Supporters",
+    cover: "crowd",
+  };
+  const result = await createAdminArticle(editor, {
+    action: "create",
+    article: input,
+  });
+  assert.ok("article" in result);
+  const first = result.article!;
+  await updateAdminArticle(editor, first.id, {
+    action: "save",
+    updatedAt: first.updatedAt,
+    article: { ...input, title: "Version récente" },
+  });
+  await assert.rejects(
+    updateAdminArticle(editor, first.id, {
+      action: "publish",
+      updatedAt: first.updatedAt,
+    }),
+    (error) =>
+      error instanceof Error && "status" in error && error.status === 409,
+  );
+  await assert.rejects(
+    createAdminArticle(editor, {
+      action: "create",
+      article: { ...input, status: "PUBLISHED" },
+    }),
+    (error) =>
+      error instanceof Error && "status" in error && error.status === 422,
+  );
+});
+
+test("demo import is repeatable and never republishes or replaces an existing private article", async () => {
+  const { createAdminArticle } = await import("../lib/news/admin");
+  process.env.ADMIN_EMAILS = "editor@example.test";
+  const editor = { subject: "google-editor", email: "editor@example.test" };
+  const protectedSlug = "les-tribunes-donnent-le-tempo";
+  const existing = await db.article.create({
+    data: {
+      ...articleData(),
+      slug: protectedSlug,
+      title: "Titre privé à conserver",
+    },
+  });
+  await createAdminArticle(editor, { action: "import-demo" });
+  const count = await db.article.count();
+  await createAdminArticle(editor, { action: "import-demo" });
+  assert.equal(await db.article.count(), count);
+  const unchanged = await db.article.findUniqueOrThrow({
+    where: { id: existing.id },
+  });
+  assert.equal(unchanged.title, "Titre privé à conserver");
+  assert.equal(unchanged.status, "DRAFT");
+  assert.equal(await findPublishedArticle(protectedSlug), null);
+});
+
+test("published archive pages are bounded, exclude drafts and have distinct records", async () => {
+  const { getPublishedArticlePage } = await import("../lib/database/articles");
+  for (let i = 0; i < 13; i++)
+    await db.article.create({
+      data: {
+        ...articleData(),
+        category: "Supporters",
+        status: "PUBLISHED",
+        publishedAt: new Date(Date.now() - i * 1000),
+      },
+    });
+  const first = await getPublishedArticlePage(1, "Supporters");
+  const second = await getPublishedArticlePage(2, "Supporters");
+  assert.equal(first.articles.length, 12);
+  assert.ok(second.articles.length > 0);
+  assert.ok(
+    first.articles.every(
+      (article) =>
+        !second.articles.some((other) => other.slug === article.slug),
+    ),
+  );
+  assert.ok(first.articles.every((article) => !("body" in article)));
+});
+
+test("database-backed rate limits stay atomic across concurrent requests and return a retry interval", async () => {
+  const { enforceRateLimit } = await import("../lib/auth/rate-limit");
+  process.env.NEXTAUTH_SECRET =
+    "integration-test-only-secret-not-a-real-credential";
+  const scope = randomUUID();
+  const results = await Promise.allSettled(
+    Array.from({ length: 8 }, () =>
+      enforceRateLimit(scope, "test-identity", 2, 3600),
+    ),
+  );
+  assert.equal(
+    results.filter((result) => result.status === "fulfilled").length,
+    2,
+  );
+  for (const result of results)
+    if (result.status === "rejected") {
+      assert.equal(result.reason.status, 429);
+      assert.ok(result.reason.retryAfter > 0);
+    }
 });

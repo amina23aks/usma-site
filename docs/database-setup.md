@@ -1,6 +1,6 @@
 # Database foundation: owner setup and acceptance
 
-This PR prepares PostgreSQL/Prisma; it does not yet connect public news/match pages or the admin prototype to live data. Public pages continue using the existing demo content. No unauthenticated write API is added. Authentication and persistent admin publishing are the next feature.
+This guide describes local database onboarding. The admin/news feature now connects public news and protected editorial writes; see `admin-news-setup.md` for Google login and current deployment steps. Matches and squad pages remain illustrative. No unauthenticated write API is added.
 
 Verified in the coding environment: PostgreSQL 18, initial migration, persistence across independent clients, repeatable demo seeding, public-query draft/future visibility rules, non-negative/nullable score rules, and a runtime role without schema/migration-table privileges. These checks used ONLY an isolated loopback database named `usma_test`.
 
@@ -90,7 +90,7 @@ npm run dev
 
 `db:seed` explicitly creates two fictional articles (one draft, one published) and two fictional matches (one 0–0 result, one unknown kickoff/score). Repeating it does not overwrite or duplicate those records. Do not use this demo seed on real Production data.
 
-Open http://localhost:3000/setup/database. Expected: `Connexion et tables vérifiées`, environment `development`, and at least 2 articles / 2 matches after seeding. Public news and the admin prototype still use demo code; this PR proves connection and persistence only.
+Open http://localhost:3000/setup/database. Expected: `Connexion et tables vérifiées`, environment `development`, and at least 2 articles / 2 matches after seeding. This screen proves connection/table access. Complete `admin-news-setup.md` to configure Google and test persistent news.
 
 ## 6. Confirm persistence with read-only SQL
 

@@ -7,4 +7,7 @@ DO $$ BEGIN
 END $$;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.articles, public.matches TO usma_dev_app;
 -- No schema CREATE, ownership or _prisma_migrations access is granted to the app.
+-- After both reviewed migrations have been applied:
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.request_limits TO usma_dev_app;
+
 COMMIT;

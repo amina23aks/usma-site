@@ -13,7 +13,7 @@ export async function getDatabaseReadiness(): Promise<DatabaseReadiness> {
     const db = getDatabaseClient();
     const identity = await db.$queryRaw<Array<{ database: string }>>`SELECT current_database() AS database`;
     if (identity[0]?.database !== config.expectedDatabase) return { state: "invalid", environment: config.environment };
-    const [articles, matches] = await Promise.all([db.article.count(), db.match.count()]);
+    const [articles, matches] = await Promise.all([db.article.count(), db.match.count(), db.requestLimit.count()]);
     return { state: "ready", environment: config.environment, articles, matches };
   } catch (error) {
     if (error instanceof DatabaseConfigurationError) return { state: error.kind };

@@ -16,11 +16,12 @@ export async function isDatabaseHealthy(): Promise<boolean> {
       let healthy = false;
       try {
         const [row] = await getDatabaseClient().$queryRaw<Array<{
-          database: string; articles_readable: boolean | null; matches_readable: boolean | null;
+          database: string; articles_readable: boolean | null; matches_readable: boolean | null; limits_readable: boolean | null;
         }>>`SELECT current_database() AS database,
           has_table_privilege(current_user, to_regclass('public.articles'), 'SELECT') AS articles_readable,
-          has_table_privilege(current_user, to_regclass('public.matches'), 'SELECT') AS matches_readable`;
-        healthy = row?.database === config.expectedDatabase && row.articles_readable === true && row.matches_readable === true;
+          has_table_privilege(current_user, to_regclass('public.matches'), 'SELECT') AS matches_readable,
+          has_table_privilege(current_user, to_regclass('public.request_limits'), 'SELECT') AS limits_readable`;
+        healthy = row?.database === config.expectedDatabase && row.articles_readable === true && row.matches_readable === true && row.limits_readable === true;
       } catch { /* Never return or log database error details. */ }
       cached = { key, healthy, until: Date.now() + (healthy ? 10000 : 2000) };
       return healthy;

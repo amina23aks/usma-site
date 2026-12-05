@@ -763,7 +763,7 @@ textarea:focus-visible {
   color: var(--ink);
   border-radius: 24px;
 }
-.filter-button[aria-pressed="true"] {
+.filter-button:is([aria-pressed="true"], [aria-current="page"]) {
   background: var(--ink);
   color: white;
   border-color: var(--ink);
@@ -1843,11 +1843,11 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 
 /* Editorial navigation, without category pills. */
 .filter-row { gap: 10px 28px; border-bottom: 1px solid var(--line); }
-.filter-button, .filter-button[aria-pressed="true"] {
+.filter-button, .filter-button:is([aria-pressed="true"], [aria-current="page"]) {
   border: 0; border-bottom: 2px solid transparent; border-radius: 0;
   padding: 12px 0; background: transparent; color: var(--muted); cursor: pointer;
 }
-.filter-button[aria-pressed="true"] { color: #9c1230; border-bottom-color: #b71436; }
+.filter-button:is([aria-pressed="true"], [aria-current="page"]) { color: #9c1230; border-bottom-color: #b71436; }
 .filter-button:hover { color: #9c1230; }
 .honours-years { gap: 8px 17px; }
 .honours-years button, .honours-years button[aria-pressed="true"] {
@@ -1969,4 +1969,41 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
   .article-portrait, .article-landscape { grid-template-columns: minmax(0,1fr); gap: 26px; }
   .article-portrait .article-visual { position: static; }
   .article-portrait .article-photo { max-height: 560px; }
+}
+
+/* Persistent editorial administration reuses the approved warm-white surfaces. */
+.auth-panel { max-width: 660px; }
+.auth-panel h1 { font-size: clamp(2.8rem, 5vw, 4rem); margin: 18px 0; }
+.auth-panel > .button { margin: 18px 0; }
+button:disabled { cursor: not-allowed; opacity: .55; }
+.form-error { color: #951b29; padding: 16px; background: #fff0ed; border: 1px solid #efc4be; border-radius: 10px; }
+.live-admin > section { min-width: 0; }
+.live-admin .admin-sidebar { position: sticky; top: 130px; }
+.admin-sidebar a, .admin-current { padding: 12px; border-radius: 8px; color: white; font-size: .95rem; }
+.admin-current { background: var(--red); font-weight: 600; }
+.admin-sidebar p { color: #d4c9c4; padding: 12px; font-size: .8rem; line-height: 1.6; }
+.article-editor > h2 { margin-bottom: 12px; }
+.article-editor fieldset { border: 0; padding: 0; min-width: 0; }
+.form-panel select { width: 100%; border: 1px solid var(--line); padding: 12px; border-radius: 10px; margin-bottom: 22px; background: #fdfcf9; color: var(--ink); font: inherit; }
+.article-editor #slug-help { margin: -12px 0 22px; }
+.article-editor .cover-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.cover-options legend { margin-bottom: 12px; font-weight: 600; }
+.cover-options label { border: 2px solid var(--line); padding: 8px; border-radius: 12px; cursor: pointer; }
+.cover-options label.selected { border-color: var(--red); }
+.cover-options input { width: auto; min-height: 0; margin: 0 8px 8px 0; accent-color: var(--red); }
+.cover-options .editorial-photo { display: block; width: 100%; height: 95px; margin-bottom: 8px; border-radius: 7px; }
+.cover-options label > span:last-child { font-size: .85rem; }
+.article-slug { display: block; margin-top: 8px; overflow-wrap: anywhere; font-weight: 400; }
+.confirmation-panel { border: 1px solid #dbc2bb; background: #fff6f1; padding: 20px; margin-bottom: 22px; border-radius: 14px; }
+.pagination { display: flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 28px 0; }
+.demo-import { border-top: 1px solid var(--line); padding-top: 24px; margin-top: 32px; }
+.demo-import summary { cursor: pointer; font-weight: 600; }
+.demo-import p { margin-top: 16px; max-width: 650px; }
+.admin-heading h1 { font-size: clamp(2.5rem, 4vw, 3.5rem); }
+.news-empty { padding: 30px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.article-copy > p { white-space: pre-line; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .live-admin .admin-sidebar { position: static; }
+  .article-editor .cover-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .auth-panel { padding: 22px; }
 }
