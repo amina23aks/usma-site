@@ -181,7 +181,7 @@ test("the real news workflow persists drafts, validates publication, preserves e
   const { createAdminArticle, updateAdminArticle, readAdminArticle } =
     await import("../lib/news/admin");
   process.env.ADMIN_EMAIL = "editor@example.test";
-  const editor = { subject: "admin", email: "editor@example.test" };
+  const editor = { subject: "google-editor", email: "editor@example.test" };
   const input = {
     title: "Actualité intégrée",
     slug: slug(),
@@ -228,7 +228,7 @@ test("stale editors cannot overwrite a newer version, and unknown publication fi
   const { createAdminArticle, updateAdminArticle } =
     await import("../lib/news/admin");
   process.env.ADMIN_EMAIL = "editor@example.test";
-  const editor = { subject: "admin", email: "editor@example.test" };
+  const editor = { subject: "google-editor", email: "editor@example.test" };
   const input = {
     title: "Version initiale",
     slug: slug(),
@@ -269,7 +269,7 @@ test("stale editors cannot overwrite a newer version, and unknown publication fi
 test("demo import is repeatable and never republishes or replaces an existing private article", async () => {
   const { createAdminArticle } = await import("../lib/news/admin");
   process.env.ADMIN_EMAIL = "editor@example.test";
-  const editor = { subject: "admin", email: "editor@example.test" };
+  const editor = { subject: "google-editor", email: "editor@example.test" };
   const protectedSlug = "les-tribunes-donnent-le-tempo";
   const existing = await db.article.create({
     data: {

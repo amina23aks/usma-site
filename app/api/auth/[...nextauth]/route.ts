@@ -26,15 +26,8 @@ async function handler(request: NextRequest, context: Context) {
         body,
       });
       const { nextauth } = await context.params;
-      if (
-        nextauth[0] === "signin" ||
-        (nextauth[0] === "callback" && nextauth[1] === "credentials")
-      ) {
-        await enforceRateLimit("sign-in", requestClientKey(request), 10, 600);
-        // A second, deployment-wide budget bounds expensive hashing across source IPs.
-        if (nextauth[0] === "callback")
-          await enforceRateLimit("password-budget", "admin", 50, 600);
-      }
+      if (nextauth[0] === "signin")
+        await enforceRateLimit("sign-in", requestClientKey(request), 20, 600);
     }
     const response: Response = await NextAuth(getAuthOptions())(
       boundedRequest,

@@ -2008,10 +2008,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .auth-panel { padding: 22px; }
 }
 
-/* Private single-admin setup and password login. */
-.admin-login-form,.password-setup-results { display:grid; gap:12px; margin-block:24px; }
-.admin-login-form label,.password-setup-results label { font-weight:600; }
-.admin-login-form input,.password-setup-results textarea { width:100%; min-width:0; padding:14px 16px; border:1px solid #b7b0a6; border-radius:10px; background:#fff; color:#17181b; font:inherit; }
-.admin-login-form .button { justify-self:start; margin-top:8px; }
-.password-setup-results textarea { font-family:monospace; font-size:14px; overflow-wrap:anywhere; }
-.password-setup h1 { font-size:clamp(2.5rem,7vw,5rem); }
+/* Owner Google authentication setup; no password form. */
+.auth-setup h1 { font-size:clamp(2.5rem,7vw,5rem); }
+.auth-setup-steps { display:grid; gap:28px; padding-inline-start:24px; margin-block:28px; }
+.auth-setup-steps li { padding-inline-start:8px; min-width:0; }
+.auth-setup-steps li>strong { font-size:1.15rem; }
+.auth-setup-steps p { margin-block:10px; }
+.setup-url { display:block; overflow-wrap:anywhere; padding:12px; background:#f5f1eb; border-radius:10px; margin-block:10px; font-size:13px; }
+.auth-secret-results { display:grid; gap:12px; margin-block:20px; }
+.auth-secret-results textarea { width:100%; min-width:0; padding:14px; border:1px solid #b7b0a6; border-radius:10px; color:#17181b; background:#fff; font:14px monospace; }
+.auth-secret-generator .button { margin-block:8px; }

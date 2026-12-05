@@ -88,10 +88,13 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 - Keep database access and credentials on the server. Use least-privilege
   application credentials. Document placeholder values in `.env.example`
   and keep real secrets out of Git, client bundles, and logs.
-- Use Auth.js/NextAuth Credentials for the owner-selected single admin email/password login.
-  Keep only an Argon2id password hash in private server configuration, rate-limit
-  password verification, and invalidate sessions when credentials change. No public
-  registration. Get the owner's decision before changing this approach.
+- Use Auth.js/NextAuth with Google-only sign-in, as selected by the owner for
+  security. Allow one exact verified Google email from private ADMIN_EMAIL.
+  Keep PKCE, state and nonce checks, session/role checks and login rate limits.
+  The owner must enable Google 2-Step Verification or a passkey; the application
+  does not claim to enforce or inspect the Google account's MFA settings.
+  No password login or public registration. Get the owner's decision before
+  changing this approach.
 - Verify the session and role on the server for every protected read and
   write. Enforce authorization inside each Server Action or Route Handler
   that writes data, using shared authorization logic where appropriate.

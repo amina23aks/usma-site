@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { encode } from "next-auth/jwt";
-import { credentialVersion } from "../lib/auth/policy";
 
 const base = process.env.HTTP_TEST_BASE_URL;
 const database = process.env.HTTP_TEST_DATABASE_URL;
@@ -29,10 +28,8 @@ async function cookie(email = "editor@example.test", verified = true) {
     token: {
       sub: "http-test-editor",
       email,
-      provider: "credentials",
-      credentialVersion: verified
-        ? credentialVersion()
-        : "old-password-version",
+      provider: "google",
+      googleVerified: verified,
     },
   });
   return `next-auth.session-token=${token}`;
@@ -97,8 +94,8 @@ test("real HTTP routes reject anonymous/unauthorized reads and writes", async ()
     token: {
       sub: "expired-editor",
       email: "editor@example.test",
-      provider: "credentials",
-      credentialVersion: credentialVersion(),
+      provider: "google",
+      googleVerified: true,
     },
   });
   assert.equal(
@@ -286,11 +283,38 @@ test("draft → published → edited → unpublished works through HTTP with rea
   );
 });
 
-test("health remains coarse and the credentials route rejects a cross-site POST", async () => {
+test("Google is the only exposed provider and old password sessions cannot enter", async () => {
+  const providers = await request("/api/auth/providers");
+  assert.equal(providers.status, 200);
+  assert.deepEqual(Object.keys(await providers.json()), ["google"]);
+  const previousPasswordSession = await encode({
+    secret,
+    maxAge: 3600,
+    token: {
+      sub: "admin",
+      email: "editor@example.test",
+      provider: "credentials",
+      credentialVersion: "previous-password",
+    },
+  });
+  assert.equal(
+    (
+      await request("/api/admin/articles", {
+        cookie: "next-auth.session-token=" + previousPasswordSession,
+      })
+    ).status,
+    401,
+  );
+  const setup = await request("/setup/auth");
+  assert.equal(setup.status, 200);
+  assert.ok((await setup.text()).includes("Un accès. Votre compte Google."));
+});
+
+test("health remains coarse and the OAuth route rejects a cross-site POST", async () => {
   const response = await request("/api/health");
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { status: "ok" });
-  const csrf = await request("/api/auth/callback/credentials", {
+  const csrf = await request("/api/auth/signin/google", {
     method: "POST",
     origin: "https://attacker.example",
     contentType: "application/x-www-form-urlencoded",
@@ -299,82 +323,10 @@ test("health remains coarse and the credentials route rejects a cross-site POST"
   assert.equal(csrf.status, 403);
 });
 
-test("actual password sign-in checks CSRF, wrong credentials and issues a working admin session", async () => {
-  const csrf = await request("/api/auth/csrf");
-  const csrfBody = await csrf.json();
-  const csrfCookies = csrf.headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-  const login = async (
-    email: string,
-    password: string,
-    csrfToken = csrfBody.csrfToken,
-  ) =>
-    request("/api/auth/callback/credentials", {
-      method: "POST",
-      cookie: csrfCookies,
-      contentType: "application/x-www-form-urlencoded",
-      raw: new URLSearchParams({
-        email,
-        password,
-        csrfToken,
-        callbackUrl: origin + "/admin",
-        json: "true",
-      }).toString(),
-    });
-  const invalidCsrf = await login(
-    "editor@example.test",
-    process.env.HTTP_TEST_PASSWORD!,
-    "invalid",
-  );
-  assert.ok((await invalidCsrf.json()).url.includes("csrf=true"));
-  for (const [email, password] of [
-    ["editor@example.test", "A wrong but long test password"],
-    ["other@example.test", process.env.HTTP_TEST_PASSWORD!],
-  ]) {
-    const response = await login(email, password);
-    assert.equal(response.status, 401);
-    assert.ok((await response.json()).url.includes("CredentialsSignin"));
-  }
-  const accepted = await login(
-    "editor@example.test",
-    process.env.HTTP_TEST_PASSWORD!,
-  );
-  assert.equal(accepted.status, 200);
-  assert.equal((await accepted.json()).url, origin + "/admin");
-  const sessionCookies = accepted.headers
-    .getSetCookie()
-    .map((value) => value.split(";")[0])
-    .join("; ");
-  assert.ok(sessionCookies.includes("next-auth.session-token="));
-  assert.equal(
-    (await request("/api/admin/articles", { cookie: sessionCookies })).status,
-    200,
-  );
-  const oldProviderToken = await encode({
-    secret,
-    maxAge: 3600,
-    token: {
-      sub: "old-google",
-      email: "editor@example.test",
-      provider: "google",
-      googleVerified: true,
-    },
-  });
-  assert.equal(
-    (
-      await request("/api/admin/articles", {
-        cookie: "next-auth.session-token=" + oldProviderToken,
-      })
-    ).status,
-    401,
-  );
-});
-test("Credentials callback has a persistent request limit before password verification", async () => {
+test("OAuth initiation requires the library CSRF token and has a persistent request limit", async () => {
   let limited = false;
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const response = await request("/api/auth/callback/credentials", {
+  for (let attempt = 0; attempt < 22; attempt++) {
+    const response = await request("/api/auth/signin/google", {
       method: "POST",
       contentType: "application/x-www-form-urlencoded",
       raw: "csrfToken=invalid&json=true",

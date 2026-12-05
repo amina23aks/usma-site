@@ -1,57 +1,69 @@
-# إعداد الدخول بالإيميل وكلمة سر الموقع
+# دخول الأدمن بحساب Google
 
-اختارت المالكة هذا الدخول بدل Google. لا نحتاج كلمة سر Gmail أو مشروع Google Cloud.
-قاعدة Neon الحالية مشتركة بين Preview وProduction حسب قرار المالكة.
+اعتمدت المالكة Google للحساب المحدّد، مع تفعيل التحقق بخطوتين أو Passkey عند Google.
+صفحة كلمة سر الموقع القديمة أصبحت تحوّل إلى `/setup/auth`؛ لا نحتاج بصمة كلمة سر.
 
-1. من رابط Preview افتحي `/setup/admin-password`. اختاري كلمة سر خاصة بالموقع من
-   15 إلى 128 حرفًا، أعيديها، ثم اضغطي «Générer les valeurs privées».
-   الحساب يتم داخل متصفحك؛ الصفحة لا ترسل كلمة السر ولا تنشئ حسابًا.
-2. في Vercel، المشروع ثم Settings ثم Environment Variables، أضيفي `ADMIN_EMAIL`
-   ببريدك المختار، و`ADMIN_PASSWORD_HASH` بالنتيجة، وسر جلسة `NEXTAUTH_SECRET`.
-   استعملي سرين مختلفين لـPreview وProduction. لا تضعي كلمة السر الأصلية.
-3. `NEXTAUTH_URL` للـPreview هو
-   `https://usma-site-git-feat-admin-news-amina23aks-projects.vercel.app`،
-   ولـProduction هو `https://usma-site.vercel.app`. لا تضيفي `/connexion` إليه.
-4. اتركي قيم قاعدة البيانات الموجودة. `APP_ENV` يساوي `preview` للـPreview
-   و`production` للإنتاج، واسم قاعدة Neon هو `neondb` لكليهما.
-5. احفظي وأعيدي نشر آخر Preview لفرع `feat/admin-news`. لا يلزم إعداد Google.
+1. افتحي https://myaccount.google.com/security بحساب الأدمن نفسه، وفعّلي
+   Validation en deux étapes، واضبطي طرق الاسترجاع عندك. Google هو الذي يقرّر متى
+   يطلب تحققًا إضافيًا؛ الموقع لا يفعّل هذا الإعداد ولا يتحقق من حالته بدلًا عنك.
+2. افتحي https://console.cloud.google.com/auth/overview واختاري مشروع Google Cloud
+   أو أنشئي مشروع USMA Admin. في Google Auth Platform، Branding ثم Get started:
+   اسم التطبيق USMA Admin، إيميل الدعم والتواصل حسابك، وAudience من نوع External.
+3. في Audience ثم Test users، أضيفي حساب الأدمن الفعلي. في Data Access اكتفي
+   بصلاحيات openid/email/profile، بلا Gmail أو Drive.
+4. Clients ثم Create client، النوع Web application، الاسم USMA Admin Web.
+   في Authorized redirect URIs أضيفي الرابطين منفصلين:
 
-## جدول الحماية وصلاحياته
-
-إذا لم تُطبَّق الهجرة الجديدة، شغّلي مرة واحدة من كود الفرع الحالي:
-
-```powershell
-node --conditions=react-server --import tsx scripts/database.ts migrate --env-file .env.preview.local --target neondb
+```text
+https://usma-site-git-feat-admin-news-amina23aks-projects.vercel.app/api/auth/callback/google
+https://usma-site.vercel.app/api/auth/callback/google
 ```
 
-في Neon SQL Editor، اختاري `neondb` بحساب المالك ونفّذي:
+5. بعد Create احتفظي بـClient ID وClient secret خصوصيًا. لا ترسليهما في المحادثة.
+   هذا التسجيل يربط الموقع بـGoogle ولا ينشئ قاعدة بيانات أو حساب بريد جديدًا.
+6. افتحي `/setup/auth` في Preview واضغطي Générer les secrets de session.
+   يظهر سر Preview وسر Production مختلفان، يتم توليدهما داخل المتصفح فقط.
+7. Vercel ثم المشروع ثم Settings ثم Environment Variables:
+
+| الاسم | Preview | Production |
+| --- | --- | --- |
+| ADMIN_EMAIL | بريد الأدمن المحدّد | نفس البريد |
+| GOOGLE_CLIENT_ID | Client ID من Google | نفس القيمة |
+| GOOGLE_CLIENT_SECRET | Client secret من Google | نفس القيمة |
+| NEXTAUTH_SECRET | السر المولّد لـPreview | السر المولّد لـProduction |
+| NEXTAUTH_URL | https://usma-site-git-feat-admin-news-amina23aks-projects.vercel.app | https://usma-site.vercel.app |
+
+الاسم ADMIN_EMAIL بالمفرد، وقيمته بريد واحد. إعدادات قاعدة البيانات تبقى كما هي.
+لا نحتاج ADMIN_PASSWORD_HASH أو كلمة سر Gmail في Vercel. احفظي ثم أعيدي نشر
+آخر Deployment لفرع feat/admin-news. بعد Ready افتحي `/connexion`.
+
+## قاعدة البيانات وخطأ الصورة
+
+Google لا يحتاج SQL. جدول الحماية request_limits يجب أن تكون هجرته مطبّقة من
+المرحلة السابقة. في Neon SQL Editor على neondb افحصي:
 
 ```sql
 SELECT current_database(), to_regclass('public.request_limits');
+```
+
+إذا ظهر الجدول، صلاحياته هناك:
+
+```sql
 GRANT SELECT, INSERT, UPDATE, DELETE
 ON TABLE public.request_limits TO usma_preview_app;
 ```
 
-محليًا في pgAdmin على `usma_dev`، بعد الهجرة، الحساب مختلف:
+داخل pgAdmin المحلي على usma_dev، الحساب usma_dev_app مختلف عن حساب Neon.
+لا تنشئي حساب Neon محليًا لحل خطأ اسم الدور. لا نعيد إنشاء القاعدة.
 
-```sql
-GRANT SELECT, INSERT, UPDATE, DELETE
-ON TABLE public.request_limits TO usma_dev_app;
-```
+## الاختبار والدمج
 
-لا تنشئي حساب Neon داخل قاعدة الحاسوب. لا تعيدي الهجرة إذا كانت مطبقة.
+زر Continuer avec Google يفتح Google، ثم تختارين الحساب المصرّح به وتدخلين الإدارة.
+حساب آخر لا يدخل. أنشئي مسودة، افحصي رابطها كزائر فيرجع 404، انشريها فتظهر،
+اسحبيها فتختفي. حدّثي اللوحة لتثبتي الحفظ، ثم اخرجي وتحققي أن الإدارة تطلب الدخول.
+بعد نجاح التجربة وتجهيز متغيرات Production، ادمجي PR #3 إلى master من GitHub؛
+هذا ينشر الكود. git pull ينزّل نسخة فقط. قاعدة الديمو واحدة مشتركة للنسختين.
 
-## الاختبار والنشر
-
-جرّبي كلمة سر خاطئة ثم الصحيحة. أنشئي خبرًا مسودة؛ في نافذة زائر لا يظهر، ورابطه
-يرجع 404. انشريه فيظهر، اسحبيه فيختفي، ثم اخرجي من الحساب وتأكدي أن `/admin`
-يطلب الدخول. البيانات محفوظة في Neon وتبقى بعد تحديث الصفحة.
-
-بعد نجاح الاختبار، افتحي PR #3 واضغطي Merge pull request ثم Confirm merge إلى
-`master`. هذا ينشر الكود على Production؛ `git pull` في VS Code ينزّل نسخة فقط.
-جرّبي الدخول في رابط Production أيضًا. نفس قاعدة الديمو مشتركة، فخبر منشور من
-Preview يظهر في كليهما عندما يستعملان الميزة. لا نحذف القاعدة لتنظيف أخبار التجربة.
-
-لتغيير كلمة السر، أنشئي empreinte جديدة بالأداة، بدّلي `ADMIN_PASSWORD_HASH` وأعيدي
-النشر. الجلسات القديمة تُرفض بعد التغيير. إعداد عدة محررين وMFA والاسترجاع ومراقبة
-الإنتاج يأتي قبل تسليم نسخة رسمية للنادي.
+نجاح الاختبارات المحلية لا يثبت دخول Google الحقيقي أو تفعيل MFA في حساب المالكة؛
+هذه خطوات خاصة يجب تجربتها بعد الإعداد. إعداد موظفين منفصلين والاسترجاع والمراقبة
+ومراجعة الأمان يأتي قبل تسليم نسخة رسمية للنادي.
