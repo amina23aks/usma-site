@@ -10,8 +10,8 @@ and generated imagery identifiable until the club supplies approved material.
 - The owner demonstrated local PostgreSQL `usma_dev` and Vercel Preview/Neon
   connectivity with two articles/two matches on 5 December 2026.
 - Database foundation PR #2 is merged into `master`, the Production branch.
-  The Production alias is https://usma-site.vercel.app. Online Production
-  database health and the Production login still require owner verification.
+  The Production alias is https://usma-site.vercel.app. The owner demonstrated
+  authenticated Production admin access and saved/published articles on 6 December 2026.
   The owner confirmed real Google login on the feature Preview on 5 December 2026.
 - The owner chose ONE hosted Neon demonstration database (`neondb`) shared
   by Preview and Production. Local `usma_dev` stays separate. Deployment
@@ -26,7 +26,7 @@ and generated imagery identifiable until the club supplies approved material.
 - No owner database, OAuth account/client, secret, paid resource, Vercel environment
   variable or deployment-protection setting was changed by the implementation.
   The owner configured Google login privately and demonstrated Preview admin access.
-  Publishing/unpublishing acceptance and Production login remain to be checked.
+  Final hosted acceptance remains an owner check after each Preview update.
 
 ## Stack and commands
 
@@ -99,6 +99,11 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   bottom, a native modal navigation on phones, a small new-article button,
   status/date rows, mobile article cards and a two-column desktop editor. Public
   header/footer stay on public routes. Server authorization is unchanged.
+- Unpublishing and archiving open a centred confirmation dialog with the article
+  title and the effect on its public URL. Cancel, the close button, Escape and a
+  backdrop click dismiss it without writing; initial keyboard focus is on Cancel.
+  Pending requests disable its controls, and request errors remain inside the
+  dialog. The compact desktop card becomes full-width actions on narrow phones.
 - `/admin`: protected, paginated article management. Save creates a draft;
   publish, edit, unpublish and archive persist in PostgreSQL. Images are chosen
   from the existing local asset catalogue; arbitrary URLs/uploads are deferred.
@@ -153,18 +158,21 @@ create public bypass/share links as part of implementation.
 | Area | Current state / next acceptance |
 | --- | --- |
 | Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
-| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | Connected news implementation prepared; owner Google setup and deployed acceptance pending |
+| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | Persistent news and Google-only admin merged in PR #3; owner demonstrated Production admin publishing; confirmation-dialog follow-up is reviewed in Preview |
 | `/matchs`, `/matchs/[slug]` | Still illustrative; next feature connects admin score/fixture edits, statuses, zero vs NULL and Algerian kickoff display |
 | `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
-| Images | Local curated/generated assets; later approve storage, upload permissions, size/type limits, responsive variants and deletion rules |
+| Images | Local curated/generated assets; owner requested custom photo uploads on 6 December. Cloudinary is proposed for storage/optimization, with PostgreSQL holding asset metadata. No upload integration or cloud account configuration is implemented yet |
 | Store | Four concept products, no stock/cart/payment/customer accounts; independent store is separate scope |
 
 Delivery order after news acceptance:
 
-1. Match and fixture persistence, protected edits and public freshness tests.
-2. Player/squad persistence and approved individual media.
-3. Approved image uploads and real contact delivery, if included in the MVP.
+1. Custom news photos: protected signed uploads, type/size/dimension validation,
+   responsive optimized delivery, versioned asset URLs and failure/retry states.
+   Configure the selected media service privately before hosted acceptance.
+2. Match and fixture persistence, protected edits and public freshness tests.
+3. Player/squad persistence and approved individual media; real contact delivery,
+   if included in the MVP.
 4. UX/performance pass: phone/tablet/desktop, image crops, font loading, keyboard,
    reduced motion, loading/empty/error states and measured Core Web Vitals.
 5. Operations/security: monitoring, error logs without secrets, dependency checks,
@@ -248,8 +256,8 @@ were HttpOnly/Secure/SameSite=Lax; absent config kept access closed.
 Validation uses isolated loopback `usma_test`, fake provider credentials and
 signed local test sessions for admin UI checks. These do not prove a real Google
 consent/callback or MFA challenge.
-The owner confirmed real Google login on Preview; the redesigned workspace and
-Production login still require owner acceptance. No owner/Neon/
+The owner confirmed real Google login on Preview and demonstrated the merged
+Production workspace on 6 December. Follow-up changes require owner acceptance. No owner/Neon/
 Production data, cloud credentials or protection settings are changed. No
 independent security audit is claimed.
 
@@ -264,8 +272,9 @@ analytics or invented metrics. Sidebar links to matches and squad open the publi
 pages; protected match/player editing remains future scope.
 
 This interface change requires no migration, environment-variable change, Google
-client change or owner database write. The owner reviews the same feat/admin-news
-Preview before merging PR #3 into master. Current database contents remain shared
+client change or owner database write. PR #3 is merged; follow-up interface work
+reuses the same feat/admin-news Preview with a new PR targeting master, preserving
+the configured Google callback host. Current database contents remain shared
 by connected demo deployments.
 
 Workspace verification: lint, typecheck and production build passed. The 34
@@ -275,3 +284,14 @@ save/publish/unpublish, mobile cards without horizontal overflow, native mobile
 menu/Escape/logout, public header/footer presence and persistence after restart.
 Only disposable local test data was used. No schema or authentication setting
 changed in this interface update.
+
+Confirmation-dialog verification (6 December 2026): lint, typecheck, the production
+build and 14 unit/config tests passed. Chromium exercised real admin forms against
+isolated loopback PostgreSQL `usma_test`, including desktop centering, a 320px phone,
+long titles, initial Cancel focus, keyboard focus containment/restoration, Cancel,
+Escape, close and backdrop dismissal without writes, an injected failed request
+with retry, disabled controls during a pending request and a duplicate-submit
+guard. Real unpublish/archive requests hid public URLs while preserving records.
+Existing editor, mobile navigation/logout, visitor rendering and restart-persistence
+checks also passed. Hosted Google login and final appearance remain owner checks;
+no hosted data or settings were changed by these tests.

@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import AdminIcon from "@/components/admin-icons";
+import AdminConfirmDialog from "@/components/admin-confirm-dialog";
 import {
   categories,
   coverKeys,
@@ -161,7 +162,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
           {message}
         </p>
       )}
-      {error && (
+      {error && !pendingAction && (
         <p className="form-error" role="alert">
           {error} <Link href="/connexion">Connexion ↗</Link>
         </p>
@@ -352,38 +353,16 @@ export default function AdminNews({ initial }: { initial: Listing }) {
             </button>
           </div>
           {pendingAction && (
-            <div
-              className="confirmation-panel"
-              role="group"
-              aria-label="Confirmer le changement de statut"
-            >
-              <p>
-                {pendingAction.action === "archive" ? "Archiver" : "Dépublier"}{" "}
-                « {pendingAction.article.title} » ? Son lien public affichera
-                une page introuvable.
-              </p>
-              <div className="filter-row">
-                <button
-                  className="button"
-                  disabled={busy}
-                  onClick={() =>
-                    void changeStatus(
-                      pendingAction.article,
-                      pendingAction.action,
-                    )
-                  }
-                >
-                  Confirmer
-                </button>
-                <button
-                  className="button outline"
-                  disabled={busy}
-                  onClick={() => setPendingAction(null)}
-                >
-                  Annuler
-                </button>
-              </div>
-            </div>
+            <AdminConfirmDialog
+              title={pendingAction.article.title}
+              action={pendingAction.action}
+              busy={busy}
+              error={error}
+              onConfirm={() =>
+                void changeStatus(pendingAction.article, pendingAction.action)
+              }
+              onCancel={() => setPendingAction(null)}
+            />
           )}
           {!listing.articles.length ? (
             <p className="form-panel">
@@ -460,12 +439,13 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                           {article.status === "PUBLISHED" ? (
                             <button
                               disabled={busy}
-                              onClick={() =>
+                              onClick={() => {
+                                setError("");
                                 setPendingAction({
                                   article,
                                   action: "unpublish",
-                                })
-                              }
+                                });
+                              }}
                             >
                               Dépublier
                             </button>
@@ -482,9 +462,10 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                           {article.status !== "ARCHIVED" && (
                             <button
                               disabled={busy}
-                              onClick={() =>
-                                setPendingAction({ article, action: "archive" })
-                              }
+                              onClick={() => {
+                                setError("");
+                                setPendingAction({ article, action: "archive" });
+                              }}
                             >
                               Archiver
                             </button>
