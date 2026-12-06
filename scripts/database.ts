@@ -62,7 +62,7 @@ async function main() {
       slug: "demo-rencontre-a-confirmer", opponent: "Club de démonstration", competition: "Championnat démo",
       status: "SCHEDULED", kickoffAt: null,
     } });
-    console.log("Demo seed applied without overwriting existing records. Public pages are not connected yet.");
+    console.log("Demo seed applied without overwriting existing records. Published news can appear on the connected site; match pages remain illustrative.");
   }
   const status = await getDatabaseReadiness();
   if (status.state !== "ready") throw new Error(`Read-only check: ${status.state}. Follow docs/database-setup.md.`);

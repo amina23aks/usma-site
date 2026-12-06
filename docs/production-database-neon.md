@@ -1,4 +1,6 @@
-# Separate Production database: owner setup
+# Separate Production database: optional future setup
+
+**Superseded for the current demo:** the owner chose a single shared Neon demonstration database for Preview and Production on 5 December 2026. Do not create a second project for this feature. Use [the current admin/news guide](admin-news-setup.md); retain this document only as an alternative for a future isolated official Production dataset.
 
 Complete and accept the Preview steps in [the Neon Preview guide](preview-database-neon.md) first. Production uses a second project and different credentials. This prepares the database for the current demo's Production URL; it is not an approval to present the unfinished admin prototype as an official club system.
 
@@ -72,7 +74,7 @@ After success, run in the same Production SQL Editor as owner:
 
 ```sql
 GRANT SELECT, INSERT, UPDATE, DELETE
-ON TABLE public.articles, public.matches TO usma_prod_app;
+ON TABLE public.articles, public.matches, public.request_limits TO usma_prod_app;
 
 SELECT current_database();
 SELECT has_schema_privilege('usma_prod_app', 'public', 'CREATE') AS can_create_objects,

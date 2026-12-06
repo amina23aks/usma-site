@@ -1,224 +1,181 @@
-# USM Alger Website Demo
+# USM Alger website demo
 
-A responsive website concept for USM Alger. The demo covers club news,
-fixtures and results, squad and player profiles, club history and trophies,
-sponsors, and a merchandise preview. The admin area will support editorial
-publishing and match updates.
+A French LTR club website with a connected editorial workflow: homepage, news,
+fixtures/results, squad, history, honours, partners and a merchandise preview.
+Arabic RTL and the independent store remain later scopes. Keep fictional content
+and generated imagery identifiable until the club supplies approved material.
 
-Use clearly labelled demo content and approved assets or placeholders.
-Verify club facts and confirm permission to use official branding, player
-photos, and sponsor assets before public release. Checkout, payments, and
-customer accounts belong to the separate store project.
+## Verified state and current feature
 
-## Project status
+- The owner demonstrated local PostgreSQL `usma_dev` and Vercel Preview/Neon
+  connectivity with two articles/two matches on 5 December 2026.
+- Database foundation PR #2 is merged into `master`, the Production branch.
+  The Production alias is https://usma-site.vercel.app. Online Production
+  database health and the Production login still require owner verification.
+  The owner confirmed real Google login on the feature Preview on 5 December 2026.
+- The owner chose ONE hosted Neon demonstration database (`neondb`) shared
+  by Preview and Production. Local `usma_dev` stays separate. Deployment
+  environment labels do not create separate databases. Do not provision a
+  second hosted database for this demo without a new instruction.
+- `feat/admin-news` replaces the public local-state admin simulation with
+  Google-only admin access and persistent news. Only the single configured
+  verified Google email may enter; there is no public registration or password login.
+- Homepage news, the paginated/category archive and article detail read published
+  database records. Drafts, archived items and future publications are excluded.
+  A pre-stream visibility check gives hidden article URLs a real HTTP 404.
+- No owner database, OAuth account/client, secret, paid resource, Vercel environment
+  variable or deployment-protection setting was changed by the implementation.
+  The owner configured Google login privately and demonstrated Preview admin access.
+  Publishing/unpublishing acceptance and Production login remain to be checked.
 
-- The Next.js starter runs locally on Windows.
-- The repository is on GitHub and has been deployed to Vercel.
-- French LTR public pages and an interactive admin UI prototype are implemented
-  with fictional editorial/player content, sourced honours/history and locally stored images. Public database persistence and real admin authentication are planned.
-- The database-foundation branch adds Prisma 7.10.1, reviewed PostgreSQL migrations,
-  guarded setup commands and a read-only local/Preview status page. Its real-PostgreSQL
-  tests used only an isolated `usma_test`; owner `usma_dev` and hosted Preview
-  connectivity are pending private configuration. No hosted database was provisioned.
-- Vercel Production is served from `master` at https://usma-site.vercel.app.
-  Deployment metadata and alias mapping were verified on 2 December 2026.
-  Vercel SSO protection is enabled with `all_except_custom_domains`; this was
-  verified through project settings metadata, not a signed-out visual test.
+## Stack and commands
 
-Update this section as each milestone is verified.
+Next.js 16.4.6 App Router, React 19, TypeScript, Tailwind 4, PostgreSQL, pinned
+Prisma 7.10.1/pg adapter, stable NextAuth 4.24.15 (Auth.js) and Zod 4.6.7.
+NextAuth provides Google OAuth, encrypted JWT sessions and CSRF/state/PKCE/nonce
+protections; Zod validates server inputs. No provider-specific database SDK,
+new animation library, upload service or custom password/session implementation
+is added. Fonts and approved concept images are served locally.
 
-## Local development
+Temporary compatible security overrides pin `cross-spawn` 7.1.1 and
+`@prisma/config`’s `effect` 3.22.1 to address GHSA-w3gc-668g-rf8f and
+GHSA-7589-6fvf-x4pw without changing Prisma’s major version. Revisit these
+when upstream dependency ranges include the fixes.
 
-Use Node.js 24 LTS and npm. On a fresh checkout with the committed lockfile,
-open PowerShell in the repository root and run:
+Use Node 24 LTS and npm. On Windows in `C:\usma\usma-site`:
 
-    npm ci
-    npm run dev
+```powershell
+npm ci
+npm run dev
+```
 
-Open the URL printed in the terminal, usually http://localhost:3000.
-Use Ctrl+C to stop the development server.
+Open http://localhost:3000. `npm ci` generates Prisma Client; it never connects,
+migrates, imports or seeds a database. No migration runs during a Vercel build.
 
-Run `npm run lint`, `npx tsc --noEmit`, and `npm run build` to check the
-project. `npm test` runs database-configuration safety tests. `npm run test:db`
-requires an explicitly configured isolated loopback `usma_test` database.
-The demo uses locally hosted Barlow Condensed and Source Sans 3 fonts; the public
-static pages still build without database credentials or an external image service.
+```powershell
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-## Stack and environments
+`npm test` covers configuration, identity allowlisting, origin/body validation
+and input constraints. `npm run test:db` needs an explicitly isolated loopback
+`usma_test` with both migrations and a limited runtime role. `npm run test:http`
+needs a loopback production test server, that isolated database and test-only
+auth credentials. It creates records and must never target Neon or `usma_dev`.
 
-- Foundation: Next.js App Router, TypeScript, Tailwind CSS, and npm.
-- Database foundation: standard PostgreSQL, pinned Prisma 7.10.1, the `pg` driver
-  adapter and reviewed migrations. Server-side Zod validation will accompany
-  authenticated write features. No provider-specific Neon SDK is used.
-- Planned admin authentication: Auth.js with an established provider.
-- Local development: PostgreSQL 18 on `localhost:5432`. The application
-  database is `usma_dev`. Verify the connection during the Prisma task.
-- Vercel Preview: a separate hosted PostgreSQL database with demo data.
-- Official production: dedicated credentials and a separate database,
-  configured when the owner approves the release.
+Read [Google admin/news setup](docs/admin-news-setup.md) for exact migration,
+Google Cloud, environment-variable and browser acceptance steps.
+[Arabic owner walkthrough](docs/admin-news-setup.ar.md) explains each manual step
+and the remaining delivery plan. [Database setup](docs/database-setup.md) retains
+local onboarding details.
 
-The public demo builds without database credentials. See
-[Database setup and owner checks](docs/database-setup.md) for the exact Windows,
-role, environment, migration and seed steps. [.env.example](.env.example) contains
-local placeholders only. Use `.env` locally and an optional private
-`.env.preview.local` when manually applying Preview migrations.
+## Three settings locations
 
-`npm ci` generates Prisma Client; it never connects, migrates or seeds a database.
-`/setup/database` is a read-only configuration/connection check in local/Preview
-and is disabled on Production builds. Missing credentials produce a clear setup
-state without breaking the public demo. The status never reveals credentials,
-server addresses or connection strings.
+| Location | Purpose |
+| --- | --- |
+| `.env` on the owner's PC | Local `APP_ENV=development`, `usma_dev` DB URLs and local Google login settings |
+| `.env.preview.local` on the owner's PC | Private migration/check profile for the shared hosted demo DB; `APP_ENV=preview`, expected DB `neondb` |
+| Vercel Environment Variables | Runtime DB and Google settings scoped to Preview or Production |
 
-No hosted provider or paid plan is required to complete local setup. If the
-owner selects Neon, [the optional Preview guide](docs/preview-database-neon.md)
-explains separate runtime/migration roles and Vercel Preview variables. The
-[Production guide](docs/production-database-neon.md) uses a second project,
-an explicit migration confirmation and a minimal read-only `/api/health` probe.
-Windows migration/seed examples invoke Node directly to preserve `--target`.
+Real `.env*` files remain ignored; only [.env.example](.env.example) is tracked.
+Never prefix credentials with `NEXT_PUBLIC_`, commit backups, or paste secrets
+in chat/PRs. Database migration-owner `DIRECT_URL` stays on the owner's PC.
 
-Enter real secrets in the documented local environment file or in the
-appropriate Vercel environment. Keep secrets, database URLs, and database
-backup files out of Git.
+Vercel Preview and Production use the same limited pooled `DATABASE_URL` and
+`EXPECTED_DATABASE_NAME=neondb`, but their `APP_ENV` values are respectively
+`preview` and `production`. Each has its own canonical `NEXTAUTH_URL` and private
+session secret. Google client credentials can be reused when their registered
+redirect URIs cover each environment. The single exact Google admin email is configured
+through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before adding values.
 
-## Review and deployment
+## News and admin behaviour
 
-Work on a feature branch and open a pull request targeting `master`.
-The owner reviews the Vercel Preview on a phone and desktop, then merges.
+- `/connexion`: Google sign-in. Missing settings disable login; no test bypass
+  is deployed. A temporary deployment URL redirects to the configured stable
+  host before OAuth so callback state cookies stay on the same host.
+- `/admin` has its own compact workspace: a desktop sidebar with logout at the
+  bottom, a native modal navigation on phones, a small new-article button,
+  status/date rows, mobile article cards and a two-column desktop editor. Public
+  header/footer stay on public routes. Server authorization is unchanged.
+- `/admin`: protected, paginated article management. Save creates a draft;
+  publish, edit, unpublish and archive persist in PostgreSQL. Images are chosen
+  from the existing local asset catalogue; arbitrary URLs/uploads are deferred.
+- Article slugs stay fixed after creation. Stale edits produce a conflict rather
+  than overwriting a newer version. Writes check authorization, configured
+  origin, input shape/size and database-backed request limits on the server.
+- The admin may explicitly import the eight fictional prototype stories.
+  Importing is repeatable and never overwrites or republishes an existing record.
+- With a configured database, public news has no static fallback that could
+  revive a hidden article. Empty data has an empty state; failures have an
+  unavailable state. A no-database design build retains labelled static stories.
+- News is read per request, with no public caching of drafts. Article links avoid
+  stale prefetches; article writes revalidate news paths. Since hosted data is
+  shared, public views on either deployment see changes on refresh. Live updates
+  to already-open browser tabs are not implemented.
+- Landscape illustrations appear above the text; portrait illustrations appear
+  left of text on desktop and above it on phones. Existing photo framing,
+  typography, news hierarchy and reduced-motion handling are retained.
 
-Before sharing a demo URL, verify access protection in a browser signed out
-of Vercel. Apply `noindex` to deployments that are still demos, including
-the Production URL if it serves the demo. Access protection controls who
-can open the site. Indexing directives guide search engines.
+The additive migration `20261205130000_admin_request_limits` creates only the
+transient `request_limits` table/index/check. Existing articles/matches remain
+untouched. Grant its CRUD access to the limited runtime role after migration.
+Google sign-in initiation allows 20 starts per ten-minute fixed window/client
+key; news writes allow 60/minute/Google subject. Atomic counters work across
+instances, use HMAC-derived identifiers and expire through cleanup during later
+accepted activity. These controls do not replace monitoring or traffic budgets.
 
-Record which branch deploys to Production, which URLs a merge updates, and
-how the demo is protected. Mark each item as pending until verified.
-The owner controls when the official site becomes public.
+`/setup/database` is a read-only local/Preview diagnostic and is 404 in Production.
+`/api/health` is a coarse read-only 200/503 probe for expected DB and required table
+read access. A healthy result does not prove Google consent, uploads or backups.
 
-## Milestones and acceptance
+## Review and release
 
-1. **Homepage foundation.** Verify the French LTR layout, working
-   navigation, useful 404 page, readable typography, and easy-to-find
-   latest score and next kickoff on a narrow phone.
-2. **Database integration.** Verify the local application connects to
-   `usma_dev` and Vercel Preview connects to a separate hosted database
-   with demo data. Verify the migrations against their intended targets.
-3. **News workflow.** Sign in, save a draft, publish it, and unpublish it.
-   Check the public listing and direct URL in a separate visitor session.
-   A draft or unpublished article returns 404 on its public URL. If the
-   saved status needs confirmation, use a read-only pgAdmin query against
-   the database used by the environment under test.
-4. **Match workflow.** Update a score and verify it on the homepage and
-   match centre. A `0–0` result is a valid score. An unknown score and an
-   unknown kickoff have clear display states. The server rejects negative
-   scores.
-5. **Club pages and demo readiness.** Review news and player pages,
-   history and trophies, sponsors, and merchandise links. Check image
-   crops, keyboard navigation, reduced motion, and demo access. Restore
-   a backup to a separate database and verify row counts and sample records.
+1. Work in a feature branch and open a PR targeting `master`.
+2. Push for Vercel Preview; the owner privately configures Google and applies the
+   reviewed migration/grant before testing login and publishing.
+3. Verify a draft stays hidden, publishing appears in a visitor session,
+   unpublishing returns 404, values survive reload, unauthorized writes fail,
+   logout closes access and mobile/keyboard layouts remain usable.
+4. The owner merges when satisfied. A merge to `master` publishes code to
+   https://usma-site.vercel.app; it does not move/reset/import database contents.
+5. Configure Production OAuth values before accepting the Production admin flow.
 
-See `AGENTS.md` for implementation and handoff instructions.
+The demo remains `noindex, nofollow`, including Production. Vercel access
+protection is separate from application admin authorization and indexing.
+Previously verified metadata showed SSO protection `all_except_custom_domains`;
+current signed-out behaviour needs an owner check. Do not weaken protection or
+create public bypass/share links as part of implementation.
 
-## Implemented visual routes
+## Routes and remaining work
 
-- `/`: homepage with linked news and player previews.
-- `/actualites` and `/actualites/[slug]`: category filtering and article layouts.
-- `/matchs` and `/matchs/[slug]`: fixtures, results, and match detail pages.
-- `/equipe` and `/equipe/[slug]`: squad groups and player profiles.
-- `/histoire`: sourced dated chapters and an interactive visual timeline.
-- `/palmares`: seven senior honour categories, complete year register and expandable stories.
-- `/partenaires`: sourced SERPORT, Macron and realme logo presentation.
-- `/boutique`: merchandise preview and an explicit unavailable-store state.
-- `/contact`: local form validation and a simulated confirmation.
-- `/admin`: explicitly public UI prototype with local article editing,
-  publishing/unpublishing previews, score editing, and a read-only squad view.
+| Area | Current state / next acceptance |
+| --- | --- |
+| Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
+| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | Connected news implementation prepared; owner Google setup and deployed acceptance pending |
+| `/matchs`, `/matchs/[slug]` | Still illustrative; next feature connects admin score/fixture edits, statuses, zero vs NULL and Algerian kickoff display |
+| `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
+| `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
+| Images | Local curated/generated assets; later approve storage, upload permissions, size/type limits, responsive variants and deletion rules |
+| Store | Four concept products, no stock/cart/payment/customer accounts; independent store is separate scope |
 
-The admin prototype is a design review tool. It has no authentication or
-server write endpoint. Its state resets when it is remounted or reloaded,
-and changes do not update the static public pages. The contact form sends
-and stores no data. Real authentication, persistence, uploads, and delivery
-remain future work.
+Delivery order after news acceptance:
 
-The demo emits `noindex, nofollow`. Verify Vercel access protection separately.
-
-## Approved homepage direction
-
-The homepage follows the owner-selected Claude prototype with warm off-white surfaces, white bordered cards, 14px image/card corners, 10px buttons, a photographic hero, and an overlapping match strip. It includes news, squad, history, trophy, merchandise, and partner previews. Navigation links to the corresponding visual routes.
-
-`public/images/concept-assets.webp` was generated for this demo with OpenAI image generation. It depicts a fictional crowd, player, trophy, and kit. The same portrait and product composition are reused as temporary concept assets. Replace them with approved individual photographs before an official release. No external image or font download is required to build.
-
-The GitHub default and Vercel Production branch are `master`. The verified
-Production alias is https://usma-site.vercel.app. Production remains a noindex
-demo; its current protection metadata is recorded above. The owner explicitly
-requested this release to Production on 2 December 2026.
-
-The font files in `app/fonts/` come from Google Fonts and are distributed with their SIL Open Font License files. They are loaded locally through `next/font/local`.
-
-## Remaining delivery stages
-
-1. Approve desktop/mobile layouts and replace repeated concept imagery.
-2. Complete owner configuration for the prepared Prisma/migration foundation:
-   verify local `usma_dev`, then a separate hosted Preview connection and safe
-   runtime roles. Provider choice remains with the owner.
-3. Add real admin authentication and authorization tests, then replace the
-   local news simulation with persistent draft/publish/unpublish behaviour.
-4. Connect fixtures and player data; verify cache freshness and validation.
-5. Add approved upload handling if needed. Complete error states, monitoring,
-   backup restoration, and pre-release checks.
-6. Obtain verified content and asset permissions, review public-launch privacy
-   requirements, and prepare indexing and metadata for the approved domain.
-7. Add Arabic RTL and the independent store as separate subsequent scopes.
-
-
-## Current visual refinement
-
-The navbar overlays the homepage and squad hero transparently, then gains a
-warm-white background after scrolling. Header and crest dimensions stay fixed
-at each breakpoint; scroll uses separate enter/exit thresholds and requestAnimationFrame
-to avoid resize feedback. Other routes reserve the same header space. The owner-requested top banner, navbar wordmark, right-hand
-fixture CTA and default `USM Alger · Concept` page label have been removed.
-A discreet footer explains the illustrative editorial/player/product content.
-
-News: one large latest editorial selection on the left and three smaller
-stories on the right. The owner-requested removal of the lower four-card rail
-includes its arrow controls. All eight stories remain in the news archive.
-The content is still fictional; no real-time feed exists.
-
-Honours: `/palmares` and the homepage offer seven senior-men's categories,
-all recorded winning editions/seasons, and a `+` disclosure that illuminates
-the selected object and opens the story to its right (below on small phones).
-The complete register separates four D2/group first places from major honours.
-There are 25 listed major honours and four D2/group first places as of the
-research date, 28 November 2026. Youth, friendly and regional competitions
-are outside this register. Every category carries its source URL in
-`lib/club-content.ts`. Trophy shapes remain artistic interpretations.
-
-The team has a new campaign photograph, position filters and a shared layout
-for illustrative player profiles. History now has a Casbah-led hero and seven
-selectable dated chapters with original French copy. Historical source URLs remain
-in `lib/club-content.ts`; the owner-requested visible history source link is removed.
-The shop presents four distinct generated concepts (two jerseys, a jacket and a
-scarf) with smaller images and expandable descriptions. The grid has four columns
-above 1050px and two below; there is no checkout or stock.
-
-Article detail derives orientation from static image imports and their intrinsic
-width/height in `lib/article-media.ts`. Landscape (including square) assets appear
-above a centred reading column. Portrait assets appear left of the copy on
-desktop. Both stack image then text at 760px and below, with full-image
-`object-fit: contain` rendering. Cover assets are the existing landscape crowd/
-team photos and portrait trophy/jersey concepts. News filters stay underlined;
-trophy competition buttons use the restored rounded, red-selected pill design. Trophy hover/focus adds a light sweep and glow;
-clicking the object or `+` opens the same story. Reduced-motion preferences
-disable motion. Results display the USMA crest; fictional opponents use neutral
-letter shields. The sponsor strip remains without its old heading; the lower
-news rail has been removed entirely.
-
-The partner strip uses original files for SERPORT, Macron and realme in a
-monochrome presentation. These are the partners supported by the researched
-2026/27 kit and partnership reports, not a guaranteed complete sponsor roster.
-The footer includes club social profile links, the Omar-Hamadi address and a
-map link, plus the Stade du 5-Juillet landmark. A current general club phone
-number was not reliably confirmed and has not been published. Social profile
-ownership and the final sponsor roster should be confirmed with the club.
+1. Match and fixture persistence, protected edits and public freshness tests.
+2. Player/squad persistence and approved individual media.
+3. Approved image uploads and real contact delivery, if included in the MVP.
+4. UX/performance pass: phone/tablet/desktop, image crops, font loading, keyboard,
+   reduced motion, loading/empty/error states and measured Core Web Vitals.
+5. Operations/security: monitoring, error logs without secrets, dependency checks,
+   request/spending limits, hosted backup and an actual restore test, session and
+   authorization review. Training restore exercises do not verify hosted backups.
+6. Club handover: verified official content, branding/photo/sponsor permissions,
+   client-owned accounts, hosting/data-location review, domain and operating costs.
+7. Launch SEO: unique titles/descriptions, canonical URLs, Open Graph, published-only
+   sitemap, robots rules, internal links, image alt text, redirects and Search Console.
+   Keep the demo unindexed until the owner approves launch.
+8. Arabic RTL/localization and the independent store as subsequent scopes.
 
 ### Assets and sources
 
@@ -258,71 +215,63 @@ https://commons.wikimedia.org/wiki/File:USMAlger4Stars.png
 Replace concept photographs, crest and product mockups with approved club
 masters before presenting them as official media or selling actual products.
 
-### Verification and owner review
 
-ESLint, TypeScript and the production build pass. HTML checks cover 27 concrete
-pages: one H1, noindex, unique IDs, valid internal routes and image references.
-Production HTTP checks verify nine routes return 200 and an unknown route 404.
-Interactive visual QA remains pending when the protected Vercel Preview cannot
-be opened by the agent and the local browser relay is unavailable. No automated
-security claims are made by these presentation checks.
+## Google account security and setup
 
-1. At 375px and desktop width, scroll repeatedly through the first 100px on `/`
-   and `/equipe`: the crest must remain the same size without a page jump. The
-   header starts transparent, then becomes opaque; open/close the phone menu.
-2. Open `/actualites/les-tribunes-donnent-le-tempo` (landscape): copy below the
-   photo on desktop. Open `/actualites/les-couleurs-au-quotidien` (portrait):
-   photo left/copy right. At 375px both must stack photo above text, without
-   image distortion, horizontal overflow or headings hidden by the fixed header.
-3. On `/palmares`, hover or keyboard-focus the cup, then click it or `+`. Select
-   categories/years and confirm the correct story. Repeat with reduced motion.
-4. On `/histoire`, read each dated chapter and use previous/next; the visible
-   source CTA is absent. On `/matchs`, select results: crest visible, 0–0 preserved.
-5. On `/`, confirm one lead story plus three supporting stories with no lower
-   scrolling news rail or arrow controls. On `/palmares`, rounded competition
-   buttons return and the selected one is red. Product previews still have
-   four desktop columns and two phone columns. No purchasing action exists.
+On the owner's instruction, Google-only login supersedes the earlier password
+experiment. The password form/hash generator and hash-wasm dependency are removed.
+Old Credentials session tokens cannot become administrators. The old
+`/setup/admin-password` URL redirects to `/setup/auth`, which contains owner setup
+links and a browser-only generator for separate Preview/Production session secrets.
+Generating a secret changes no configuration and grants no access. No account,
+provider credential or server secret is displayed by the setup page.
 
-The previous visual release required no database configuration. For this
-database foundation, follow the dedicated setup guide and keep this PR in
-Preview until the owner reviews it. No Production credentials, migrations or
-deployment protection settings are changed by this feature.
+The owner must enable Google 2-Step Verification or a passkey on the actual admin
+account, review recovery methods and keep recovery codes privately. Google decides
+when to challenge an existing account session. This application neither inspects
+nor enforces the Google account's MFA settings and does not claim to ask for a
+second factor on every sign-in. Google login alone is not a guarantee of security.
+The site validates the verified email and Google subject, allows one exact private
+ADMIN_EMAIL, requests only openid/email/profile, and retains server authorization,
+CSRF/state/PKCE/nonce checks, secure cookies and persistent login/write limits.
+No website-password fallback or public registration is provided.
 
+## Verification record
 
-## Database foundation verification
+On 5 December 2026, the Google-only return passed ESLint, type checking,
+production build, 14 unit/config tests, 14 real PostgreSQL tests and six HTTP
+tests (34 total). npm audit --omit=dev reported zero known vulnerabilities.
+Chromium checked Google login UI, protected admin news forms, logout, persistence,
+phone/desktop layouts, keyboard focus, reduced motion, the old-setup redirect and
+browser-only generation of two different secrets without POST. HTTPS cookies
+were HttpOnly/Secure/SameSite=Lax; absent config kept access closed.
+Validation uses isolated loopback `usma_test`, fake provider credentials and
+signed local test sessions for admin UI checks. These do not prove a real Google
+consent/callback or MFA challenge.
+The owner confirmed real Google login on Preview; the redesigned workspace and
+Production login still require owner acceptance. No owner/Neon/
+Production data, cloud credentials or protection settings are changed. No
+independent security audit is claimed.
 
-- Models: `Article` and `Match`, draft/published/archived news states, nullable
-  kickoff and score fields, UTC timestamps, unique slugs and list indexes.
-- SQL CHECK constraints reject negative/incomplete scores, finished matches
-  without a score, invalid cover dimensions and published articles without a timestamp.
-- Server-only public-query helpers exclude drafts, archived articles and future
-  publications. They are not wired into public pages yet; HTTP draft 404 and
-  anonymous-write tests belong to the subsequent authenticated publishing feature.
-- No new write endpoint or real admin login is added in this PR.
-- Six configuration tests and eight real PostgreSQL integration tests passed
-  against disposable `usma_test`, including persistence after reconnecting and
-  a runtime role without schema creation, table ownership or migration-table writes.
-- Demo seed was run twice and retained exactly two articles/two matches.
-- HTTP tests verified ready/missing/unreachable states without exposing connection
-  details, and a real Production build returned 404 for `/setup/database`.
-- Fresh `npm ci` generated the client and built the Preview with no database credentials.
-- Owner Windows `usma_dev` and hosted Preview remain unverified until privately
-  configured. Production remains the existing static demo on `master`.
+## Admin workspace design review
 
-Migration-role setup also grants database-level CREATE only on `usma_dev` to
-`usma_dev_migrator`, because Prisma can issue CREATE SCHEMA IF NOT EXISTS public.
-The role remains NOSUPERUSER/NOCREATEDB/NOCREATEROLE; the runtime role gets no
-CREATE privilege. This was verified with a separate non-owner PostgreSQL migration role.
+The owner requested a compact modern dashboard after confirming Google login.
+The layout takes organizational cues from https://ui.shadcn.com/blocks/dashboard
+and https://ui.shadcn.com/docs/components/base/sidebar; it uses original markup,
+existing fonts and local CSS, without installing shadcn or another dependency.
+Administration styles are imported only by the admin route. There are no decorative
+analytics or invented metrics. Sidebar links to matches and squad open the public
+pages; protected match/player editing remains future scope.
 
-### Hosted database handoff
+This interface change requires no migration, environment-variable change, Google
+client change or owner database write. The owner reviews the same feat/admin-news
+Preview before merging PR #3 into master. Current database contents remain shared
+by connected demo deployments.
 
-Production migrations are refused unless the exact target and
-`--confirm-production-migration` are supplied with a private migration URL.
-Demo seeding is always refused in Production. No migration runs at Vercel
-build time. `/api/health` is available for browser checks in either hosted
-environment and returns only an OK/unavailable status; `/setup/database`
-remains unavailable in Production. A health result does not prove publishing,
-authentication, backups or that the static public pages read the database.
-HTTP checks also confirmed `/api/health` returns 200 with a migrated limited-role
-connection, 503 with missing Production configuration, and 405 for POST.
-No owner database credentials or Vercel environment values were changed.
+Workspace verification: lint, typecheck and production build passed. The 34
+existing unit/config, PostgreSQL and HTTP tests passed during the change. Chromium
+then verified the compact desktop geometry, bottom-left logout, real editor
+save/publish/unpublish, mobile cards without horizontal overflow, native mobile
+menu/Escape/logout, public header/footer presence and persistence after restart.
+Only disposable local test data was used. No schema or authentication setting
+changed in this interface update.

@@ -1,14 +1,54 @@
-import { PageHeading } from "@/components/editorial";
-import AdminPreview from "@/components/admin-preview";
-export const metadata = { title: "Administration — maquette · USM Alger" };
+import { Suspense } from "react";
+import "./admin.css";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
+import { getAdminIdentity } from "@/lib/auth/session";
+import { listAdminArticles } from "@/lib/news/admin";
+import AdminNews from "@/components/admin-news";
+import AdminWorkspace from "@/components/admin-workspace";
+export const metadata = {
+  title: "Gestion des actualités · USM Alger",
+  robots: { index: false, follow: false },
+};
+async function ProtectedAdmin() {
+  await connection();
+  const identity = await getAdminIdentity();
+  if (!identity) redirect("/connexion");
+  let initial;
+  try {
+    initial = await listAdminArticles(identity);
+  } catch {
+    return (
+      <AdminWorkspace email={identity.email}>
+        <section className="workspace-empty">
+          <h1>Gestion temporairement indisponible.</h1>
+          <p>
+            Les articles ne peuvent pas être chargés. Réessayez dans quelques
+            instants.
+          </p>
+          <a href="/admin" className="button">
+            Recharger la gestion
+          </a>
+        </section>
+      </AdminWorkspace>
+    );
+  }
+  return (
+    <AdminWorkspace email={identity.email}>
+      <AdminNews initial={initial} />
+    </AdminWorkspace>
+  );
+}
 export default function AdminPage() {
   return (
-    <main id="main" className="wrap page-content">
-      <PageHeading
-        title="Le club, côté coulisses."
-        description="Une maquette interactive pour valider les écrans d’administration avant leur connexion à la base et à l’authentification."
-      />
-      <AdminPreview />
-    </main>
+    <Suspense
+      fallback={
+        <main id="main" className="workspace-loading" role="status">
+          Ouverture de votre espace de gestion…
+        </main>
+      }
+    >
+      <ProtectedAdmin />
+    </Suspense>
   );
 }
