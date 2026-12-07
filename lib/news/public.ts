@@ -15,8 +15,9 @@ import { storedPhoto } from "../media/photo";
 import type { NewsPhoto } from "../media/types";
 import { categories as demoCategories } from "./types";
 import { getDatabaseClient } from "../database/client";
+import { savedGallery } from "../media/gallery";
 
-export type PublicStory = (typeof stories)[number] & { photo?: NewsPhoto };
+export type PublicStory = (typeof stories)[number] & { photo?: NewsPhoto; photos?: NewsPhoto[] };
 function databaseConfigured() {
   try {
     readDatabaseConfig();
@@ -110,13 +111,18 @@ export async function publicNewsSpotlight() {
     return { items: [], failed: true };
   }
 }
-export async function publicStoryBySlug(slug: string) {
+export async function publicStoryBySlug(slug: string): Promise<PublicStory | null> {
   await connection();
   if (!databaseConfigured())
     return stories.find((story) => story.slug === slug) ?? null;
   try {
     const row = await findPublishedArticle(slug);
-    return row ? publicStory(row) : null;
+    if (!row) return null;
+    const photos = await savedGallery(row.id);
+    return { ...publicStory(row), photos: photos.map((asset, index) => storedPhoto({
+      title: row.title, coverImageUrl: asset.sourceUrl, coverWidth: asset.width, coverHeight: asset.height,
+      coverAlt: index === 0 ? row.coverAlt || row.title : `${row.title} — photo ${index + 1}`,
+    })) };
   } catch {
     throw new Error("Article temporarily unavailable.");
   }

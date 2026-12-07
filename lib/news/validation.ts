@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { coverKeys } from "./types";
+import { MAX_ARTICLE_PHOTOS } from "../media/types";
 export { categories, coverKeys, makeArticleSlug } from "./types";
 export type { AdminArticle, AdminArticleSummary, ArticleInput } from "./types";
 export const articleInput = z
@@ -18,6 +19,7 @@ export const articleInput = z
     cover: z.enum(coverKeys),
     coverAssetId: z.uuid().nullable().optional(),
     coverAlt: z.string().trim().max(250).optional(),
+    galleryAssetIds: z.array(z.uuid()).max(MAX_ARTICLE_PHOTOS).refine((ids) => new Set(ids).size === ids.length).optional(),
   })
   .strict();
 const version = z.iso.datetime({ offset: true });

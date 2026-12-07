@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { storyPhoto } from "@/lib/media/photo";
-import NewsImage from "@/components/news-image";
+import NewsGallery from "@/components/news-gallery";
 import { notFound } from "next/navigation";
 import { publicStoryBySlug, publicNewsSpotlight } from "@/lib/news/public";
 import { StoryCard } from "@/components/editorial";
@@ -30,26 +30,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
         className={`article-split ${portrait ? "article-portrait" : "article-landscape"}`}
         data-image-orientation={portrait ? "portrait" : "landscape"}
       >
-        <figure className="article-visual">
-          <div className="article-image-frame">
-            <NewsImage
-              className="article-photo"
-              photo={media}
-              sizes={
-                portrait
-                  ? "(max-width: 760px) 100vw, 45vw"
-                  : "(max-width: 1000px) 100vw, 1100px"
-              }
-              preload
-            />
-            <span className="article-image-mark" aria-hidden="true">
-              ROUGE / NOIR
-            </span>
-          </div>
-          <figcaption>
-            {media.managed || story.image === "none" ? media.alt : "Illustration générée pour ce site de démonstration."}
-          </figcaption>
-        </figure>
+        <NewsGallery photos={story.photos?.length ? story.photos : [media]} demoCaption={story.image === "none" ? undefined : "Illustration générée pour ce site de démonstration."} />
         <div className="article-copy">
           <p className="category">{story.category}</p>
           <h1>{story.title}</h1>

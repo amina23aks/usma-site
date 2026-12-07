@@ -19,6 +19,7 @@ import { mediaDto } from "../media/admin";
 import { isManagedImageUrl } from "../media/urls";
 import type { ArticleInput } from "./types";
 import { categories as defaultCategories } from "./types";
+import { planGallery, savedGallery, writeGallery } from "../media/gallery";
 
 async function assertArticleCategory(name: string) {
   try {
@@ -40,6 +41,8 @@ async function recordDto(row: Article): Promise<AdminArticle> {
   const media = row.coverImageUrl && isManagedImageUrl(row.coverImageUrl)
     ? await getDatabaseClient().mediaAsset.findUnique({ where: { sourceUrl: row.coverImageUrl } })
     : null;
+  const album = await savedGallery(row.id);
+  const photos = album.length ? album.map(mediaDto) : media?.state === "READY" ? [mediaDto(media)] : [];
   return {
     id: row.id,
     slug: row.slug,
@@ -48,9 +51,11 @@ async function recordDto(row: Article): Promise<AdminArticle> {
     body: row.body,
     category: row.category,
     cover: coverKeyForUrl(row.coverImageUrl),
-    coverAssetId: media?.state === "READY" ? media.id : null,
+    coverAssetId: photos[0]?.id ?? null,
     coverAlt: row.coverAlt ?? "",
-    photo: media?.state === "READY" ? mediaDto(media) : null,
+    photo: photos[0] ?? null,
+    photos,
+    galleryAssetIds: photos.map((photo) => photo.id),
     status: row.status,
     updatedAt: row.updatedAt.toISOString(),
     publishedAt: row.publishedAt?.toISOString() ?? null,
@@ -172,14 +177,20 @@ export async function createAdminArticle(
   }
   const command = parsed.data;
   await assertArticleCategory(command.article.category);
-  const fields = { ...articleFields(command.article), ...await inputCover(command.article) };
+  const gallery = await planGallery(command.article);
+  const cover = gallery.ids === undefined ? command.article : { ...command.article, coverAssetId: gallery.ids[0] ?? null };
+  const fields = { ...articleFields(command.article), ...await inputCover(cover) };
   const baseSlug = makeArticleSlug(command.article.title) || "actualite";
   for (let attempt = 0; attempt < 3; attempt++) {
     const slug = command.autoSlug
       ? attempt === 0 ? baseSlug : `${baseSlug.slice(0, 171).replace(/-+$/, "")}-${randomUUID().slice(0, 8)}`
       : fields.slug;
     try {
-      const row = await db.article.create({ data: { ...fields, slug, status: "DRAFT", publishedAt: null } });
+      const row = await db.$transaction(async (tx) => {
+        const created = await tx.article.create({ data: { ...fields, slug, status: "DRAFT", publishedAt: null } });
+        await writeGallery(tx, created.id, gallery);
+        return created;
+      });
       return { article: await recordDto(row) };
     } catch (error) {
       if (!command.autoSlug || !error || typeof error !== "object" || !("code" in error) || error.code !== "P2002" || attempt === 2) throw error;
@@ -206,6 +217,7 @@ export async function updateAdminArticle(
   if (!current) throw new NewsHttpError(404, "Article introuvable.");
   const command = parsed.data;
   let data;
+  let gallery: Awaited<ReturnType<typeof planGallery>> | undefined;
   if (command.action === "save") {
     await assertArticleCategory(command.article.category);
     if (command.article.slug !== current.slug)
@@ -213,7 +225,9 @@ export async function updateAdminArticle(
         422,
         "Le lien d’un article enregistré reste inchangé.",
       );
-    data = { ...articleFields(command.article), ...await inputCover(command.article, current) };
+    gallery = await planGallery(command.article, id);
+    const cover = gallery.ids === undefined ? command.article : { ...command.article, coverAssetId: gallery.ids[0] ?? null };
+    data = { ...articleFields(command.article), ...await inputCover(cover, current) };
   } else if (command.action === "publish") {
     const valid = articleInput.safeParse({
       title: current.title,
@@ -238,19 +252,22 @@ export async function updateAdminArticle(
       publishedAt: null,
     };
   }
-  const result = await db.article.updateMany({
-    where: { id, updatedAt: new Date(command.updatedAt) },
-    data: {
-      ...data,
-      updatedAt: new Date(
-        Math.max(Date.now(), current.updatedAt.getTime() + 1),
-      ),
-    },
+  await db.$transaction(async (tx) => {
+    const result = await tx.article.updateMany({
+      where: { id, updatedAt: new Date(command.updatedAt) },
+      data: {
+        ...data,
+        updatedAt: new Date(
+          Math.max(Date.now(), current.updatedAt.getTime() + 1),
+        ),
+      },
+    });
+    if (result.count !== 1)
+      throw new NewsHttpError(
+        409,
+        "Cet article a changé dans une autre fenêtre. Rechargez-le avant de modifier.",
+      );
+    if (gallery) await writeGallery(tx, id, gallery);
   });
-  if (result.count !== 1)
-    throw new NewsHttpError(
-      409,
-      "Cet article a changé dans une autre fenêtre. Rechargez-le avant de modifier.",
-    );
   return readAdminArticle(identity, id);
 }

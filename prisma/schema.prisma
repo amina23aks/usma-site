@@ -37,6 +37,7 @@ model Article {
   publishedAt   DateTime?     @map("published_at") @db.Timestamptz(3)
   createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  photos        ArticlePhoto[]
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([category])
@@ -101,7 +102,21 @@ model MediaAsset {
   expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  articlePhotos ArticlePhoto[]
 
   @@index([state, createdAt(sort: Desc)])
   @@map("media_assets")
+}
+
+model ArticlePhoto {
+  articleId   String     @map("article_id") @db.Uuid
+  mediaAssetId String    @map("media_asset_id") @db.Uuid
+  position    Int
+  article     Article    @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  asset       MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, mediaAssetId])
+  @@unique([articleId, position])
+  @@index([mediaAssetId])
+  @@map("article_photos")
 }

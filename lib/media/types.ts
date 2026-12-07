@@ -3,6 +3,7 @@ export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 export const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 export const MAX_IMAGE_EDGE = 2400;
 export const IMAGE_WIDTHS = [320, 640, 960, 1440, 1920, 2400] as const;
+export const MAX_ARTICLE_PHOTOS = 8;
 export type ManagedPhoto = {
   id: string;
   provider: "cloudinary";
@@ -26,5 +27,6 @@ export type UploadTicket = {
 };
 export type MediaLibrary = {
   configured: boolean;
+  galleryReady: boolean;
   assets: ManagedPhoto[];
 };

@@ -434,3 +434,55 @@ test("category operations reject stale versions, self replacement and concurrent
   assert.equal(results.filter((item) => item.status === "rejected").length, 1);
   await assert.rejects(changeCategory(identity, { action: "delete", id: category.id, replacementId: initial.categories.find((item) => item.name === "Le club")!.id, updatedAt: category.updatedAt }), /autre fenêtre/);
 });
+
+test("ordered albums persist, mirror their first cover, preserve old-client text edits and never delete provider assets", async () => {
+  const { createAdminArticle, updateAdminArticle, readAdminArticle } = await import("../lib/news/admin");
+  const { savedGallery } = await import("../lib/media/gallery");
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const identity = { subject: "album-test", email: "editor@example.test" };
+  const assets = await Promise.all([0, 1, 2].map((index) => {
+    const id = randomUUID(), key = `usma/news/test/${id}`;
+    return db.mediaAsset.create({ data: { id, provider: "cloudinary", namespace: "test-cloud", storageKey: key, sourceUrl: `https://res.cloudinary.com/test-cloud/image/upload/v12345/${key}.webp`, version: "12345", format: "webp", width: index ? 1600 : 800, height: index ? 900 : 1200, bytes: 10000, originalName: `album-${index}.webp`, createdBy: "test-owner", environment: "test", state: "READY", expiresAt: new Date(Date.now() + 600000) } });
+  }));
+  const [first, second, third] = assets;
+  const input = { title: "Album avec orientations mixtes", slug: slug(), excerpt: "Introduction suffisamment longue.", body: "Les photos et le texte doivent rester associés après chaque enregistrement.", category: "Le club", cover: "none", galleryAssetIds: [first.id, second.id], coverAssetId: first.id };
+  const created = (await createAdminArticle(identity, { action: "create", article: input })).article!;
+  assert.deepEqual(created.photos!.map((item) => item.id), input.galleryAssetIds);
+  assert.equal((await db.article.findUniqueOrThrow({ where: { id: created.id } })).coverImageUrl, first.sourceUrl);
+  await assert.rejects(db.articlePhoto.create({ data: { articleId: created.id, mediaAssetId: third.id, position: 8 } }));
+  const published = await updateAdminArticle(identity, created.id, { action: "publish", updatedAt: created.updatedAt });
+  const oldInput = { title: "Texte modifié depuis un ancien éditeur", slug: input.slug, excerpt: input.excerpt, body: input.body, category: input.category, cover: "none" };
+  const oldSaved = await updateAdminArticle(identity, created.id, { action: "save", updatedAt: published.updatedAt, article: oldInput });
+  assert.deepEqual((await savedGallery(created.id)).map((item) => item.id), input.galleryAssetIds);
+  await assert.rejects(updateAdminArticle(identity, created.id, { action: "save", updatedAt: oldSaved.updatedAt, article: { ...oldInput, coverAssetId: third.id } }), /nouvel éditeur/);
+  const reordered = await updateAdminArticle(identity, created.id, { action: "save", updatedAt: oldSaved.updatedAt, article: { ...input, galleryAssetIds: [second.id, first.id], coverAssetId: second.id } });
+  assert.equal(reordered.photo!.id, second.id);
+  assert.deepEqual((await savedGallery(created.id)).map((item) => item.id), [second.id, first.id]);
+  assert.equal((await findPublishedArticle(input.slug))?.coverImageUrl, second.sourceUrl);
+  await assert.rejects(updateAdminArticle(identity, created.id, { action: "save", updatedAt: oldSaved.updatedAt, article: { ...input, galleryAssetIds: [], coverAssetId: null } }), /autre fenêtre/);
+  assert.equal((await savedGallery(created.id)).length, 2);
+  const reused = (await createAdminArticle(identity, { action: "create", article: { ...input, slug: slug() } })).article!;
+  assert.deepEqual(reused.galleryAssetIds, input.galleryAssetIds);
+  const cleared = await updateAdminArticle(identity, created.id, { action: "save", updatedAt: reordered.updatedAt, article: { ...input, galleryAssetIds: [], coverAssetId: null } });
+  assert.equal(cleared.photos!.length, 0);
+  assert.equal((await savedGallery(created.id)).length, 0);
+  assert.equal(await db.mediaAsset.count({ where: { id: { in: assets.map((item) => item.id) } } }), 3);
+  assert.equal((await readAdminArticle(identity, reused.id)).photos!.length, 2);
+});
+
+test("unverified, unknown or inconsistent gallery references cannot partially overwrite an article", async () => {
+  const { createAdminArticle, updateAdminArticle } = await import("../lib/news/admin");
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const identity = { subject: "album-invalid-test", email: "editor@example.test" };
+  const input = { title: "Article conservé", slug: slug(), excerpt: "Introduction suffisamment longue.", body: "Un article qui ne doit pas être remplacé après une sélection invalide.", category: "Le club", cover: "none" };
+  const article = (await createAdminArticle(identity, { action: "create", article: input })).article!;
+  const id = randomUUID();
+  await db.mediaAsset.create({ data: { id, provider: "cloudinary", namespace: "test-cloud", storageKey: `usma/news/test/${id}`, originalName: "pending.webp", createdBy: "test-owner", environment: "test", expiresAt: new Date(Date.now() + 600000) } });
+  for (const asset of [id, randomUUID()]) {
+    await assert.rejects(updateAdminArticle(identity, article.id, { action: "save", updatedAt: article.updatedAt, article: { ...input, title: "Ne pas conserver ce titre", galleryAssetIds: [asset], coverAssetId: asset } }));
+  }
+  await assert.rejects(updateAdminArticle(identity, article.id, { action: "save", updatedAt: article.updatedAt, article: { ...input, galleryAssetIds: [id], coverAssetId: randomUUID() } }));
+  const after = await db.article.findUniqueOrThrow({ where: { id: article.id } });
+  assert.equal(after.title, input.title); assert.equal(after.updatedAt.toISOString(), article.updatedAt);
+  assert.equal(await db.articlePhoto.count({ where: { articleId: article.id } }), 0);
+});

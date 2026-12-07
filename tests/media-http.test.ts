@@ -66,3 +66,33 @@ test("signed photo ticket and server-verified confirmation work through real HTT
   assert.ok(library.configured);
   assert.ok(library.assets.some((item: { id: string }) => item.id === asset.id));
 });
+
+test("an ordered album saves and renders only after publication, and forged gallery changes leave it intact", { skip: process.env.HTTP_TEST_MEDIA_ON !== "1" }, async () => {
+  const cookie = await session("gallery-http-editor");
+  const ids: string[] = [];
+  for (let index = 0; index < 2; index++) {
+    const start = await request({ action: "start", file: { name: `album-${index}.webp`, mime: "image/webp", bytes: 1000 } }, cookie);
+    assert.equal(start.status, 200);
+    const { ticket } = await start.json();
+    assert.equal((await request({ action: "confirm", id: ticket.id }, cookie)).status, 200);
+    ids.push(ticket.id);
+  }
+  async function articleRequest(path: string, method: string, body: unknown) {
+    return fetch(new URL(path, base), { method, headers: { Cookie: cookie, Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
+  const input = { title: "Album HTTP vérifié", slug: `album-http-${randomUUID()}`, excerpt: "Introduction suffisamment longue.", body: "Un album testé avec les routes HTTP et la publication réelle.", category: "Le club", cover: "none", galleryAssetIds: ids, coverAssetId: ids[0] };
+  const create = await articleRequest("/api/admin/articles", "POST", { action: "create", article: input });
+  assert.equal(create.status, 201);
+  const { article } = await create.json();
+  assert.deepEqual(article.galleryAssetIds, ids);
+  assert.equal((await fetch(new URL(`/actualites/${article.slug}`, base))).status, 404);
+  assert.equal((await articleRequest(`/api/admin/articles/${article.id}`, "PATCH", { action: "save", updatedAt: article.updatedAt, article: { ...input, galleryAssetIds: [randomUUID()], coverAssetId: null } })).status, 422);
+  const publish = await articleRequest(`/api/admin/articles/${article.id}`, "PATCH", { action: "publish", updatedAt: article.updatedAt });
+  assert.equal(publish.status, 200);
+  const response = await fetch(new URL(`/actualites/${article.slug}`, base));
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.ok(html.includes("Photo suivante"));
+  for (const id of ids) assert.ok(html.includes(id));
+  assert.ok(!html.includes(process.env.CLOUDINARY_API_SECRET!));
+});

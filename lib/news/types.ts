@@ -10,6 +10,7 @@ export type ArticleInput = {
   cover: (typeof coverKeys)[number];
   coverAssetId?: string | null;
   coverAlt?: string;
+  galleryAssetIds?: string[];
 };
 export type AdminArticle = ArticleInput & {
   id: string;
@@ -17,6 +18,7 @@ export type AdminArticle = ArticleInput & {
   updatedAt: string;
   publishedAt: string | null;
   photo?: import("../media/types").ManagedPhoto | null;
+  photos?: import("../media/types").ManagedPhoto[];
 };
 export type AdminArticleSummary = Pick<
   AdminArticle,

@@ -20,7 +20,7 @@ type Listing = {
   page: number;
   pages: number;
 };
-type Edit = { record: AdminArticle | null; value: ArticleInput; photo: ManagedPhoto | null };
+type Edit = { record: AdminArticle | null; value: ArticleInput; photos: ManagedPhoto[] };
 const blank: ArticleInput = {
   title: "",
   slug: "",
@@ -30,6 +30,7 @@ const blank: ArticleInput = {
   cover: "none",
   coverAssetId: null,
   coverAlt: "",
+  galleryAssetIds: [],
 };
 const labels = { DRAFT: "Brouillon", PUBLISHED: "Publié", ARCHIVED: "Archivé" };
 async function api<T>(url: string, method = "GET", body?: unknown): Promise<T> {
@@ -136,7 +137,7 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
             className="button workspace-create"
             disabled={busy}
             onClick={() => {
-              setEdit({ record: null, value: { ...blank, category: categories.find((item) => item.name === "Le club")?.name ?? categories[0]?.name ?? "" }, photo: null });
+              setEdit({ record: null, value: { ...blank, category: categories.find((item) => item.name === "Le club")?.name ?? categories[0]?.name ?? "" }, photos: [] });
               setError("");
               setMessage("");
               focusEditor();
@@ -295,12 +296,12 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
               </aside>
             </div>
                 <AdminPhoto
-                  selected={edit.photo}
-                  existing={edit.record ? { ...newsAssets[edit.record.cover], managed: false } : undefined}
+                  selected={edit.photos}
+                  existing={edit.record && !edit.record.photo && edit.value.cover !== "none" ? { ...newsAssets[edit.value.cover], managed: false } : undefined}
                   onBusyChange={setMediaBusy}
-                  onSelect={(photo) => setEdit((current) => current ? {
-                    ...current, photo,
-                    value: { ...current.value, coverAssetId: photo.id, coverAlt: current.value.coverAssetId === photo.id ? current.value.coverAlt : "" },
+                  onChange={(photos) => setEdit((current) => current ? {
+                    ...current, photos,
+                    value: { ...current.value, cover: photos.length ? current.value.cover : "none", galleryAssetIds: photos.map((photo) => photo.id), coverAssetId: photos[0]?.id ?? null, coverAlt: current.value.coverAssetId === photos[0]?.id ? current.value.coverAlt : "" },
                   } : current)}
                 />
             <div className="filter-row workspace-editor-actions">
@@ -404,7 +405,7 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
                                 }>(`/api/admin/articles/${article.id}`);
                                 setEdit({
                                   record: result.article,
-                                  photo: result.article.photo ?? null,
+                                  photos: result.article.photos ?? (result.article.photo ? [result.article.photo] : []),
                                   value: {
                                     title: result.article.title,
                                     slug: result.article.slug,
@@ -413,6 +414,7 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
                                     body: result.article.body,
                                     cover: result.article.cover,
                                     coverAssetId: result.article.coverAssetId ?? null,
+                                    galleryAssetIds: result.article.galleryAssetIds ?? (result.article.photo ? [result.article.photo.id] : []),
                                     coverAlt: result.article.coverAlt === result.article.title ? "" : result.article.coverAlt ?? "",
                                   },
                                 });

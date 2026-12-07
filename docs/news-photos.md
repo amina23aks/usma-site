@@ -138,7 +138,8 @@ media with a missing table/grant shows an error instead of accepting a fake imag
    draft with the same title and verify that it gets a different link.
 2. The draft article URL is 404. Publish, open the URL in a visitor window and
    check the photo on homepage/archive/detail. Test portrait and landscape on
-   phone and desktop; portrait is left/text right only on desktop.
+   phone and desktop; text is now below both orientations in a bounded frame.
+   For multiple photos, also apply [the album migration/grant](news-albums.md).
 3. Edit text without selecting another photo. Save and reload; the cover remains.
    Reuse a recent photo without a second upload. Cancel an in-progress import,
    then select another photo; only the current selection should be attached.

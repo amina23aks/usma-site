@@ -10,6 +10,7 @@ import { mediaConfig, requireMediaConfig } from "./config";
 import { CloudinaryStorage } from "./cloudinary";
 import { MAX_UPLOAD_BYTES, type ManagedPhoto } from "./types";
 import type { MediaAsset } from "../../generated/prisma/client";
+import { galleryAvailable } from "./gallery";
 
 export const mediaCommand = z.discriminatedUnion("action", [
   z.object({
@@ -40,12 +41,13 @@ export function mediaDto(row: MediaAsset): ManagedPhoto {
 export async function mediaLibrary(identity: AdminIdentity | null) {
   admin(identity);
   const config = mediaConfig();
-  if (!config) return { configured: false, assets: [] };
+  const galleryReady = await galleryAvailable();
+  if (!config) return { configured: false, galleryReady, assets: [] };
   const rows = await getDatabaseClient().mediaAsset.findMany({
     where: { state: "READY", namespace: config.cloud },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 12,
   });
-  return { configured: true, assets: rows.map(mediaDto) };
+  return { configured: true, galleryReady, assets: rows.map(mediaDto) };
 }
 export async function mediaAction(identity: AdminIdentity | null, input: unknown) {
   admin(identity);

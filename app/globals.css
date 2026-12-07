@@ -1888,15 +1888,12 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 .match-duel .team-identity img { width: 76px; height: 85px; }
 .match-duel .opponent-monogram { width: 68px; height: 78px; font-size: 2.2rem; }
 
-/* Image left / story right. Natural document order also suits phones. */
-.article-split { display: grid; grid-template-columns: minmax(0,.95fr) minmax(0,1.05fr); gap: clamp(28px,5vw,72px); align-items: start; }
-.article-visual { position: sticky; top: 125px; margin: 0; min-width: 0; }
-.article-image-frame { position: relative; border-radius: 20px; padding: 9px; border: 1px solid #d7cbc0; background: #eee5dc; overflow: hidden; }
-.article-image-frame .article-photo { min-height: 0; aspect-ratio: 4 / 5; border-radius: 13px; transition: transform .8s ease; }
-.article-image-frame:hover .article-photo { transform: scale(1.025); }
-.article-image-mark { position: absolute; bottom: 26px; left: 26px; color: white; letter-spacing: .16em; font-size: .65rem; text-shadow: 0 1px 5px #000; }
-.article-visual figcaption { padding-inline: 6px; font-size: .72rem; }
-.article-copy { min-width: 0; }
+/* A bounded album above the reading column, regardless of photo orientation. */
+.article-split { width: min(100%,800px); margin-inline: auto; display: block; }
+.article-visual { position: static; margin: 0 0 30px; min-width: 0; }
+.article-image-frame { position: relative; border-radius: 16px; border: 1px solid #dfd6cd; background: #eee8e1; overflow: hidden; }
+.article-visual figcaption { padding: 8px 4px 0; color: #74706d; font-size: .72rem; line-height: 1.5; }
+.article-copy { width: min(100%,740px); margin-inline: auto; min-width: 0; }
 .article-copy h1 { font-size: clamp(2.9rem,4.1vw,4.4rem); line-height: 1.03; text-wrap: balance; }
 .article-copy > p:not(.category):not(.small) { line-height: 1.8; font-size: 1.05rem; }
 .article-copy .article-intro { font-weight: 600; font-size: 1.2rem !important; }
@@ -1936,7 +1933,7 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
   .fixture-row h2 .team-identity { gap: 6px; }
   .article-split { grid-template-columns: 1fr; gap: 28px; }
   .article-visual { position: static; }
-  .article-image-frame .article-photo { aspect-ratio: 4 / 3; }
+
   .article-copy h1 { font-size: clamp(2.65rem,10vw,3.8rem); }
   .kit-grid { gap: 24px 14px; }
   .kit-image { aspect-ratio: 1 / 1.15; }
@@ -1956,24 +1953,25 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
   .match-teams .team-identity { flex-direction: column; gap: 3px; }
 }
 
-/* Article composition follows intrinsic image dimensions, never a category. */
-.article-image-frame .article-photo {
-  display: block; width: 100%; height: auto; aspect-ratio: auto;
-  min-height: 0; object-fit: contain;
-}
-.article-image-frame:hover .article-photo { transform: none; }
-.article-image-frame { transition: border-color .3s ease, box-shadow .3s ease; }
-.article-image-frame:hover { border-color: #b49b90; box-shadow: 0 8px 30px #44202c0c; }
-.article-portrait .article-photo { max-height: 650px; }
-.article-landscape { grid-template-columns: minmax(0,1fr); gap: 38px; }
-.article-landscape .article-visual { position: static; }
-.article-landscape .article-copy { width: min(100%,780px); margin-inline: auto; }
+/* Mixed portrait/landscape albums keep the frame stable and preserve the full photo. */
+.article-gallery-frame { height: clamp(230px,42vw,400px); max-height: 56svh; min-height: 200px; touch-action: pan-y pinch-zoom; }
+.article-gallery-frame .article-photo { min-height: 0; object-fit: contain; padding: 8px; user-select: none; -webkit-user-drag: none; }
+.article-image-frame { transition: border-color .2s ease; }
+.article-image-frame:hover { border-color: #b49b90; }
+.article-gallery-arrow { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #ffffff8c; border-radius: 50%; background: #17191ecc; color: white; font: 400 32px/1 Arial,sans-serif; cursor: pointer; box-shadow: 0 2px 12px #0002; }
+.article-gallery-arrow:hover { background: #a30c2f; }
+.article-gallery-arrow.previous { left: 14px; }
+.article-gallery-arrow.next { right: 14px; }
+.article-gallery-count { position: absolute; bottom: 16px; right: 16px; border-radius: 20px; background: #17191ecc; color: white; padding: 4px 10px; font-size: 12px; pointer-events: none; }
+.article-gallery-dots { display: flex; justify-content: center; gap: 2px; margin-top: 6px; }
+.article-gallery-dots button { display: grid; place-items: center; min-width: 28px; min-height: 28px; border: 0; background: transparent; cursor: pointer; }
+.article-gallery-dots span { display: block; width: 6px; height: 6px; background: #c8bdb4; border-radius: 50%; }
+.article-gallery-dots button[aria-pressed="true"] span { width: 20px; border-radius: 5px; background: #a30c2f; }
+.article-gallery :is(button):focus-visible { outline: 3px solid #a30c2f; outline-offset: 4px; }
+@media (max-width: 760px) { .article-gallery-frame { height: 300px; max-height: 50svh; } .article-gallery-arrow { width: 40px; height: 40px; } .article-visual { margin-bottom: 24px; } }
 .honours-tabs button { transition: background-color .2s ease, border-color .2s ease; }
 .dark-section .honours-tabs button[aria-pressed="true"] { border-color: #ba2949; }
 @media (max-width: 760px) {
-  .article-portrait, .article-landscape { grid-template-columns: minmax(0,1fr); gap: 26px; }
-  .article-portrait .article-visual { position: static; }
-  .article-portrait .article-photo { max-height: 560px; }
 }
 
 /* Persistent editorial administration reuses the approved warm-white surfaces. */

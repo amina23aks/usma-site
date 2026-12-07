@@ -41,6 +41,6 @@ export async function getPublishedArticlePage(page = 1, category?: string) {
 export async function findPublishedArticle(slug: string) {
   return getDatabaseClient().article.findFirst({
     where: { slug, ...publicWhere() },
-    select: { ...publicSummaryFields, body: true },
+    select: { ...publicSummaryFields, body: true, id: true },
   });
 }

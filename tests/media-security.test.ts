@@ -89,3 +89,12 @@ test("preset failures identify the missing setting without exposing provider con
   assert.throws(() => assertPresetPolicy({ unsigned: true, settings: {} }), /mode Signed/);
   assert.throws(() => assertPresetPolicy({ unsigned: false, settings: { allowed_formats: ["webp"], public_id_prefix: "private-account-path" } }), (error: Error) => /Public ID prefix/.test(error.message) && !error.message.includes("private-account-path"));
 });
+
+test("article albums accept at most eight distinct verified IDs, never provider URLs or duplicate positions", () => {
+  const article = { title: "Album du club", slug: "album-club", excerpt: "Introduction suffisamment longue.", body: "Un contenu de test pour les albums de photos.", category: "Le club", cover: "none" };
+  assert.ok(articleInput.safeParse({ ...article, galleryAssetIds: [] }).success);
+  assert.ok(articleInput.safeParse({ ...article, galleryAssetIds: Array.from({ length: 8 }, () => randomUUID()) }).success);
+  const id = randomUUID();
+  for (const galleryAssetIds of [[id, id], Array.from({ length: 9 }, () => randomUUID()), ["https://evil.example/photo.jpg"], [{ id, position: 0 }]])
+    assert.equal(articleInput.safeParse({ ...article, galleryAssetIds }).success, false);
+});

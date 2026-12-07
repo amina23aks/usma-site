@@ -70,7 +70,7 @@ npm run build
 
 `npm test` covers configuration, identity allowlisting, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
-`usma_test` with all four migrations and a limited runtime role. `npm run test:http`
+`usma_test` with all five migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
@@ -83,6 +83,8 @@ Read [news photo setup](docs/news-photos.md) for the exact signed preset, additi
 migration/grant, Vercel settings, rollout, retention policy and acceptance steps.
 Read [category setup](docs/news-categories.md) for the additional category migration,
 limited runtime grant, safe transfer/delete workflow and acceptance checks.
+Read [ordered album setup](docs/news-albums.md) for multiple-photo migration/grants,
+queue/retry behaviour, bounded gallery layout and Production rollout.
 
 ## Three settings locations
 
@@ -119,7 +121,10 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   dialog. The compact desktop card becomes full-width actions on narrow phones.
 - `/admin`: protected, paginated article management. Save creates a draft;
   publish, edit, unpublish and archive persist in PostgreSQL. Selecting a photo
-  automatically prepares, uploads and verifies it with Cloudinary. The optional
+  automatically prepares, uploads and verifies it with Cloudinary. Multiple
+  selections upload sequentially into an ordered album of up to eight photos; the
+  first is the cover. Order/removal persists on Save without provider-file deletion.
+  The optional
   accessible description is under Options avancées, with the title as fallback.
   Links are automatic and unique for repeated titles, then fixed after creation.
   Categories are managed at `/admin/categories`: add, rename and transfer/delete
@@ -164,9 +169,15 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   stale prefetches; article writes revalidate news paths. Since hosted data is
   shared, public views on either deployment see changes on refresh. Live updates
   to already-open browser tabs are not implemented.
-- Landscape illustrations appear above the text; portrait illustrations appear
-  left of text on desktop and above it on phones. Existing photo framing,
-  typography, news hierarchy and reduced-motion handling are retained.
+- Article photos always appear above the text. Ordered albums use a bounded
+  800px-wide reading area and a frame capped at 400px on desktop/300px on phones.
+  Full photos preserve their proportions. Prev/next, dots, keyboard arrows and
+  touch swipe work with mixed orientations; single photos hide the controls.
+- The additive `20261207230000_article_photos` migration stores ordered photo
+  references only. The first photo mirrors the existing cover columns for older
+  releases. Gallery saves are transactional with the article/cover update. Grant
+  album SELECT/INSERT/DELETE to runtime. Before migration, one-cover editing
+  works and multiple-photo selection explains the missing setup.
 
 The additive migration `20261205130000_admin_request_limits` creates only the
 transient `request_limits` table/index/check. Existing articles/matches remain
@@ -214,6 +225,7 @@ Delivery order after news acceptance:
 
 1. Accept news photos in Preview: privately configure Cloudinary, apply the media
    migration/grant and test a real upload, publication, reuse, replacement and retry.
+   Apply the album migration/grant and test mixed-photo order, removal and swipe.
    Apply category migration/grant and accept create, rename and transfer/delete
    using a new test category; shared demo data also appears in Production.
    Merge only after acceptance; verify Production with the same shared demo account.
@@ -385,3 +397,26 @@ news, article writes and demo import with the category table temporarily unavail
 then confirmed management resumes after it is restored. After rollout, use the new admin for custom category names;
 old Production code knows only the original three choices. No hosted settings,
 owner content or Production release was changed during verification.
+
+## Ordered albums and bounded article photos — 7 December 2026
+
+Lint, typecheck and production build passed. The unit/config/security suite has
+23 passing tests, PostgreSQL integration has 20 and real HTTP has 12 (55 total).
+All writes/migrations used isolated loopback `usma_test` with limited runtime
+permissions; Cloudinary transport and Google sessions were fixtures.
+
+Chromium checked selection of two files together, partial batch confirmation
+failure/retry without duplicate uploads, the eight-photo limit, reordered cover
+and album persistence, removal/reuse, draft 404/publication, bounded portrait and
+landscape frames with text below, previous/next/dots/keyboard/real touch swipe,
+unchanged frame/text position across mixed orientations and phone overflow.
+Existing upload, category, placeholder and public-page checks also passed.
+An isolated rollout probe verified that failed album INSERT rolls back article,
+cover and ordering together; before the album table exists a single cover still
+saves/publishes, while multi-photo creation fails without a partial article.
+Recovery preserves saved ordering, and media survives a server restart.
+
+The owner must apply the reviewed album/category migrations and runtime grants,
+then test a real multi-photo upload. No hosted migration, cloud setting, owner
+content or Production release was changed. Production still predates the managed
+photo renderer until the owner merges the feature PR to `master`.
