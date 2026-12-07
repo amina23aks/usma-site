@@ -20,6 +20,10 @@ and generated imagery identifiable until the club supplies approved material.
 - `feat/admin-news` replaces the public local-state admin simulation with
   Google-only admin access and persistent news. Only the single configured
   verified Google email may enter; there is no public registration or password login.
+- PRs #3 and #4 are merged. The current follow-up adds owner-selected Cloudinary
+  news photo uploads on the same Preview branch, preserving its Google callback
+  host. Hosted acceptance needs the new additive media migration, runtime grants
+  and four private Cloudinary settings described below.
 - Homepage news, the paginated/category archive and article detail read published
   database records. Drafts, archived items and future publications are excluded.
   A pre-stream visibility check gives hidden article URLs a real HTTP 404.
@@ -34,8 +38,11 @@ Next.js 16.4.6 App Router, React 19, TypeScript, Tailwind 4, PostgreSQL, pinned
 Prisma 7.10.1/pg adapter, stable NextAuth 4.24.15 (Auth.js) and Zod 4.6.7.
 NextAuth provides Google OAuth, encrypted JWT sessions and CSRF/state/PKCE/nonce
 protections; Zod validates server inputs. No provider-specific database SDK,
-new animation library, upload service or custom password/session implementation
-is added. Fonts and approved concept images are served locally.
+new animation library or custom password/session implementation is added.
+Cloudinary uses signed direct browser uploads and authenticated server inspection
+through its REST APIs, without adding a provider SDK/dependency. Fonts and
+approved concept images are served locally; verified uploaded news photos are
+delivered by Cloudinary's responsive custom Image loader.
 
 Temporary compatible security overrides pin `cross-spawn` 7.1.1 and
 `@prisma/config`’s `effect` 3.22.1 to address GHSA-w3gc-668g-rf8f and
@@ -61,7 +68,7 @@ npm run build
 
 `npm test` covers configuration, identity allowlisting, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
-`usma_test` with both migrations and a limited runtime role. `npm run test:http`
+`usma_test` with all three migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
@@ -70,6 +77,8 @@ Google Cloud, environment-variable and browser acceptance steps.
 [Arabic owner walkthrough](docs/admin-news-setup.ar.md) explains each manual step
 and the remaining delivery plan. [Database setup](docs/database-setup.md) retains
 local onboarding details.
+Read [news photo setup](docs/news-photos.md) for the exact signed preset, additive
+migration/grant, Vercel settings, rollout, retention policy and acceptance steps.
 
 ## Three settings locations
 
@@ -105,8 +114,26 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   Pending requests disable its controls, and request errors remain inside the
   dialog. The compact desktop card becomes full-width actions on narrow phones.
 - `/admin`: protected, paginated article management. Save creates a draft;
-  publish, edit, unpublish and archive persist in PostgreSQL. Images are chosen
-  from the existing local asset catalogue; arbitrary URLs/uploads are deferred.
+  publish, edit, unpublish and archive persist in PostgreSQL. Covers can use the
+  local catalogue or a server-verified Cloudinary photo, with required alt text.
+  Arbitrary external URLs and anonymous uploads remain refused.
+- `/api/admin/media`: protected photo library and signed upload/confirmation
+  requests. Source files up to 20 MiB are prepared to a maximum 2400px edge and
+  5 MiB; the server checks the provider's actual stored result before linking.
+  Provider limits still apply to ingress. An unsigned/misconfigured preset fails
+  closed. Cloudinary has no per-preset byte cap; no unsupported setting is required.
+- The additive `20261207120000_news_media` migration creates only `media_assets`.
+  Article columns/covers are unchanged, so the old release can keep working during
+  rollout. Grant media SELECT/INSERT/UPDATE to the limited runtime role. Missing
+  Cloudinary config disables import while catalogue editing remains available.
+- Uploads are limited to 20/hour and 60/day per admin/environment. Failed upload
+  or confirmation keeps the editor open; text is not autosaved. Retry after a
+  successful upload but failed confirmation rechecks the same ticket. A local
+  placeholder handles delivery errors; it is not a copy of the missing photo.
+- Photo records retain provider/namespace/key/version/size/dimensions for a later
+  controlled migration. No provider asset deletion or automatic backup is added.
+  Media URLs are public even for draft articles. Review usage/quotas and keep
+  independent source-file and database backups before client handover.
 - Article slugs stay fixed after creation. Stale edits produce a conflict rather
   than overwriting a newer version. Writes check authorization, configured
   origin, input shape/size and database-backed request limits on the server.
@@ -158,18 +185,18 @@ create public bypass/share links as part of implementation.
 | Area | Current state / next acceptance |
 | --- | --- |
 | Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
-| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | Persistent news and Google-only admin merged in PR #3; owner demonstrated Production admin publishing; confirmation-dialog follow-up is reviewed in Preview |
+| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | News/auth and responsive confirmations are merged; custom photo follow-up awaits hosted configuration and owner acceptance |
 | `/matchs`, `/matchs/[slug]` | Still illustrative; next feature connects admin score/fixture edits, statuses, zero vs NULL and Algerian kickoff display |
 | `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
-| Images | Local curated/generated assets; owner requested custom photo uploads on 6 December. Cloudinary is proposed for storage/optimization, with PostgreSQL holding asset metadata. No upload integration or cloud account configuration is implemented yet |
+| Images | Cloudinary selected on 7 December; news upload/preview/verification and optimized rendering implemented. Owner cloud account setup and a real hosted upload remain to be verified; player photos/full media management are later scopes |
 | Store | Four concept products, no stock/cart/payment/customer accounts; independent store is separate scope |
 
 Delivery order after news acceptance:
 
-1. Custom news photos: protected signed uploads, type/size/dimension validation,
-   responsive optimized delivery, versioned asset URLs and failure/retry states.
-   Configure the selected media service privately before hosted acceptance.
+1. Accept news photos in Preview: privately configure Cloudinary, apply the media
+   migration/grant and test a real upload, publication, reuse, replacement and retry.
+   Merge only after acceptance; verify Production with the same shared demo account.
 2. Match and fixture persistence, protected edits and public freshness tests.
 3. Player/squad persistence and approved individual media; real contact delivery,
    if included in the MVP.
@@ -295,3 +322,23 @@ guard. Real unpublish/archive requests hid public URLs while preserving records.
 Existing editor, mobile navigation/logout, visitor rendering and restart-persistence
 checks also passed. Hosted Google login and final appearance remain owner checks;
 no hosted data or settings were changed by these tests.
+
+## News photo verification — 7 December 2026
+
+Lint, typecheck and production build passed, along with 20 unit/config/security
+tests, 15 real PostgreSQL integration tests and nine real HTTP tests (44 total).
+All writes used a fresh loopback PostgreSQL 18 `usma_test` with a limited runtime
+role; no owner database or hosted migration was touched.
+
+Chromium checked direct multipart upload, source type/size rejection before the
+network, 3600px-to-2400px preparation, preview/progress, a failed provider
+confirmation and retry without uploading twice, preserved form text, required
+alt text, persistence after edits/reload/server restart, draft HTTP 404/published
+HTTP 200, homepage/archive/detail images, portrait/landscape layouts on desktop
+and phone, responsive Cloudinary URLs without double optimization, recent-photo
+reuse without a new upload, delivery-failure fallback and no horizontal overflow.
+Cloudinary API/delivery and the Google session were isolated test fixtures, not
+real cloud uploads or real consent. A real signed-preset upload, account quotas,
+hosted grants, final photo quality/crops and Preview/Production acceptance remain
+owner checks. No new provider dependency, paid plan, cloud configuration or
+Production deployment was created by this implementation.

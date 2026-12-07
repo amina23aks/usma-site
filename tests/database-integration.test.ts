@@ -34,6 +34,40 @@ after(async () => {
   await db.$disconnect();
 });
 
+test("managed photos require verified metadata, survive edits/archive, and never replace a cover on a failed selection", async () => {
+  const { createAdminArticle, updateAdminArticle, readAdminArticle } = await import("../lib/news/admin");
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const identity = { subject: "media-db-test", email: "editor@example.test" };
+  const id = randomUUID();
+  const key = `usma/news/test/${id}`;
+  const sourceUrl = `https://res.cloudinary.com/test-cloud/image/upload/v12345/${key}.webp`;
+  const asset = await db.mediaAsset.create({ data: {
+    id, provider: "cloudinary", namespace: "test-cloud", storageKey: key,
+    createdBy: "test-owner", environment: "test", expiresAt: new Date(Date.now() + 600000), originalName: "photo.webp",
+  } });
+  const input = { title: "Actualité avec photo", slug: slug(), excerpt: "Introduction suffisamment longue.", body: "Un paragraphe conservé pendant le test de photo.", category: "Le club", cover: "crowd", coverAssetId: id, coverAlt: "Les joueurs à l’entraînement" };
+  await assert.rejects(createAdminArticle(identity, { action: "create", article: input }), /vérifiez|vérifiée|vérifier/);
+  await assert.rejects(db.mediaAsset.update({ where: { id }, data: { state: "READY" } }));
+  await db.mediaAsset.update({ where: { id }, data: { state: "READY", sourceUrl, width: 800, height: 1200, format: "webp", bytes: 12345, version: "12345" } });
+  const created = await createAdminArticle(identity, { action: "create", article: input });
+  assert.ok("article" in created);
+  const record = created.article!;
+  assert.equal(record.photo?.src, sourceUrl);
+  assert.equal(record.coverAlt, input.coverAlt);
+  const invalid = { ...input, coverAssetId: randomUUID() };
+  await assert.rejects(updateAdminArticle(identity, record.id, { action: "save", updatedAt: record.updatedAt, article: invalid }));
+  assert.equal((await db.article.findUniqueOrThrow({ where: { id: record.id } })).coverImageUrl, sourceUrl);
+  const oldClient = { title: "Titre modifié", slug: input.slug, excerpt: input.excerpt, body: input.body, category: input.category, cover: "crowd" };
+  const saved = await updateAdminArticle(identity, record.id, { action: "save", updatedAt: record.updatedAt, article: oldClient });
+  assert.equal(saved.photo?.src, sourceUrl);
+  const published = await updateAdminArticle(identity, record.id, { action: "publish", updatedAt: saved.updatedAt });
+  assert.equal((await findPublishedArticle(input.slug))?.coverImageUrl, sourceUrl);
+  const archived = await updateAdminArticle(identity, record.id, { action: "archive", updatedAt: published.updatedAt });
+  assert.equal(await findPublishedArticle(input.slug), null);
+  assert.equal((await readAdminArticle(identity, archived.id)).photo?.id, asset.id);
+  assert.equal((await db.mediaAsset.findUniqueOrThrow({ where: { id } })).state, "READY");
+});
+
 test("a committed article persists across client connections", async () => {
   const record = await db.article.create({ data: articleData() });
   const independentClient = new PrismaClient({

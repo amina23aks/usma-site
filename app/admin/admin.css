@@ -193,3 +193,34 @@
 }
 /* The public `outline` utility must not draw a persistent outline on secondary buttons. */
 .admin-workspace .button.outline:not(:focus-visible) { outline:none; }
+
+.workspace-photo { margin:20px 0; padding-top:18px; border-top:1px solid var(--workspace-line); min-width:0; }
+.workspace-photo h3 { margin:0 0 9px; }
+.workspace-photo-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,280px); gap:24px; align-items:start; margin-top:12px; }
+.workspace-photo-grid>div { min-width:0; }
+.workspace-photo-picker { display:block; margin:12px 0; }
+.workspace-photo-picker>span { display:block; font-weight:600; margin-bottom:7px; }
+.workspace-photo-picker input { width:100%; font-size:11px; padding:8px; }
+.workspace-photo-picker input::file-selector-button { border:1px solid #d5dae2; border-radius:5px; padding:6px 8px; background:#f9fafb; color:#344054; margin-right:7px; cursor:pointer; }
+.workspace-photo-preview { margin:0; border:1px solid var(--workspace-line); border-radius:9px; overflow:hidden; background:#f8f9fb; }
+.workspace-photo-preview img { display:block; width:100%; height:160px; object-fit:contain; }
+.workspace-photo-preview>p { padding:8px 10px; margin:0; font-size:10px; color:#667085; border-top:1px solid var(--workspace-line); }
+.workspace-photo-actions { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0; }
+.admin-workspace .workspace-photo-actions .button { font-size:11px; min-height:36px; padding:6px 9px; }
+.workspace-photo-notice,.workspace-photo-error,.workspace-photo-status { padding:9px 10px; border-radius:7px; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+.workspace-photo-notice { background:#fff6e4; color:#795000; }
+.workspace-photo-error { background:#fff1f3; color:#a3102a; border:1px solid #f4cbd4; }
+.workspace-photo-status { background:#f0f7f3; color:#21643d; }
+.workspace-photo-progress { display:flex; align-items:center; gap:9px; font-size:11px; }
+.workspace-photo-progress progress { width:100%; height:7px; accent-color:#b51432; }
+.workspace-photo-library { padding:12px 0; margin-top:8px; border-top:1px solid var(--workspace-line); }
+.workspace-photo-library summary { cursor:pointer; color:#475467; font-size:11px; }
+.workspace-photo-library>div { display:grid; grid-template-columns:repeat(auto-fill,minmax(80px,110px)); gap:7px; margin-top:10px; }
+.workspace-photo-library button { padding:4px; border:1px solid #d5dae2; border-radius:7px; background:#fff; min-width:0; text-align:left; }
+.workspace-photo-library button[aria-pressed=true] { border-color:#b51432; box-shadow:0 0 0 1px #b51432; }
+.workspace-photo-library img { display:block; width:100%; height:60px; object-fit:cover; border-radius:4px; }
+.workspace-photo-library button>span { display:block; font-size:9px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; padding-top:4px; }
+@media (max-width:600px) {
+  .workspace-photo-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .admin-workspace .workspace-photo-actions .button { min-height:44px; }
+}

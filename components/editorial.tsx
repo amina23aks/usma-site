@@ -1,5 +1,7 @@
 import Link from "next/link";
-import type { stories } from "@/lib/demo-content";
+import type { PublicStory } from "@/lib/news/public";
+import { storyPhoto } from "@/lib/media/photo";
+import NewsImage from "./news-image";
 export function PageHeading({ title, description, label, }: {
     title: string;
     description: string;
@@ -12,10 +14,10 @@ export function PageHeading({ title, description, label, }: {
     </div>);
 }
 export function StoryCard({ story }: {
-    story: (typeof stories)[number];
+    story: PublicStory;
 }) {
     return (<Link className="news-card archive-card" href={`/actualites/${story.slug}`} prefetch={false}>
-      <div className={`editorial-photo ${story.image} news-photo`} role="img" aria-label={`Image générée — ${story.category}`}/>
+      <div className="news-photo managed-news-frame"><NewsImage photo={storyPhoto(story)} fill sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" /></div>
       <div className="card-body">
         <p className="category">{story.category}</p>
         <h2>{story.title}</h2>

@@ -11,8 +11,10 @@ import {
   getPublishedArticles,
 } from "../database/articles";
 import { coverKeyForUrl } from "./assets";
+import { storedPhoto } from "../media/photo";
+import type { NewsPhoto } from "../media/types";
 
-export type PublicStory = (typeof stories)[number];
+export type PublicStory = (typeof stories)[number] & { photo?: NewsPhoto };
 function databaseConfigured() {
   try {
     readDatabaseConfig();
@@ -35,6 +37,9 @@ function publicStory(row: {
   excerpt: string;
   category: string;
   coverImageUrl: string | null;
+  coverAlt?: string | null;
+  coverWidth?: number | null;
+  coverHeight?: number | null;
   publishedAt: Date | null;
   body?: string;
 }): PublicStory {
@@ -44,6 +49,7 @@ function publicStory(row: {
     description: row.excerpt,
     category: row.category,
     image: coverKeyForUrl(row.coverImageUrl),
+    photo: storedPhoto(row),
     paragraphs: (row.body ?? "").split(/\n\s*\n/).filter(Boolean),
     date: row.publishedAt
       ? new Intl.DateTimeFormat("fr-DZ", {

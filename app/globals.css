@@ -1494,7 +1494,12 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 .site-header .mobile-menu nav a:hover,.site-header .mobile-menu nav a[aria-current] { color: #a30d29; background: #f1e7e4; }
 .news-front-row { display: grid; grid-template-columns: 1.22fr 1fr; gap: 24px; }
 .news-cover-story { position: relative; display: block; min-height: 470px; color: white; overflow: hidden; border-radius: 16px; isolation: isolate; }
-.news-cover-image { position: absolute; inset: 0; background: url('/images/hero-tribunes.webp') 65% center / cover; z-index: -2; transition: transform .65s; }
+.news-cover-image { position: absolute; inset: 0; z-index: -2; transition: transform .65s; }
+.news-cover-image img { object-fit: cover; object-position: 65% center; }
+.managed-news-frame { position:relative; overflow:hidden; background:#eee5dc; }
+.managed-news-frame img { object-fit:cover; transition:transform .4s ease; }
+.news-card:hover .managed-news-frame img { transform:scale(1.025); }
+@media (prefers-reduced-motion:reduce) { .managed-news-frame img { transition:none; } .news-card:hover .managed-news-frame img { transform:none; } }
 .news-cover-story::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg,#101115f0 0%,#10111588 52%,transparent 85%); z-index: -1; }
 .news-cover-story:hover .news-cover-image { transform: scale(1.035); }
 .news-cover-copy { position: absolute; left: 30px; right: 30px; bottom: 28px; }

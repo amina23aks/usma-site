@@ -9,5 +9,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.articles, public.matches TO
 -- No schema CREATE, ownership or _prisma_migrations access is granted to the app.
 -- After both reviewed migrations have been applied:
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.request_limits TO usma_dev_app;
+-- After 20261207120000_news_media has been applied:
+GRANT SELECT, INSERT, UPDATE ON TABLE public.media_assets TO usma_dev_app;
 
 COMMIT;

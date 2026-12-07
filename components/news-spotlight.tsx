@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { publicNewsSpotlight } from "@/lib/news/public";
-import { newsAssets, type CoverKey } from "@/lib/news/assets";
+import { storyPhoto } from "@/lib/media/photo";
+import NewsImage from "./news-image";
 async function LiveSpotlight() {
   const result = await publicNewsSpotlight();
   const [lead, ...supporting] = result.items;
@@ -23,10 +24,7 @@ async function LiveSpotlight() {
         >
           <div
             className="news-cover-image"
-            style={{
-              backgroundImage: `url("${newsAssets[lead.image as CoverKey]?.src ?? newsAssets.crowd.src}")`,
-            }}
-          />
+          ><NewsImage photo={storyPhoto(lead)} fill sizes="(max-width: 760px) 100vw, 65vw" /></div>
           <div className="news-cover-copy">
             <p className="eyebrow">Dernière publication / {lead.category}</p>
             <h3>{lead.title}</h3>
@@ -46,10 +44,8 @@ async function LiveSpotlight() {
                 prefetch={false}
               >
                 <div
-                  className={`editorial-photo ${story.image} side-story-image`}
-                  role="img"
-                  aria-label={`Illustration générée — ${story.category}`}
-                />
+                  className="side-story-image managed-news-frame"
+                ><NewsImage photo={storyPhoto(story)} fill sizes="(max-width: 760px) 40vw, 240px" /></div>
                 <div>
                   <p className="category">{story.category}</p>
                   <h3>{story.title}</h3>

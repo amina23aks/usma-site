@@ -8,12 +8,15 @@ export type ArticleInput = {
   body: string;
   category: (typeof categories)[number];
   cover: (typeof coverKeys)[number];
+  coverAssetId?: string | null;
+  coverAlt?: string;
 };
 export type AdminArticle = ArticleInput & {
   id: string;
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   updatedAt: string;
   publishedAt: string | null;
+  photo?: import("../media/types").ManagedPhoto | null;
 };
 export type AdminArticleSummary = Pick<
   AdminArticle,

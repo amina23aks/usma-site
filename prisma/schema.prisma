@@ -68,3 +68,28 @@ model RequestLimit {
   @@index([updatedAt])
   @@map("request_limits")
 }
+
+// Upload tickets and verified provider metadata. Article's existing cover fields
+// remain unchanged so the additive migration is compatible with the old release.
+model MediaAsset {
+  id          String   @id @db.Uuid
+  provider    String   @db.VarChar(24)
+  namespace   String   @db.VarChar(100)
+  storageKey  String   @unique @map("storage_key") @db.VarChar(240)
+  sourceUrl   String?  @unique @map("source_url") @db.Text
+  version     String?  @db.VarChar(32)
+  format      String?  @db.VarChar(8)
+  width       Int?
+  height      Int?
+  bytes       Int?
+  originalName String  @map("original_name") @db.VarChar(120)
+  createdBy   String   @map("created_by") @db.VarChar(64)
+  environment String   @db.VarChar(16)
+  state       String   @default("PENDING") @db.VarChar(16)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([state, createdAt(sort: Desc)])
+  @@map("media_assets")
+}

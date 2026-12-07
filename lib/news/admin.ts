@@ -13,6 +13,9 @@ import { coverKeyForUrl, newsAssets } from "./assets";
 import { stories } from "../demo-content";
 import { NewsHttpError } from "./http";
 import type { Article } from "../../generated/prisma/client";
+import { mediaDto } from "../media/admin";
+import { isManagedImageUrl } from "../media/urls";
+import type { ArticleInput } from "./types";
 
 function assertAdmin(identity: AdminIdentity | null) {
   if (!identity)
@@ -20,7 +23,10 @@ function assertAdmin(identity: AdminIdentity | null) {
   if (!identity.subject || !allowedAdminEmails().has(identity.email))
     throw new NewsHttpError(403, "Ce compte n’est pas autorisé.");
 }
-function recordDto(row: Article): AdminArticle {
+async function recordDto(row: Article): Promise<AdminArticle> {
+  const media = row.coverImageUrl && isManagedImageUrl(row.coverImageUrl)
+    ? await getDatabaseClient().mediaAsset.findUnique({ where: { sourceUrl: row.coverImageUrl } })
+    : null;
   return {
     id: row.id,
     slug: row.slug,
@@ -29,10 +35,28 @@ function recordDto(row: Article): AdminArticle {
     body: row.body,
     category: row.category as AdminArticle["category"],
     cover: coverKeyForUrl(row.coverImageUrl),
+    coverAssetId: media?.state === "READY" ? media.id : null,
+    coverAlt: row.coverAlt ?? "",
+    photo: media?.state === "READY" ? mediaDto(media) : null,
     status: row.status,
     updatedAt: row.updatedAt.toISOString(),
     publishedAt: row.publishedAt?.toISOString() ?? null,
   };
+}
+async function inputCover(input: ArticleInput, current?: Article) {
+  if (input.coverAssetId) {
+    const image = await getDatabaseClient().mediaAsset.findUnique({ where: { id: input.coverAssetId } });
+    if (!image || image.state !== "READY" || !image.sourceUrl) {
+      throw new NewsHttpError(422, "Importez et vérifiez la photo avant d’enregistrer l’article.");
+    }
+    return { coverImageUrl: image.sourceUrl, coverAlt: input.coverAlt!, coverWidth: image.width, coverHeight: image.height };
+  }
+  // Preserve an existing managed photo when a stale client omits the new field.
+  // An explicit null from the new editor selects a local catalogue illustration.
+  if (input.coverAssetId === undefined && current?.coverImageUrl && isManagedImageUrl(current.coverImageUrl)) {
+    return { coverImageUrl: current.coverImageUrl, coverAlt: current.coverAlt, coverWidth: current.coverWidth, coverHeight: current.coverHeight };
+  }
+  return coverFields(input.cover);
 }
 function coverFields(key: keyof typeof newsAssets) {
   const image = newsAssets[key];
@@ -42,6 +66,9 @@ function coverFields(key: keyof typeof newsAssets) {
     coverWidth: image.width,
     coverHeight: image.height,
   };
+}
+function articleFields(input: ArticleInput) {
+  return { title: input.title, slug: input.slug, excerpt: input.excerpt, body: input.body, category: input.category };
 }
 export async function listAdminArticles(
   identity: AdminIdentity | null,
@@ -123,16 +150,15 @@ export async function createAdminArticle(
     );
     return { imported: stories.length };
   }
-  const { cover, ...article } = parsed.data.article;
   const row = await db.article.create({
     data: {
-      ...article,
-      ...coverFields(cover),
+      ...articleFields(parsed.data.article),
+      ...await inputCover(parsed.data.article),
       status: "DRAFT",
       publishedAt: null,
     },
   });
-  return { article: recordDto(row) };
+  return { article: await recordDto(row) };
 }
 export async function updateAdminArticle(
   identity: AdminIdentity | null,
@@ -159,8 +185,7 @@ export async function updateAdminArticle(
         422,
         "Le lien d’un article enregistré reste inchangé.",
       );
-    const { cover, ...article } = command.article;
-    data = { ...article, ...coverFields(cover) };
+    data = { ...articleFields(command.article), ...await inputCover(command.article, current) };
   } else if (command.action === "publish") {
     const valid = articleInput.safeParse({
       title: current.title,

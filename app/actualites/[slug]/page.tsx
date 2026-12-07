@@ -1,7 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense } from "react";
-import { getArticleMedia } from "@/lib/article-media";
+import { storyPhoto } from "@/lib/media/photo";
+import NewsImage from "@/components/news-image";
 import { notFound } from "next/navigation";
 import { publicStoryBySlug, publicNewsSpotlight } from "@/lib/news/public";
 import { StoryCard } from "@/components/editorial";
@@ -12,8 +12,8 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const story = await publicStoryBySlug(slug);
   if (!story) notFound();
-  const media = getArticleMedia(story.image);
-  const portrait = media.image.height > media.image.width;
+  const media = storyPhoto(story);
+  const portrait = media.height > media.width;
   const related = (await publicNewsSpotlight()).items
     .filter((item) => item.slug !== slug)
     .slice(0, 3);
@@ -32,10 +32,9 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
       >
         <figure className="article-visual">
           <div className="article-image-frame">
-            <Image
+            <NewsImage
               className="article-photo"
-              src={media.image}
-              alt={media.alt}
+              photo={media}
               sizes={
                 portrait
                   ? "(max-width: 760px) 100vw, 45vw"
@@ -48,7 +47,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
             </span>
           </div>
           <figcaption>
-            Illustration générée pour ce site de démonstration.
+            {media.managed ? media.alt : "Illustration générée pour ce site de démonstration."}
           </figcaption>
         </figure>
         <div className="article-copy">

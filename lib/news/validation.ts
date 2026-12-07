@@ -16,8 +16,14 @@ export const articleInput = z
     body: z.string().trim().min(20).max(25000),
     category: z.enum(categories),
     cover: z.enum(coverKeys),
+    coverAssetId: z.uuid().nullable().optional(),
+    coverAlt: z.string().trim().max(250).optional(),
   })
-  .strict();
+  .strict()
+  .refine((value) => !value.coverAssetId || (value.coverAlt?.length ?? 0) >= 3, {
+    message: "Décrivez la photo importée en au moins trois caractères.",
+    path: ["coverAlt"],
+  });
 const version = z.iso.datetime({ offset: true });
 export const articleCreate = z.discriminatedUnion("action", [
   z.object({ action: z.literal("create"), article: articleInput }).strict(),
