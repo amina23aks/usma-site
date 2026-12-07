@@ -21,13 +21,31 @@ it. Unsaved article text/album changes are not autosaved.
 
 ## Public layout
 
-Photos always appear above text, for portrait, landscape and mixed albums.
-The reading area is at most 800px wide, with an image frame at most 400px high on
-desktop and 300px on phones (also bounded by viewport height). Full photos use
-contain, preserving their proportions without cropping. Prev/next, numbered dots,
-keyboard arrows and horizontal touch swipe change the active photo; no autoplay.
-Only the active large image renders. Responsive Cloudinary URLs and a local
-failure placeholder remain. A one-photo article has no carousel controls.
+The layout is selected once from the complete album, never the active slide:
+
+- All portrait photos: photo left / text right on screens wider than 1000px.
+- Horizontal/square photos only: gallery above text.
+- Mixed orientations: gallery above text for the entire album, without switching
+  the text to the side when a portrait becomes active.
+- Tablet/phone: every layout stacks photos above text.
+
+The outer frame, beige background and inset padding are removed. The article can
+use the site's 1160px content width, with a 700px / 72svh photo-height bound on wide
+screens. Arrow buttons sit at the photo edges, not the edges of empty canvas.
+Phones use a smaller viewport-height bound; horizontal albums use their aspect
+ratios and mixed albums a stable square area to reduce empty space. Full main
+photos use contain and remain uncropped. Thumbnail previews may crop to their
+small navigation tiles.
+
+Prev/next, visible thumbnails, keyboard arrows and horizontal touch swipe navigate
+the album without autoplay. The thumbnail rail scrolls independently to reveal the
+active item, without scrolling the page. One large photo renders at a time; small
+responsive thumbnails make the rest of the album discoverable. A single photo has
+no controls. Default title-based alt text remains accessible but is not repeated
+as a visible caption; supplied descriptions and demo-image labels remain visible.
+Reduced motion and the local image-failure placeholder remain supported.
+
+This visual refinement needs no new migration, environment setting or upload.
 
 ## Additive migration and owner setup
 
@@ -97,7 +115,8 @@ ORDER BY a.slug, p.position;
 1. Select two photos together, one portrait/one landscape. Wait until all are ready,
    save and reopen; both and their order persist. Draft URL remains 404.
 2. Reorder: first photo becomes the cover. Publish and check homepage/archive/detail.
-   Text stays below the bounded frame on desktop and phone, with no horizontal scroll.
+   All-portrait albums place text right on wide screens; horizontal/mixed albums
+   place it below. Every phone layout stacks image first, with no horizontal overflow.
 3. Test arrows, dots, keyboard and swipe. A single photo hides the controls.
 4. Remove a photo, save and reload. Reuse it from the recent library; it still exists
    and does not upload again. Interrupt an import and test retry/cancel.

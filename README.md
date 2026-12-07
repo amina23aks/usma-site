@@ -169,10 +169,13 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   stale prefetches; article writes revalidate news paths. Since hosted data is
   shared, public views on either deployment see changes on refresh. Live updates
   to already-open browser tabs are not implemented.
-- Article photos always appear above the text. Ordered albums use a bounded
-  800px-wide reading area and a frame capped at 400px on desktop/300px on phones.
-  Full photos preserve their proportions. Prev/next, dots, keyboard arrows and
-  touch swipe work with mixed orientations; single photos hide the controls.
+- Album composition is chosen from every photo: all portraits use photos left /
+  text right on wide screens; horizontal/square and mixed albums keep text below.
+  At 1000px and below all layouts stack image first. Navigation never changes the
+  composition. Large photos have no outer border, beige canvas or inset padding.
+  Main photos preserve their proportions, with a desktop viewport-height bound
+  and more compact, ratio-aware phone sizing. Prev/next, visible photo thumbnails,
+  keyboard arrows and touch swipe navigate the album; single photos hide controls.
 - The additive `20261207230000_article_photos` migration stores ordered photo
   references only. The first photo mirrors the existing cover columns for older
   releases. Gallery saves are transactional with the article/cover update. Grant
@@ -420,3 +423,30 @@ The owner must apply the reviewed album/category migrations and runtime grants,
 then test a real multi-photo upload. No hosted migration, cloud setting, owner
 content or Production release was changed. Production still predates the managed
 photo renderer until the owner merges the feature PR to `master`.
+
+## Album-aware editorial layout — 7 December 2026
+
+The latest visual refinement removes the gallery's outer border, beige background
+and image padding, enlarges the main photo and anchors arrows to the photo edges.
+All-portrait albums show photos left/text right on wide screens; horizontal/square
+and mixed albums keep text below. Every tablet/phone layout stacks image first.
+The classification uses every photo and remains fixed while navigating. Visible
+optimized thumbnails replace dots; their rail reveals the active item without
+scrolling the page. Default title-based captions are hidden visually while image
+alt text, custom descriptions and generated-image labels remain accessible.
+
+Latest checks: lint, typecheck, a clean production build and 24 unit/config/security
+tests passed. Chromium checked portrait-only, horizontal-only, mixed and single
+albums at 1440px, 900px, 390px and a short 844x390 viewport. Checks included exact
+phone sizing, border/padding/background removal, unchanged composition/text
+position across slides, thumbnail rail navigation, arrows/keyboard/real touch
+swipe, reduced motion, failure fallback and absence of horizontal overflow.
+All media/data/auth were isolated fixtures in loopback usma_test. No hosted data,
+Cloudinary quota, schema, credentials or settings were changed. This refinement
+requires no migration or new environment variable; actual hosted photo quality
+and final Preview appearance remain owner acceptance.
+
+Organizational references reviewed for the club-photo presentation:
+https://fcbayern.com/en/photos/2026/11/gallery-final-training-ahead-of-bundesliga-game-against-koeln
+and https://www.fcbarcelona.com/en/photos/3944551/photos-from-the-training-session.
+The layout, palette and orientation rules remain specific to this USMA site.

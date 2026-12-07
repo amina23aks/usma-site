@@ -98,3 +98,15 @@ test("article albums accept at most eight distinct verified IDs, never provider 
   for (const galleryAssetIds of [[id, id], Array.from({ length: 9 }, () => randomUUID()), ["https://evil.example/photo.jpg"], [{ id, position: 0 }]])
     assert.equal(articleInput.safeParse({ ...article, galleryAssetIds }).success, false);
 });
+
+test("album composition uses every photo: all portraits split, horizontal/square stack, mixed stays stacked regardless of cover", async () => {
+  const { galleryLayout } = await import("../lib/media/layout");
+  const portrait = { width: 800, height: 1200 }, landscape = { width: 1600, height: 900 }, square = { width: 1000, height: 1000 };
+  assert.equal(galleryLayout([portrait, { width: 600, height: 900 }]), "portrait");
+  assert.equal(galleryLayout([landscape, square]), "landscape");
+  assert.equal(galleryLayout([portrait, landscape]), "mixed");
+  assert.equal(galleryLayout([landscape, portrait]), "mixed");
+  assert.equal(galleryLayout([portrait, square]), "mixed");
+  assert.equal(galleryLayout([portrait]), "portrait");
+  assert.equal(galleryLayout([]), "landscape");
+});
