@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { getDatabaseClient } from "../database/client";
 import { allowedAdminEmails, type AdminIdentity } from "../auth/policy";
 import {
@@ -6,6 +7,7 @@ import {
   articleUpdate,
   articleInput,
   articleId,
+  makeArticleSlug,
   type AdminArticle,
   type AdminArticleSummary,
 } from "./validation";
@@ -49,7 +51,7 @@ async function inputCover(input: ArticleInput, current?: Article) {
     if (!image || image.state !== "READY" || !image.sourceUrl) {
       throw new NewsHttpError(422, "Importez et vérifiez la photo avant d’enregistrer l’article.");
     }
-    return { coverImageUrl: image.sourceUrl, coverAlt: input.coverAlt!, coverWidth: image.width, coverHeight: image.height };
+    return { coverImageUrl: image.sourceUrl, coverAlt: input.coverAlt?.trim() || input.title, coverWidth: image.width, coverHeight: image.height };
   }
   // Preserve an existing managed photo when a stale client omits the new field.
   // An explicit null from the new editor selects a local catalogue illustration.
@@ -150,15 +152,21 @@ export async function createAdminArticle(
     );
     return { imported: stories.length };
   }
-  const row = await db.article.create({
-    data: {
-      ...articleFields(parsed.data.article),
-      ...await inputCover(parsed.data.article),
-      status: "DRAFT",
-      publishedAt: null,
-    },
-  });
-  return { article: await recordDto(row) };
+  const command = parsed.data;
+  const fields = { ...articleFields(command.article), ...await inputCover(command.article) };
+  const baseSlug = makeArticleSlug(command.article.title) || "actualite";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const slug = command.autoSlug
+      ? attempt === 0 ? baseSlug : `${baseSlug.slice(0, 171).replace(/-+$/, "")}-${randomUUID().slice(0, 8)}`
+      : fields.slug;
+    try {
+      const row = await db.article.create({ data: { ...fields, slug, status: "DRAFT", publishedAt: null } });
+      return { article: await recordDto(row) };
+    } catch (error) {
+      if (!command.autoSlug || !error || typeof error !== "object" || !("code" in error) || error.code !== "P2002" || attempt === 2) throw error;
+    }
+  }
+  throw new NewsHttpError(409, "Le lien n’a pas pu être créé. Réessayez l’enregistrement.");
 }
 export async function updateAdminArticle(
   identity: AdminIdentity | null,

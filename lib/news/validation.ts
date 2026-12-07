@@ -19,14 +19,10 @@ export const articleInput = z
     coverAssetId: z.uuid().nullable().optional(),
     coverAlt: z.string().trim().max(250).optional(),
   })
-  .strict()
-  .refine((value) => !value.coverAssetId || (value.coverAlt?.length ?? 0) >= 3, {
-    message: "Décrivez la photo importée en au moins trois caractères.",
-    path: ["coverAlt"],
-  });
+  .strict();
 const version = z.iso.datetime({ offset: true });
 export const articleCreate = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), article: articleInput }).strict(),
+  z.object({ action: z.literal("create"), article: articleInput, autoSlug: z.literal(true).optional() }).strict(),
   z.object({ action: z.literal("import-demo") }).strict(),
 ]);
 export const articleUpdate = z.discriminatedUnion("action", [

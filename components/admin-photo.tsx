@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import NewsImage from "./news-image";
 import { preparePhoto } from "@/lib/media/prepare";
-import type { ManagedPhoto, MediaLibrary, UploadTicket } from "@/lib/media/types";
+import type { ManagedPhoto, MediaLibrary, NewsPhoto, UploadTicket } from "@/lib/media/types";
 
 type Prepared = Awaited<ReturnType<typeof preparePhoto>>;
 async function mediaApi<T>(body?: unknown, signal?: AbortSignal): Promise<T> {
@@ -41,8 +41,9 @@ function sendPhoto(ticket: UploadTicket, file: Prepared, progress: (value: numbe
     xhr.send(form);
   });
 }
-export default function AdminPhoto({ selected, onSelect, onBusyChange }: {
+export default function AdminPhoto({ selected, existing, onSelect, onBusyChange }: {
   selected: ManagedPhoto | null;
+  existing?: NewsPhoto;
   onSelect: (photo: ManagedPhoto) => void;
   onBusyChange: (busy: boolean) => void;
 }) {
@@ -74,8 +75,8 @@ export default function AdminPhoto({ selected, onSelect, onBusyChange }: {
     try {
       const photo = await preparePhoto(file);
       if (!active.current || current !== sequence.current) { URL.revokeObjectURL(photo.preview); return; }
-      setPrepared(photo); setPhase("idle");
-      setStatus("Photo préparée. Cliquez sur Importer cette photo pour la vérifier et l’utiliser.");
+      setPrepared(photo);
+      await upload(photo, null);
     } catch (failure) {
       if (active.current && current === sequence.current) {
         setError(failure instanceof Error ? failure.message : "Photo illisible.");
@@ -83,42 +84,55 @@ export default function AdminPhoto({ selected, onSelect, onBusyChange }: {
       }
     }
   }
-  async function upload() {
-    if (!prepared || locked.current) return;
+  async function upload(file: Prepared, existingId: string | null) {
+    if (locked.current) return;
     locked.current = true;
+    const generation = sequence.current;
+    const live = () => active.current && generation === sequence.current;
     setError(""); setStatus(""); setProgress(0); onBusyChange(true);
     const controller = new AbortController(); request.current = controller;
     try {
-      let id = confirmId;
+      let id = existingId;
       if (!id) {
         setPhase("uploading");
-        const { ticket } = await mediaApi<{ ticket: UploadTicket }>({ action: "start", file: { name: prepared.name, mime: prepared.blob.type, bytes: prepared.blob.size } }, controller.signal);
-        await sendPhoto(ticket, prepared, setProgress, controller.signal);
+        const { ticket } = await mediaApi<{ ticket: UploadTicket }>({ action: "start", file: { name: file.name, mime: file.blob.type, bytes: file.blob.size } }, controller.signal);
+        if (!live()) return;
+        await sendPhoto(ticket, file, (value) => { if (live()) setProgress(value); }, controller.signal);
+        if (!live()) return;
         id = ticket.id; setConfirmId(id);
       }
       setPhase("confirming");
       const { asset } = await mediaApi<{ asset: ManagedPhoto }>({ action: "confirm", id }, controller.signal);
-      if (!active.current) return;
+      if (!live()) return;
       onSelect(asset); setPrepared(null); setConfirmId(null);
       setLibrary((value) => ({ configured: true, assets: [asset, ...(value?.assets ?? []).filter((item) => item.id !== asset.id)].slice(0, 12) }));
-      setStatus("Photo vérifiée et sélectionnée. Enregistrez l’article pour conserver ce choix.");
+      setStatus("Photo prête. Enregistrez l’article pour conserver ce choix.");
       onBusyChange(false);
     } catch (failure) {
-      if (active.current) {
+      if (live()) {
         setError(failure instanceof Error ? failure.message : "Import indisponible.");
         if (failure && typeof failure === "object" && "status" in failure && failure.status === 410) setConfirmId(null);
       }
     } finally {
-      locked.current = false;
-      if (active.current) setPhase("idle");
+      if (request.current === controller) {
+        locked.current = false;
+        if (live()) setPhase("idle");
+      }
     }
   }
+  function cancelUpload() {
+    sequence.current++;
+    request.current?.abort(); request.current = null; locked.current = false;
+    setPrepared(null); setConfirmId(null); setError(""); setPhase("idle");
+    setStatus("Import annulé. La couverture enregistrée reste inchangée."); onBusyChange(false);
+  }
   const inFlight = phase !== "idle";
+  const preview = selected ? { ...selected, alt: "Photo de couverture sélectionnée", managed: true } : existing;
   return (
     <section className="workspace-photo" aria-label="Photo de couverture" aria-busy={inFlight}>
       <h3>Votre photo</h3>
-      <p className="small muted">JPG, PNG ou WebP · jusqu’à 20 Mo avant préparation. La photo est réduite à 2400 px et 5 Mo maximum avant l’import.</p>
-      {library?.configured === false && <p className="workspace-photo-notice">L’import Cloudinary n’est pas encore configuré pour cet environnement. Les illustrations de démonstration restent disponibles.</p>}
+      <p className="small muted">Choisissez une photo : elle sera automatiquement préparée et importée. JPG, PNG ou WebP, jusqu’à 20 Mo.</p>
+      {library?.configured === false && <p className="workspace-photo-notice">L’import Cloudinary n’est pas encore configuré pour cet environnement. Vous pouvez enregistrer le texte en attendant.</p>}
       <div className="workspace-photo-grid"><div>
       <label className="workspace-photo-picker">
         <span>Choisir une photo</span>
@@ -127,9 +141,9 @@ export default function AdminPhoto({ selected, onSelect, onBusyChange }: {
           if (file) void choose(file);
         }} />
       </label>
-      {prepared && <div className="workspace-photo-actions">
-        <button type="button" className="button" disabled={inFlight} onClick={() => void upload()}>{inFlight ? "Import en cours…" : confirmId ? "Réessayer la vérification" : "Importer cette photo"}</button>
-        <button type="button" className="button outline" disabled={inFlight} onClick={() => { setPrepared(null); setConfirmId(null); setError(""); setStatus(""); onBusyChange(false); }}>Retirer la sélection</button>
+      {(inFlight || prepared) && <div className="workspace-photo-actions">
+        {prepared && !inFlight && <button type="button" className="button" onClick={() => void upload(prepared, confirmId)}>{confirmId ? "Réessayer la vérification" : "Réessayer l’import"}</button>}
+        <button type="button" className="button outline" onClick={cancelUpload}>{inFlight ? "Annuler l’import" : "Retirer la sélection"}</button>
       </div>}
       {phase === "preparing" && <p role="status" className="small">Préparation de la photo…</p>}
       {phase === "uploading" && <div className="workspace-photo-progress"><progress max={100} value={progress} aria-label="Progression de l’import" /><span>{progress} %</span></div>}
@@ -137,13 +151,13 @@ export default function AdminPhoto({ selected, onSelect, onBusyChange }: {
       {status && <p role="status" className="workspace-photo-status">{status}</p>}
       {error && <p role="alert" className="workspace-photo-error">{error}</p>}
       </div>
-      {(prepared || selected) && <div className="workspace-photo-preview">
+      {(prepared || preview) && <div className="workspace-photo-preview">
         {prepared ? (
           // Local, re-encoded object URL; Next's optimizer cannot read a browser blob.
           // eslint-disable-next-line @next/next/no-img-element
           <img src={prepared.preview} alt="Aperçu de la photo à importer" width={prepared.width} height={prepared.height} />
-        ) : selected && <NewsImage photo={{ ...selected, alt: "Photo de couverture sélectionnée", managed: true }} sizes="260px" />}
-        <p>{prepared ? `${prepared.width} × ${prepared.height} px · ${Math.ceil(prepared.blob.size / 1024)} Ko après préparation` : "Photo importée sélectionnée"}</p>
+        ) : preview && <NewsImage photo={preview} sizes="260px" />}
+        <p>{prepared ? `${prepared.width} × ${prepared.height} px · ${Math.ceil(prepared.blob.size / 1024)} Ko après préparation` : "Couverture actuelle"}</p>
       </div>}
       </div>
       {!!library?.assets.length && <details className="workspace-photo-library">

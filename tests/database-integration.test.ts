@@ -34,6 +34,24 @@ after(async () => {
   await db.$disconnect();
 });
 
+test("automatic article links are unique for repeated titles, accept non-Latin titles, and stay fixed on edit", async () => {
+  const { createAdminArticle, updateAdminArticle } = await import("../lib/news/admin");
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const identity = { subject: "auto-link-test", email: "editor@example.test" };
+  const input = { title: `Un même titre ${randomUUID()}`, slug: "automatic-placeholder", excerpt: "Introduction suffisamment longue.", body: "Texte de test pour vérifier les liens automatiques.", category: "Le club", cover: "none" };
+  const first = await createAdminArticle(identity, { action: "create", autoSlug: true, article: input });
+  const second = await createAdminArticle(identity, { action: "create", autoSlug: true, article: input });
+  assert.ok("article" in first && "article" in second);
+  assert.notEqual(first.article!.slug, input.slug);
+  assert.notEqual(first.article!.slug, second.article!.slug);
+  const saved = await updateAdminArticle(identity, first.article!.id, { action: "save", updatedAt: first.article!.updatedAt, article: { ...input, title: "Titre corrigé", slug: first.article!.slug } });
+  assert.equal(saved.slug, first.article!.slug);
+  const arabic = await createAdminArticle(identity, { action: "create", autoSlug: true, article: { ...input, title: "أخبار الفريق" } });
+  assert.ok("article" in arabic && arabic.article!.slug.startsWith("actualite"));
+  const row = await db.article.findUniqueOrThrow({ where: { id: first.article!.id } });
+  assert.equal(row.coverImageUrl, "/images/photo-placeholder.svg");
+});
+
 test("managed photos require verified metadata, survive edits/archive, and never replace a cover on a failed selection", async () => {
   const { createAdminArticle, updateAdminArticle, readAdminArticle } = await import("../lib/news/admin");
   process.env.ADMIN_EMAIL = "editor@example.test";

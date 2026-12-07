@@ -47,7 +47,7 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
             </span>
           </div>
           <figcaption>
-            {media.managed ? media.alt : "Illustration générée pour ce site de démonstration."}
+            {media.managed || story.image === "none" ? media.alt : "Illustration générée pour ce site de démonstration."}
           </figcaption>
         </figure>
         <div className="article-copy">

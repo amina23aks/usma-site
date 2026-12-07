@@ -7,7 +7,6 @@ import AdminPhoto from "@/components/admin-photo";
 import type { ManagedPhoto } from "@/lib/media/types";
 import {
   categories,
-  coverKeys,
   makeArticleSlug,
   type AdminArticle,
   type AdminArticleSummary,
@@ -28,7 +27,7 @@ const blank: ArticleInput = {
   excerpt: "",
   body: "",
   category: "Le club",
-  cover: "crowd",
+  cover: "none",
   coverAssetId: null,
   coverAlt: "",
 };
@@ -88,13 +87,8 @@ export default function AdminNews({ initial }: { initial: Listing }) {
     setEdit((current) => {
       if (!current) return current;
       const next = { ...current.value, [field]: value };
-      if (
-        field === "title" &&
-        !current.record &&
-        (!current.value.slug ||
-          current.value.slug === makeArticleSlug(current.value.title))
-      )
-        next.slug = makeArticleSlug(value);
+      if (field === "title" && !current.record)
+        next.slug = makeArticleSlug(value) || "actualite";
       return { ...current, value: next };
     });
   }
@@ -193,7 +187,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                       updatedAt: edit.record.updatedAt,
                       article: edit.value,
                     }
-                  : { action: "create", article: edit.value },
+                  : { action: "create", autoSlug: true, article: edit.value },
               );
               await refresh(1);
               setEdit(null);
@@ -267,23 +261,6 @@ export default function AdminNews({ initial }: { initial: Listing }) {
               <aside className="workspace-editor-settings">
                 <h3>Détails de l’article</h3>
                 <div className="workspace-editor-field">
-                  <label htmlFor="news-slug">Identifiant du lien</label>
-                  <input
-                    id="news-slug"
-                    value={edit.value.slug}
-                    onChange={(event) => update("slug", event.target.value)}
-                    readOnly={Boolean(edit.record)}
-                    required
-                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                    maxLength={180}
-                    aria-describedby="slug-help"
-                  />
-                  <p id="slug-help" className="small muted">
-                    Lettres minuscules, chiffres et tirets. Le lien reste fixe
-                    après le premier enregistrement.
-                  </p>
-                </div>
-                <div className="workspace-editor-field">
                   <label htmlFor="news-category">Catégorie</label>
                   <select
                     id="news-category"
@@ -295,53 +272,27 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                     ))}
                   </select>
                 </div>
-                <fieldset className="cover-options">
-                  <legend>Ou une illustration de démonstration</legend>
-                  {coverKeys.map((key) => (
-                    <label
-                      key={key}
-                      className={!edit.value.coverAssetId && edit.value.cover === key ? "selected" : ""}
-                    >
-                      <input
-                        type="radio"
-                        name="cover"
-                        value={key}
-                        checked={!edit.value.coverAssetId && edit.value.cover === key}
-                        onChange={() => setEdit((current) => current ? { ...current, photo: null, value: { ...current.value, cover: key, coverAssetId: null, coverAlt: "" } } : current)}
-                      />
-                      <span
-                        className={`editorial-photo ${key}`}
-                        role="img"
-                        aria-label={newsAssets[key].alt}
-                      />
-                      <span>
-                        {
-                          {
-                            crowd: "Tribunes",
-                            player: "Équipe",
-                            trophy: "Trophée",
-                            merchandise: "Maillot",
-                          }[key]
-                        }
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
+                <details className="workspace-editor-advanced">
+                  <summary>Options avancées</summary>
+                  <p className="small muted">{edit.record ? "Lien de l’article :" : "Le lien sera créé automatiquement au premier enregistrement."}</p>
+                  {edit.record && <code>/actualites/{edit.record.slug}</code>}
+                  {edit.value.coverAssetId && <div className="workspace-editor-field">
+                    <label htmlFor="news-photo-alt">Description accessible de la photo (facultatif)</label>
+                    <input id="news-photo-alt" value={edit.value.coverAlt ?? ""} onChange={(event) => update("coverAlt", event.target.value)} maxLength={250} placeholder={edit.value.title} aria-describedby="photo-alt-help" />
+                    <p id="photo-alt-help" className="small muted">Pour les personnes qui ne voient pas la photo. Sans description, le titre de l’article sera utilisé.</p>
+                  </div>}
+                </details>
               </aside>
             </div>
                 <AdminPhoto
                   selected={edit.photo}
+                  existing={edit.record ? { ...newsAssets[edit.record.cover], managed: false } : undefined}
                   onBusyChange={setMediaBusy}
                   onSelect={(photo) => setEdit((current) => current ? {
                     ...current, photo,
                     value: { ...current.value, coverAssetId: photo.id, coverAlt: current.value.coverAssetId === photo.id ? current.value.coverAlt : "" },
                   } : current)}
                 />
-                {edit.value.coverAssetId && <div className="workspace-editor-field">
-                  <label htmlFor="news-photo-alt">Description de la photo</label>
-                  <input id="news-photo-alt" value={edit.value.coverAlt ?? ""} onChange={(event) => update("coverAlt", event.target.value)} minLength={3} maxLength={250} required aria-describedby="photo-alt-help" />
-                  <p id="photo-alt-help" className="small muted">Décrivez ce que montre la photo pour les personnes qui ne peuvent pas la voir.</p>
-                </div>}
             <div className="filter-row workspace-editor-actions">
               <button className="button" type="submit" disabled={mediaBusy}>
                 {busy ? "Enregistrement…" : "Enregistrer"}
@@ -452,7 +403,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                                     body: result.article.body,
                                     cover: result.article.cover,
                                     coverAssetId: result.article.coverAssetId ?? null,
-                                    coverAlt: result.article.coverAlt ?? "",
+                                    coverAlt: result.article.coverAlt === result.article.title ? "" : result.article.coverAlt ?? "",
                                   },
                                 });
                                 focusEditor();

@@ -114,8 +114,12 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   Pending requests disable its controls, and request errors remain inside the
   dialog. The compact desktop card becomes full-width actions on narrow phones.
 - `/admin`: protected, paginated article management. Save creates a draft;
-  publish, edit, unpublish and archive persist in PostgreSQL. Covers can use the
-  local catalogue or a server-verified Cloudinary photo, with required alt text.
+  publish, edit, unpublish and archive persist in PostgreSQL. Selecting a photo
+  automatically prepares, uploads and verifies it with Cloudinary. The optional
+  accessible description is under Options avancées, with the title as fallback.
+  Links are automatic and unique for repeated titles, then fixed after creation.
+  Category selection remains. The demo-image selector is removed; existing covers
+  remain unchanged and new articles without a photo use a neutral placeholder.
   Arbitrary external URLs and anonymous uploads remain refused.
 - `/api/admin/media`: protected photo library and signed upload/confirmation
   requests. Source files up to 20 MiB are prepared to a maximum 2400px edge and
@@ -125,7 +129,7 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
 - The additive `20261207120000_news_media` migration creates only `media_assets`.
   Article columns/covers are unchanged, so the old release can keep working during
   rollout. Grant media SELECT/INSERT/UPDATE to the limited runtime role. Missing
-  Cloudinary config disables import while catalogue editing remains available.
+  Cloudinary config disables import while text editing and existing covers remain available.
 - Uploads are limited to 20/hour and 60/day per admin/environment. Failed upload
   or confirmation keeps the editor open; text is not autosaved. Retry after a
   successful upload but failed confirmation rechecks the same ticket. A local
@@ -326,14 +330,16 @@ no hosted data or settings were changed by these tests.
 ## News photo verification — 7 December 2026
 
 Lint, typecheck and production build passed, along with 20 unit/config/security
-tests, 15 real PostgreSQL integration tests and nine real HTTP tests (44 total).
+tests, 16 real PostgreSQL integration tests and nine real HTTP tests (45 total).
 All writes used a fresh loopback PostgreSQL 18 `usma_test` with a limited runtime
 role; no owner database or hosted migration was touched.
 
 Chromium checked direct multipart upload, source type/size rejection before the
-network, 3600px-to-2400px preparation, preview/progress, a failed provider
-confirmation and retry without uploading twice, preserved form text, required
-alt text, persistence after edits/reload/server restart, draft HTTP 404/published
+network, automatic upload without an extra import button, 3600px-to-2400px
+preparation, preview/progress, a failed provider
+confirmation and retry without uploading twice, preserved form text, optional
+advanced description and title fallback following edits, cancellation followed by
+a new selection without stale results, persistence after edits/reload/server restart, draft HTTP 404/published
 HTTP 200, homepage/archive/detail images, portrait/landscape layouts on desktop
 and phone, responsive Cloudinary URLs without double optimization, recent-photo
 reuse without a new upload, delivery-failure fallback and no horizontal overflow.

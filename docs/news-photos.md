@@ -7,8 +7,10 @@ was used by automated verification.
 
 ## What changes
 
-- Admin selects JPG, PNG or WebP, previews a re-encoded copy, uploads directly to
-  Cloudinary with a server-issued SHA-256 signature, then confirms it with the app.
+- Selecting JPG, PNG or WebP automatically prepares and uploads the photo directly
+  to Cloudinary with a server-issued SHA-256 signature, then confirms it with the
+  app. No separate import button is needed. Cancel preserves the saved cover;
+  retry controls appear only after a failed import or confirmation.
 - The browser accepts sources up to 20 MiB and 48 MP, preserves orientation,
   limits the longest edge to 2400 px and prepares a file no larger than 5 MiB.
 - The signed incoming transformation also limits dimensions, converts to a still
@@ -20,9 +22,13 @@ was used by automated verification.
   valid for one hour; overwrite=false and a random pinned public ID prevent
   replacing another photo. Issuance is limited to 20/hour and 60/day per admin
   and application environment, in addition to existing request limits.
-- The editor offers the 12 most recently verified photos for reuse. A description
-  of an uploaded cover is required. Save preserves the current article status;
-  publication remains a separate action.
+- The editor offers the 12 most recently verified photos for reuse. An optional
+  accessible description is in Options avancées; an empty description uses the
+  article title. Save attaches the verified photo and preserves article status;
+  publication remains a separate action. The old demo-image selector is removed,
+  while existing covers remain unchanged. New articles without a photo show a
+  neutral placeholder. Links are generated automatically, with a unique suffix
+  for repeated titles, and remain fixed after creation. Category selection remains.
 - Homepage, archive, related cards and article detail render the uploaded photo.
   Portrait/landscape layout remains responsive. Cloudinary performs optimization
   through a custom Next Image loader; these photos bypass Vercel's image optimizer.
@@ -117,20 +123,22 @@ NEXT_PUBLIC_ prefix. Keep DB and Google settings as they already work.
 Redeploy the latest feat/admin-news Preview so the new values take effect.
 Open the stable branch alias ending in `/admin`; the Google callback host remains
 the existing registered one. Missing media settings disable only photo import;
-the local catalogue and existing editorial workflow remain available. Configured
+text editing and existing covers remain available. Configured
 media with a missing table/grant shows an error instead of accepting a fake image.
 
 ## 4. Acceptance before merging
 
-1. Create a **test** draft, choose a real permitted photo, inspect the prepared
-   preview, click Importer cette photo and wait for Photo vérifiée. Write a useful
-   photo description and save. Reload: the photo and description persist.
+1. Create a **test** draft and choose a real permitted photo. Preparation, upload
+   and verification start automatically. Wait for Photo prête, then save. Reload:
+   the cover persists. Options avancées contains an optional accessible description;
+   leave it empty to use the title. The link needs no manual entry. Create another
+   draft with the same title and verify that it gets a different link.
 2. The draft article URL is 404. Publish, open the URL in a visitor window and
    check the photo on homepage/archive/detail. Test portrait and landscape on
    phone and desktop; portrait is left/text right only on desktop.
 3. Edit text without selecting another photo. Save and reload; the cover remains.
-   Reuse a recent photo without a second upload. Switching to a local illustration
-   replaces the cover reference but does not delete the Cloudinary asset.
+   Reuse a recent photo without a second upload. Cancel an in-progress import,
+   then select another photo; only the current selection should be attached.
 4. Try SVG or a file above the source limit; it is refused. Temporarily interrupt
    the network while importing: the form stays open, the saved cover is preserved,
    and retry is available. A retry after a failed confirmation avoids re-uploading

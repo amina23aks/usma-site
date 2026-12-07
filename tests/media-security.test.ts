@@ -69,7 +69,7 @@ test("public image URLs use a fixed host/path and bounded responsive variants", 
   }
   assert.equal(storedPhoto({ title: "Test", coverImageUrl: source, coverWidth: 100, coverHeight: 150 }).managed, true);
 });
-test("upload commands reject client URLs, metadata forgery and oversize declarations; managed covers require alt text", () => {
+test("upload commands reject client URLs, metadata forgery and oversize declarations; cover descriptions are optional and bounded", () => {
   const file = { name: "photo.webp", mime: "image/webp", bytes: 1000 };
   assert.ok(mediaCommand.safeParse({ action: "start", file }).success);
   for (const change of [{ mime: "image/svg+xml" }, { bytes: MAX_UPLOAD_BYTES + 1 }, { name: "../photo" }]) {
@@ -77,6 +77,7 @@ test("upload commands reject client URLs, metadata forgery and oversize declarat
   }
   assert.equal(mediaCommand.safeParse({ action: "confirm", id: randomUUID(), url: "https://evil.example/photo" }).success, false);
   const article = { title: "Article photo", slug: "article-photo", excerpt: "Introduction assez longue.", body: "Un paragraphe avec suffisamment de caractères.", category: "Le club", cover: "crowd", coverAssetId: randomUUID() };
-  assert.equal(articleInput.safeParse(article).success, false);
+  assert.equal(articleInput.safeParse(article).success, true);
   assert.ok(articleInput.safeParse({ ...article, coverAlt: "Le groupe à l’entraînement" }).success);
+  assert.equal(articleInput.safeParse({ ...article, coverAlt: "x".repeat(251) }).success, false);
 });

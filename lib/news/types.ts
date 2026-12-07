@@ -1,6 +1,6 @@
 // Shared UI constants and DTOs; server validation lives separately to keep Zod off the client.
 export const categories = ["Équipe première", "Supporters", "Le club"] as const;
-export const coverKeys = ["crowd", "player", "trophy", "merchandise"] as const;
+export const coverKeys = ["crowd", "player", "trophy", "merchandise", "none"] as const;
 export type ArticleInput = {
   title: string;
   slug: string;

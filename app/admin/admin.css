@@ -117,6 +117,11 @@
 .workspace-editor-field { margin-bottom:18px; }
 .workspace-editor-settings { border-left:1px solid var(--workspace-line); padding-left:24px; }
 .workspace-editor-settings h3 { font-size:13px; margin:0 0 18px; letter-spacing:0; }
+.workspace-editor-advanced { padding-top:14px; border-top:1px solid var(--workspace-line); font-size:12px; color:#667085; }
+.workspace-editor-advanced summary { cursor:pointer; }
+.workspace-editor-advanced>p { margin:12px 0 8px; }
+.workspace-editor-advanced code { display:block; margin-bottom:14px; padding:8px; border-radius:6px; background:#f6f7f9; color:#475467; font-size:11px; overflow-wrap:anywhere; }
+.workspace-editor-advanced .workspace-editor-field { margin-top:15px; }
 .workspace-editor label { font-size:12px; margin-bottom:7px; }
 .workspace-editor :is(input,select,textarea) { font:inherit; font-size:13px; padding:9px 11px; min-height:38px; margin-bottom:0; border-color:#d5dae2; border-radius:7px; background:#fff; line-height:1.5; }
 .workspace-editor #news-title { font-size:17px; font-weight:600; }
