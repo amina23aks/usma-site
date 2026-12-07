@@ -46,7 +46,10 @@ was used by automated verification.
    environment settings; select the image product environment used by the site.
 3. Name: `usma_news_signed` (or another explicit name entered in the env setting).
 4. Signing mode: **Signed**, not Unsigned.
-5. Allowed formats: `jpg,png,webp` (JPEG is represented by `jpg`).
+5. Allowed formats may be left empty: every server-signed upload request pins
+   `jpg,jpeg,png,webp`, and confirmation verifies the stored format again. If you
+   configure the preset field, use only these formats. An empty field is not an
+   upload error; the earlier redundant check was removed.
 6. Leave Folder / Public ID prefix empty, and keep "use asset folder as public
    ID prefix" off. Do not add automatic public ID naming or a conversion that
    conflicts with the app's signed parameters. Save the preset.

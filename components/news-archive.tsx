@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { PublicStory } from "@/lib/news/public";
 import { StoryCard } from "./editorial";
-import { categories } from "@/lib/news/types";
 function pageUrl(page: number, category?: string) {
   const query = new URLSearchParams();
   if (category) query.set("categorie", category);
@@ -13,6 +12,7 @@ export default function NewsArchive({
   total,
   page,
   category,
+  categories,
   failed,
   source,
 }: {
@@ -20,6 +20,7 @@ export default function NewsArchive({
   total: number;
   page: number;
   category?: string;
+  categories: string[];
   failed: boolean;
   source: "database" | "demo";
 }) {

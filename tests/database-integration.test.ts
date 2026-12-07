@@ -386,3 +386,51 @@ test("database-backed rate limits stay atomic across concurrent requests and ret
       assert.ok(result.reason.retryAfter > 0);
     }
 });
+
+test("category CRUD preserves article IDs, URLs, status and covers, and prevents unknown/dangling categories", async () => {
+  const { changeCategory, listAdminCategories } = await import("../lib/news/categories");
+  const { createAdminArticle, updateAdminArticle } = await import("../lib/news/admin");
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const identity = { subject: "category-test", email: "editor@example.test" };
+  await assert.rejects(listAdminCategories(null), /Connectez/);
+  await assert.rejects(changeCategory({ ...identity, email: "other@example.test" }, { action: "create", name: "Refusée" }), /autorisé/);
+  const name = `Formation ${randomUUID()}`;
+  let result = await changeCategory(identity, { action: "create", name });
+  let category = result.categories.find((item) => item.name === name)!;
+  await assert.rejects(changeCategory(identity, { action: "create", name: name.toUpperCase() }), /déjà/);
+  const input = { title: "Une nouvelle catégorie", slug: slug(), excerpt: "Introduction suffisamment longue.", body: "Un contenu de test conservé pendant les changements de catégorie.", category: name, cover: "none" };
+  const created = await createAdminArticle(identity, { action: "create", article: input });
+  const article = created.article!;
+  const published = await updateAdminArticle(identity, article.id, { action: "publish", updatedAt: article.updatedAt });
+  const before = await db.article.findUniqueOrThrow({ where: { id: article.id } });
+  await assert.rejects(db.newsCategory.delete({ where: { id: category.id } }), /Foreign key|constraint/i);
+  result = await changeCategory(identity, { action: "rename", id: category.id, name: name + " renommée", updatedAt: category.updatedAt });
+  const renamed = await db.article.findUniqueOrThrow({ where: { id: article.id } });
+  assert.equal(renamed.category, name + " renommée");
+  assert.equal((await findPublishedArticle(article.slug))?.category, renamed.category);
+  assert.ok(renamed.updatedAt > before.updatedAt);
+  await assert.rejects(updateAdminArticle(identity, article.id, { action: "save", updatedAt: published.updatedAt, article: { ...input, category: renamed.category } }), /autre fenêtre/);
+  await assert.rejects(createAdminArticle(identity, { action: "create", article: { ...input, slug: slug(), category: "inconnue-" + randomUUID() } }));
+  category = result.categories.find((item) => item.id === category.id)!;
+  const replacement = result.categories.find((item) => item.name === "Le club")!;
+  await changeCategory(identity, { action: "delete", id: category.id, replacementId: replacement.id, updatedAt: category.updatedAt });
+  const moved = await db.article.findUniqueOrThrow({ where: { id: article.id } });
+  assert.equal(moved.category, replacement.name);
+  for (const field of ["id", "slug", "title", "body", "status", "coverImageUrl", "coverWidth", "coverHeight"] as const) assert.equal(moved[field], before[field]);
+  assert.equal(moved.publishedAt?.toISOString(), before.publishedAt?.toISOString());
+  assert.equal(await db.newsCategory.count({ where: { id: category.id } }), 0);
+});
+
+test("category operations reject stale versions, self replacement and concurrent duplicate renames", async () => {
+  const { changeCategory } = await import("../lib/news/categories");
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const identity = { subject: "category-race-test", email: "editor@example.test" };
+  const name = `Version ${randomUUID()}`;
+  const initial = await changeCategory(identity, { action: "create", name });
+  const category = initial.categories.find((item) => item.name === name)!;
+  await assert.rejects(changeCategory(identity, { action: "delete", id: category.id, replacementId: category.id, updatedAt: category.updatedAt }), /autre catégorie/);
+  const results = await Promise.allSettled(["A", "B"].map((suffix) => changeCategory(identity, { action: "rename", id: category.id, updatedAt: category.updatedAt, name: `${name} ${suffix}` })));
+  assert.equal(results.filter((item) => item.status === "fulfilled").length, 1);
+  assert.equal(results.filter((item) => item.status === "rejected").length, 1);
+  await assert.rejects(changeCategory(identity, { action: "delete", id: category.id, replacementId: initial.categories.find((item) => item.name === "Le club")!.id, updatedAt: category.updatedAt }), /autre fenêtre/);
+});

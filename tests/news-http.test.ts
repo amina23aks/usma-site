@@ -341,3 +341,47 @@ test("OAuth initiation requires the library CSRF token and has a persistent requ
   }
   assert.equal(limited, true);
 });
+
+test("category HTTP endpoints reject anonymous, unauthorized and cross-origin writes, invalid payloads and unknown article categories", async () => {
+  for (const method of ["GET", "POST"]) {
+    const response = await request("/api/admin/categories", { method, body: method === "POST" ? { action: "create", name: "Refusée" } : undefined });
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get("cache-control"), "no-store");
+  }
+  assert.equal((await request("/api/admin/categories", { cookie: await cookie("other@example.test") })).status, 401);
+  const session = await cookie();
+  assert.equal((await request("/api/admin/categories", { method: "POST", cookie: session, origin: "https://evil.example", body: { action: "create", name: "Refusée" } })).status, 403);
+  assert.equal((await request("/api/admin/categories", { method: "POST", cookie: session, body: { action: "delete", id: randomUUID() } })).status, 422);
+  const article = { title: "Catégorie absente", slug: `missing-category-${randomUUID()}`, excerpt: "Introduction suffisamment longue.", body: "Un texte de test avec une catégorie inexistante.", category: `absente-${randomUUID()}`, cover: "none" };
+  assert.equal((await request("/api/admin/articles", { method: "POST", cookie: session, body: { action: "create", article } })).status, 409);
+});
+
+test("category create, rename and transfer/delete update public archive filters without changing a published URL", async () => {
+  const session = await cookie(), name = `Formation HTTP ${randomUUID()}`;
+  async function mutate(body: unknown) {
+    const response = await request("/api/admin/categories", { method: "POST", cookie: session, body });
+    assert.equal(response.status, 200);
+    return response.json();
+  }
+  const created = await mutate({ action: "create", name });
+  let category = created.categories.find((item: { name: string }) => item.name === name);
+  const input = { title: "Article de formation", slug: `formation-http-${randomUUID()}`, excerpt: "Introduction suffisamment longue.", body: "Un texte de test pour les catégories dynamiques.", category: name, cover: "none" };
+  const article = (await (await request("/api/admin/articles", { method: "POST", cookie: session, body: { action: "create", article: input } })).json()).article;
+  assert.ok(article?.id);
+  assert.equal((await request(`/api/admin/articles/${article.id}`, { method: "PATCH", cookie: session, body: { action: "publish", updatedAt: article.updatedAt } })).status, 200);
+  const renamed = name + " renommée";
+  const result = await mutate({ action: "rename", id: category.id, updatedAt: category.updatedAt, name: renamed });
+  category = result.categories.find((item: { id: string }) => item.id === category.id);
+  const archive = await request(`/actualites?categorie=${encodeURIComponent(renamed)}`);
+  const html = await archive.text();
+  assert.ok(html.includes(input.title));
+  assert.ok(html.includes(renamed));
+  assert.equal((await request(`/actualites/${article.slug}`)).status, 200);
+  const replacement = result.categories.find((item: { name: string }) => item.name === "Le club");
+  await mutate({ action: "delete", id: category.id, updatedAt: category.updatedAt, replacementId: replacement.id });
+  const saved = (await (await request(`/api/admin/articles/${article.id}`, { cookie: session })).json()).article;
+  assert.equal(saved.category, replacement.name);
+  assert.equal(saved.slug, article.slug);
+  assert.equal(saved.status, "PUBLISHED");
+  assert.equal((await request(`/actualites/${saved.slug}`)).status, 200);
+});

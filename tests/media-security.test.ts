@@ -22,7 +22,9 @@ test("only signed image presets with narrow formats and no path overrides are ac
   const valid = { unsigned: false, settings: { allowed_formats: ["jpg", "jpeg", "png", "webp"] } };
   assert.doesNotThrow(() => assertPresetPolicy(valid));
   assert.doesNotThrow(() => assertPresetPolicy({ unsigned: false, settings: { allowed_formats: "jpg,png,webp" } }));
-  for (const invalid of [null, {}, { ...valid, unsigned: true }, { ...valid, settings: {} }, { ...valid, settings: { allowed_formats: ["svg", "pdf"] } }, { ...valid, settings: { ...valid.settings, folder: "surprise" } }]) {
+  assert.doesNotThrow(() => assertPresetPolicy({ unsigned: false, settings: {} }));
+  assert.doesNotThrow(() => assertPresetPolicy({ unsigned: false, settings: { allowed_formats: "" } }));
+  for (const invalid of [null, {}, { ...valid, unsigned: true }, { ...valid, settings: { allowed_formats: ["svg", "pdf"] } }, { ...valid, settings: { ...valid.settings, folder: "surprise" } }]) {
     assert.throws(() => assertPresetPolicy(invalid), /preset/);
   }
 });
@@ -80,4 +82,10 @@ test("upload commands reject client URLs, metadata forgery and oversize declarat
   assert.equal(articleInput.safeParse(article).success, true);
   assert.ok(articleInput.safeParse({ ...article, coverAlt: "Le groupe à l’entraînement" }).success);
   assert.equal(articleInput.safeParse({ ...article, coverAlt: "x".repeat(251) }).success, false);
+});
+
+test("preset failures identify the missing setting without exposing provider configuration", () => {
+  assert.throws(() => assertPresetPolicy({ unsigned: false, settings: { allowed_formats: ["svg"] } }), /Allowed formats doit contenir uniquement/);
+  assert.throws(() => assertPresetPolicy({ unsigned: true, settings: {} }), /mode Signed/);
+  assert.throws(() => assertPresetPolicy({ unsigned: false, settings: { allowed_formats: ["webp"], public_id_prefix: "private-account-path" } }), (error: Error) => /Public ID prefix/.test(error.message) && !error.message.includes("private-account-path"));
 });

@@ -18,12 +18,16 @@ export function assertPresetPolicy(value: unknown): void {
   const allowed = Array.isArray(settings?.allowed_formats)
     ? settings.allowed_formats
     : typeof settings?.allowed_formats === "string"
-      ? settings.allowed_formats.split(",").map((item) => item.trim()) : [];
-  if (
-    preset?.unsigned !== false || !allowed.length ||
-    allowed.some((format) => typeof format !== "string" || !formats.has(format)) ||
-    settings?.folder || settings?.public_id_prefix || settings?.use_asset_folder_as_public_id_prefix
-  ) throw new NewsHttpError(503, "Vérifiez le preset Cloudinary : mode Signed, formats JPG/JPEG/PNG/WebP uniquement, sans dossier ni préfixe d’identifiant.");
+      ? settings.allowed_formats.split(",").map((item) => item.trim()).filter(Boolean) : [];
+  if (preset?.unsigned !== false)
+    throw new NewsHttpError(503, "Le preset Cloudinary : choisissez le mode Signed, puis enregistrez le preset.");
+  // An unset preset allowlist is valid: every signed request pins allowed_formats.
+  // Cloudinary gives signed request parameters precedence over preset defaults
+  // (except merged eager/incoming transformations). Inspect still checks the result.
+  if (allowed.some((format) => typeof format !== "string" || !formats.has(format)))
+    throw new NewsHttpError(503, "Le preset Cloudinary : Allowed formats doit contenir uniquement jpg,jpeg,png,webp. Retirez les autres formats, puis enregistrez.");
+  if (settings?.folder || settings?.public_id_prefix || settings?.use_asset_folder_as_public_id_prefix)
+    throw new NewsHttpError(503, "Le preset Cloudinary : videz Folder et Public ID prefix, puis désactivez Prepend a path to the public ID avant d’enregistrer.");
 }
 export class CloudinaryStorage implements ImageStorage {
   constructor(private config: CloudinaryConfig, private request: Fetcher = fetch) {}

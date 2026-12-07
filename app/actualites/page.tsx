@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import NewsArchive from "@/components/news-archive";
 import { PageHeading } from "@/components/editorial";
 import { publicNewsPage } from "@/lib/news/public";
-import { categories } from "@/lib/news/validation";
 export const metadata = { title: "Actualités · USM Alger · Démo" };
 type Query = Promise<{ page?: string; categorie?: string }>;
 async function Archive({ searchParams }: { searchParams: Query }) {
@@ -12,12 +11,10 @@ async function Archive({ searchParams }: { searchParams: Query }) {
     Number.isSafeInteger(requested) && requested > 0 && requested <= 10000
       ? requested
       : 1;
-  const category = categories.find((item) => item === query.categorie);
   return (
     <NewsArchive
-      {...await publicNewsPage(page, category)}
+      {...await publicNewsPage(page, query.categorie)}
       page={page}
-      category={category}
     />
   );
 }

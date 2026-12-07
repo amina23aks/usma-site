@@ -7,9 +7,11 @@ import AdminIcon from "@/components/admin-icons";
 export default function AdminWorkspace({
   email,
   children,
+  section = "Actualités",
 }: {
   email: string;
   children: ReactNode;
+  section?: "Actualités" | "Catégories";
 }) {
   const menu = useRef<HTMLDialogElement>(null);
   function navigation() {
@@ -32,11 +34,15 @@ export default function AdminWorkspace({
           <p>Contenus</p>
           <Link
             href="/admin"
-            aria-current="page"
+            aria-current={section === "Actualités" ? "page" : undefined}
             onClick={() => menu.current?.close()}
           >
             <AdminIcon name="news" />
             Actualités
+          </Link>
+          <Link href="/admin/categories" aria-current={section === "Catégories" ? "page" : undefined} onClick={() => menu.current?.close()}>
+            <AdminIcon name="categories" />
+            Catégories
           </Link>
           <p>Site public</p>
           <Link href="/" target="_blank" rel="noreferrer">
@@ -107,7 +113,7 @@ export default function AdminWorkspace({
             </button>
             <span>
               Administration <span aria-hidden="true">/</span>{" "}
-              <strong>Actualités</strong>
+              <strong>{section}</strong>
             </span>
           </div>
           <Link href="/" target="_blank" rel="noreferrer">

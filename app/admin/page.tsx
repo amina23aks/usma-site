@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getAdminIdentity } from "@/lib/auth/session";
 import { listAdminArticles } from "@/lib/news/admin";
+import { listAdminCategories } from "@/lib/news/categories";
 import AdminNews from "@/components/admin-news";
 import AdminWorkspace from "@/components/admin-workspace";
 export const metadata = {
@@ -15,8 +16,9 @@ async function ProtectedAdmin() {
   const identity = await getAdminIdentity();
   if (!identity) redirect("/connexion");
   let initial;
+  let categories;
   try {
-    initial = await listAdminArticles(identity);
+    [initial, { categories }] = await Promise.all([listAdminArticles(identity), listAdminCategories(identity)]);
   } catch {
     return (
       <AdminWorkspace email={identity.email}>
@@ -35,7 +37,7 @@ async function ProtectedAdmin() {
   }
   return (
     <AdminWorkspace email={identity.email}>
-      <AdminNews initial={initial} />
+      <AdminNews initial={initial} initialCategories={categories} />
     </AdminWorkspace>
   );
 }

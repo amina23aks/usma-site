@@ -13,6 +13,8 @@ import {
 import { coverKeyForUrl } from "./assets";
 import { storedPhoto } from "../media/photo";
 import type { NewsPhoto } from "../media/types";
+import { categories as demoCategories } from "./types";
+import { getDatabaseClient } from "../database/client";
 
 export type PublicStory = (typeof stories)[number] & { photo?: NewsPhoto };
 function databaseConfigured() {
@@ -59,10 +61,11 @@ function publicStory(row: {
       : "Publication",
   };
 }
-export async function publicNewsPage(page: number, category?: string) {
+export async function publicNewsPage(page: number, requestedCategory?: string) {
   await connection();
   try {
     if (!databaseConfigured()) {
+      const category = demoCategories.find((item) => item === requestedCategory);
       const filtered = stories.filter(
         (story) => !category || story.category === category,
       );
@@ -71,17 +74,27 @@ export async function publicNewsPage(page: number, category?: string) {
         total: filtered.length,
         source: "demo" as const,
         failed: false,
+        categories: [...demoCategories] as string[], category,
       };
     }
+    let rows;
+    try { rows = await getDatabaseClient().newsCategory.findMany({ select: { name: true }, orderBy: { name: "asc" } }); }
+    catch (error) {
+      if (!error || typeof error !== "object" || !("code" in error) || error.code !== "P2021") throw error;
+      rows = demoCategories.map((name) => ({ name }));
+    }
+    const categories = rows.map((item) => item.name);
+    const category = categories.find((item) => item === requestedCategory);
     const result = await getPublishedArticlePage(page, category);
     return {
       items: result.articles.map(publicStory),
       total: result.total,
       source: "database" as const,
       failed: false,
+      categories, category,
     };
   } catch {
-    return { items: [], total: 0, source: "database" as const, failed: true };
+    return { items: [], total: 0, source: "database" as const, failed: true, categories: [] as string[], category: undefined };
   }
 }
 export async function publicNewsSpotlight() {

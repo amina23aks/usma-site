@@ -18,8 +18,19 @@ import type { Article } from "../../generated/prisma/client";
 import { mediaDto } from "../media/admin";
 import { isManagedImageUrl } from "../media/urls";
 import type { ArticleInput } from "./types";
+import { categories as defaultCategories } from "./types";
 
-function assertAdmin(identity: AdminIdentity | null) {
+async function assertArticleCategory(name: string) {
+  try {
+    if (await getDatabaseClient().newsCategory.findUnique({ where: { name }, select: { id: true } })) return;
+  } catch (error) {
+    if (!error || typeof error !== "object" || !("code" in error) || error.code !== "P2021") throw error;
+    if (defaultCategories.some((item) => item === name)) return;
+  }
+  throw new NewsHttpError(409, "Cette catégorie n’est plus disponible. Actualisez les catégories puis choisissez une catégorie existante.");
+}
+
+export function assertAdmin(identity: AdminIdentity | null) {
   if (!identity)
     throw new NewsHttpError(401, "Connectez-vous pour accéder à la gestion.");
   if (!identity.subject || !allowedAdminEmails().has(identity.email))
@@ -35,7 +46,7 @@ async function recordDto(row: Article): Promise<AdminArticle> {
     title: row.title,
     excerpt: row.excerpt,
     body: row.body,
-    category: row.category as AdminArticle["category"],
+    category: row.category,
     cover: coverKeyForUrl(row.coverImageUrl),
     coverAssetId: media?.state === "READY" ? media.id : null,
     coverAlt: row.coverAlt ?? "",
@@ -132,6 +143,13 @@ export async function createAdminArticle(
     );
   const db = getDatabaseClient();
   if (parsed.data.action === "import-demo") {
+    let available: { name: string }[];
+    try { available = await db.newsCategory.findMany({ orderBy: { name: "asc" } }); }
+    catch (error) {
+      if (!error || typeof error !== "object" || !("code" in error) || error.code !== "P2021") throw error;
+      available = defaultCategories.map((name) => ({ name }));
+    }
+    if (!available.length) throw new NewsHttpError(422, "Créez une catégorie avant d’importer des articles.");
     await db.$transaction(
       stories.map((story) =>
         db.article.upsert({
@@ -142,7 +160,7 @@ export async function createAdminArticle(
             title: story.title,
             excerpt: story.description,
             body: story.paragraphs.join("\n\n"),
-            category: story.category,
+            category: available.find((item) => item.name === story.category)?.name ?? available[0].name,
             ...coverFields(story.image as keyof typeof newsAssets),
             status: "PUBLISHED",
             publishedAt: new Date("2026-11-28T12:00:00Z"),
@@ -153,6 +171,7 @@ export async function createAdminArticle(
     return { imported: stories.length };
   }
   const command = parsed.data;
+  await assertArticleCategory(command.article.category);
   const fields = { ...articleFields(command.article), ...await inputCover(command.article) };
   const baseSlug = makeArticleSlug(command.article.title) || "actualite";
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -188,6 +207,7 @@ export async function updateAdminArticle(
   const command = parsed.data;
   let data;
   if (command.action === "save") {
+    await assertArticleCategory(command.article.category);
     if (command.article.slug !== current.slug)
       throw new NewsHttpError(
         422,

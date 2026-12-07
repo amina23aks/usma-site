@@ -1,6 +1,7 @@
 import type { SVGProps } from "react";
 type Name =
   | "news"
+  | "categories"
   | "home"
   | "matches"
   | "team"
@@ -14,6 +15,7 @@ type Name =
   | "info"
   | "lock";
 const paths: Record<Name, React.ReactNode> = {
+  categories: <><path d="M3 3h8l10 10-8 8L3 11z" /><circle cx="7.5" cy="7.5" r="1" /></>,
   news: (
     <>
       <rect x="4" y="3" width="16" height="18" rx="2" />

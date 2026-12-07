@@ -6,7 +6,7 @@ export type ArticleInput = {
   slug: string;
   excerpt: string;
   body: string;
-  category: (typeof categories)[number];
+  category: string;
   cover: (typeof coverKeys)[number];
   coverAssetId?: string | null;
   coverAlt?: string;
@@ -22,6 +22,7 @@ export type AdminArticleSummary = Pick<
   AdminArticle,
   "id" | "slug" | "title" | "status" | "updatedAt" | "publishedAt"
 >;
+export type NewsCategory = { id: string; name: string; updatedAt: string; articles: number };
 export function makeArticleSlug(title: string) {
   return title
     .normalize("NFD")

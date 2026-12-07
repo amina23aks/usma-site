@@ -23,7 +23,9 @@ and generated imagery identifiable until the club supplies approved material.
 - PRs #3 and #4 are merged. The current follow-up adds owner-selected Cloudinary
   news photo uploads on the same Preview branch, preserving its Google callback
   host. Hosted acceptance needs the new additive media migration, runtime grants
-  and four private Cloudinary settings described below.
+  and four private Cloudinary settings described below. The follow-up also adds
+  managed categories with a separate reviewed migration/grant, without changing
+  the registered Preview Google callback.
 - Homepage news, the paginated/category archive and article detail read published
   database records. Drafts, archived items and future publications are excluded.
   A pre-stream visibility check gives hidden article URLs a real HTTP 404.
@@ -68,7 +70,7 @@ npm run build
 
 `npm test` covers configuration, identity allowlisting, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
-`usma_test` with all three migrations and a limited runtime role. `npm run test:http`
+`usma_test` with all four migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
@@ -79,6 +81,8 @@ and the remaining delivery plan. [Database setup](docs/database-setup.md) retain
 local onboarding details.
 Read [news photo setup](docs/news-photos.md) for the exact signed preset, additive
 migration/grant, Vercel settings, rollout, retention policy and acceptance steps.
+Read [category setup](docs/news-categories.md) for the additional category migration,
+limited runtime grant, safe transfer/delete workflow and acceptance checks.
 
 ## Three settings locations
 
@@ -118,13 +122,17 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   automatically prepares, uploads and verifies it with Cloudinary. The optional
   accessible description is under Options avancées, with the title as fallback.
   Links are automatic and unique for repeated titles, then fixed after creation.
-  Category selection remains. The demo-image selector is removed; existing covers
+  Categories are managed at `/admin/categories`: add, rename and transfer/delete
+  without deleting articles. The article dropdown and public filters read them
+  from PostgreSQL. The demo-image selector is removed; existing covers
   remain unchanged and new articles without a photo use a neutral placeholder.
   Arbitrary external URLs and anonymous uploads remain refused.
 - `/api/admin/media`: protected photo library and signed upload/confirmation
   requests. Source files up to 20 MiB are prepared to a maximum 2400px edge and
   5 MiB; the server checks the provider's actual stored result before linking.
-  Provider limits still apply to ingress. An unsigned/misconfigured preset fails
+  Provider limits still apply to ingress. A signed preset without Allowed formats
+  is valid because each signed request pins the image allowlist. An unsigned or
+  path-conflicting preset fails
   closed. Cloudinary has no per-preset byte cap; no unsupported setting is required.
 - The additive `20261207120000_news_media` migration creates only `media_assets`.
   Article columns/covers are unchanged, so the old release can keep working during
@@ -138,6 +146,12 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   controlled migration. No provider asset deletion or automatic backup is added.
   Media URLs are public even for draft articles. Review usage/quotas and keep
   independent source-file and database backups before client handover.
+- `20261207220000_news_categories` creates/imports categories and links existing
+  article category names with update cascade/delete restriction. Rename and
+  transfer/delete preserve URLs, photos/status and bump article versions. Names
+  are bounded/normalized and case duplicates are rejected. Before migration,
+  existing category choices stay available; category management shows setup
+  guidance. Grant category SELECT/INSERT/UPDATE/DELETE to the limited runtime role.
 - Article slugs stay fixed after creation. Stale edits produce a conflict rather
   than overwriting a newer version. Writes check authorization, configured
   origin, input shape/size and database-backed request limits on the server.
@@ -189,7 +203,7 @@ create public bypass/share links as part of implementation.
 | Area | Current state / next acceptance |
 | --- | --- |
 | Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
-| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | News/auth and responsive confirmations are merged; custom photo follow-up awaits hosted configuration and owner acceptance |
+| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | News/auth and responsive confirmations are merged; photo/category follow-up awaits hosted migrations/grants and owner acceptance |
 | `/matchs`, `/matchs/[slug]` | Still illustrative; next feature connects admin score/fixture edits, statuses, zero vs NULL and Algerian kickoff display |
 | `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
@@ -200,6 +214,8 @@ Delivery order after news acceptance:
 
 1. Accept news photos in Preview: privately configure Cloudinary, apply the media
    migration/grant and test a real upload, publication, reuse, replacement and retry.
+   Apply category migration/grant and accept create, rename and transfer/delete
+   using a new test category; shared demo data also appears in Production.
    Merge only after acceptance; verify Production with the same shared demo account.
 2. Match and fixture persistence, protected edits and public freshness tests.
 3. Player/squad persistence and approved individual media; real contact delivery,
@@ -348,3 +364,24 @@ real cloud uploads or real consent. A real signed-preset upload, account quotas,
 hosted grants, final photo quality/crops and Preview/Production acceptance remain
 owner checks. No new provider dependency, paid plan, cloud configuration or
 Production deployment was created by this implementation.
+
+## Managed categories and preset compatibility — 7 December 2026
+
+The category editor and the upload-preset compatibility fix passed lint,
+typecheck, production build, 22 unit/config/security tests, 18 PostgreSQL
+integration tests and 11 HTTP tests (51 total) in isolated `usma_test`.
+Browser checks covered category creation/duplicate rejection, article dropdown and
+public filters, rename propagation, transfer/delete preserving published URLs,
+modal cancel/Escape, injected request failure/retry, long labels and phone layouts.
+The upload regression used a signed preset **without** preset-level Allowed
+formats; the signed request still pins jpg/jpeg/png/webp and metadata inspection
+still rejects unsupported results. Existing upload/render/reuse tests also passed.
+Cloudinary/OAuth remain fixtures, so the real owner upload is still required.
+
+The hosted category migration/grant has not been run. Before it is applied,
+category management is disabled with setup guidance and existing article category
+choices remain usable. An isolated rollout probe also checked existing admin/public
+news, article writes and demo import with the category table temporarily unavailable,
+then confirmed management resumes after it is restored. After rollout, use the new admin for custom category names;
+old Production code knows only the original three choices. No hosted settings,
+owner content or Production release was changed during verification.

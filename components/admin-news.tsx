@@ -6,8 +6,8 @@ import AdminConfirmDialog from "@/components/admin-confirm-dialog";
 import AdminPhoto from "@/components/admin-photo";
 import type { ManagedPhoto } from "@/lib/media/types";
 import {
-  categories,
   makeArticleSlug,
+  type NewsCategory,
   type AdminArticle,
   type AdminArticleSummary,
   type ArticleInput,
@@ -49,8 +49,9 @@ async function api<T>(url: string, method = "GET", body?: unknown): Promise<T> {
     );
   return data;
 }
-export default function AdminNews({ initial }: { initial: Listing }) {
+export default function AdminNews({ initial, initialCategories }: { initial: Listing; initialCategories: NewsCategory[] }) {
   const [listing, setListing] = useState(initial);
+  const [categories, setCategories] = useState(initialCategories);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [busy, setBusy] = useState(false);
   const [mediaBusy, setMediaBusy] = useState(false);
@@ -81,7 +82,8 @@ export default function AdminNews({ initial }: { initial: Listing }) {
     }
   }
   async function refresh(page = listing.page) {
-    setListing(await api<Listing>(`/api/admin/articles?page=${page}`));
+    const [articles, result] = await Promise.all([api<Listing>(`/api/admin/articles?page=${page}`), api<{ categories: NewsCategory[] }>("/api/admin/categories")]);
+    setListing(articles); setCategories(result.categories);
   }
   function update(field: keyof ArticleInput, value: string) {
     setEdit((current) => {
@@ -134,7 +136,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
             className="button workspace-create"
             disabled={busy}
             onClick={() => {
-              setEdit({ record: null, value: { ...blank }, photo: null });
+              setEdit({ record: null, value: { ...blank, category: categories.find((item) => item.name === "Le club")?.name ?? categories[0]?.name ?? "" }, photo: null });
               setError("");
               setMessage("");
               focusEditor();
@@ -267,10 +269,18 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                     value={edit.value.category}
                     onChange={(event) => update("category", event.target.value)}
                   >
+                    {!categories.some((item) => item.name === edit.value.category) && <option value={edit.value.category} disabled>Catégorie indisponible — choisissez une catégorie</option>}
                     {categories.map((category) => (
-                      <option key={category}>{category}</option>
+                      <option key={category.id} value={category.name}>{category.name}</option>
                     ))}
                   </select>
+                  <div className="workspace-category-links">
+                    <Link href="/admin/categories" target="_blank" rel="noreferrer">Gérer les catégories ↗</Link>
+                    <button type="button" disabled={busy} onClick={() => void perform(async () => {
+                      const result = await api<{ categories: NewsCategory[] }>("/api/admin/categories");
+                      setCategories(result.categories);
+                    })}>Actualiser la liste</button>
+                  </div>
                 </div>
                 <details className="workspace-editor-advanced">
                   <summary>Options avancées</summary>

@@ -28,6 +28,7 @@ model Article {
   excerpt       String        @db.VarChar(500)
   body          String        @db.Text
   category      String        @default("Le club") @db.VarChar(80)
+  newsCategory  NewsCategory  @relation(fields: [category], references: [name], onUpdate: Cascade, onDelete: Restrict)
   status        ArticleStatus @default(DRAFT)
   coverImageUrl String?       @map("cover_image_url") @db.Text
   coverAlt      String?       @map("cover_alt") @db.VarChar(250)
@@ -38,7 +39,18 @@ model Article {
   updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([status, publishedAt(sort: Desc)])
+  @@index([category])
   @@map("articles")
+}
+
+model NewsCategory {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique @db.VarChar(80)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  articles  Article[]
+
+  @@map("news_categories")
 }
 
 model Match {

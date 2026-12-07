@@ -229,3 +229,28 @@
   .workspace-photo-grid { grid-template-columns:minmax(0,1fr); gap:14px; }
   .admin-workspace .workspace-photo-actions .button { min-height:44px; }
 }
+
+/* Compact category management shares the editorial workspace. */
+.workspace-category-create { display: flex; gap: 14px; align-items: end; padding: 22px; margin: 24px 0; background: white; border: 1px solid var(--workspace-line); border-radius: 14px; }
+.workspace-category-create > div { flex: 1; min-width: 0; }
+.workspace-category-label { display: block; color: #263141; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.workspace-category-input { width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid #cfd6e0; border-radius: 9px; font: inherit; font-size: 14px; background: white; }
+.workspace-category-list { background: white; border: 1px solid var(--workspace-line); border-radius: 14px; overflow: hidden; }
+.workspace-category-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 22px; }
+.workspace-category-row + .workspace-category-row { border-top: 1px solid #e8ecf1; }
+.workspace-category-identity { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.workspace-category-identity h2 { font-size: 15px; line-height: 1.5; margin: 0; font-family: inherit; overflow-wrap: anywhere; }
+.workspace-category-identity p { color: #718096; font-size: 12px; margin: 3px 0 0; }
+.workspace-category-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px; background: #f3f5f8; color: #59677c; }
+.workspace-category-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.workspace-category-delete { color: #b51432 !important; }
+.workspace-category-rename { width: min(100%, 650px); }
+.workspace-category-rename .workspace-category-actions { margin-top: 12px; }
+.workspace-category-footnote { color: #718096; font-size: 12px; max-width: 750px; line-height: 1.8; margin-top: 20px; }
+.workspace-category-links { display: flex; gap: 8px 14px; flex-wrap: wrap; margin-top: 10px; font-size: 11px; color: #63748d; }
+.workspace-category-links button { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 600px) {
+  .workspace-category-create { padding: 17px; align-items: stretch; flex-direction: column; }
+  .workspace-category-create > button { align-self: start; }
+  .workspace-category-row { align-items: start; flex-direction: column; padding: 18px; gap: 14px; }
+}
