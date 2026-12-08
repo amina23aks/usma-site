@@ -1,0 +1,5 @@
+import NewsImage from './news-image';
+import type { NewsPhoto } from '@/lib/media/types';
+export default function PlayerPortrait({photo,name,number,preload=false,sizes="(max-width:600px) 50vw, (max-width:1000px) 33vw, 280px"}:{photo:NewsPhoto|null;name:string;number:number|null;preload?:boolean;sizes?:string}) {
+ return <div className={`player-portrait${photo?' has-photo':''}`}>{photo?<NewsImage photo={photo} fill sizes={sizes} preload={preload}/>:<div className="player-shirt-placeholder"><svg viewBox="0 0 180 200" aria-hidden="true"><path d="m58 20 18-9c7 12 21 12 28 0l18 9 40 28-21 32-20-10v111H59V70L39 80 18 48Z" fill="#202126" stroke="#3e3e43" strokeWidth="2"/><path d="M76 29h28v152H76Z" fill="#b51235"/><path d="M76 11c7 12 21 12 28 0l-3 12c-7 7-15 7-22 0Z" fill="#111217"/></svg><span className="player-shirt-number" aria-hidden="true">{number??'—'}</span><span className="player-portrait-label">Portrait à venir</span></div>}<span className="sr-only">{photo?'':`Portrait de ${name} non renseigné.`}</span></div>;
+}
