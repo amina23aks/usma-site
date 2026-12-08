@@ -1,6 +1,12 @@
 import type { coverKeys } from "./types";
 export type CoverKey = (typeof coverKeys)[number];
 export const newsAssets = {
+  none: {
+    src: "/images/photo-placeholder.svg",
+    width: 960,
+    height: 640,
+    alt: "Photo de couverture à venir",
+  },
   crowd: {
     src: "/images/hero-tribunes.webp",
     width: 1672,

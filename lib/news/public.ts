@@ -11,8 +11,13 @@ import {
   getPublishedArticles,
 } from "../database/articles";
 import { coverKeyForUrl } from "./assets";
+import { storedPhoto } from "../media/photo";
+import type { NewsPhoto } from "../media/types";
+import { categories as demoCategories } from "./types";
+import { getDatabaseClient } from "../database/client";
+import { savedGallery } from "../media/gallery";
 
-export type PublicStory = (typeof stories)[number];
+export type PublicStory = (typeof stories)[number] & { photo?: NewsPhoto; photos?: NewsPhoto[] };
 function databaseConfigured() {
   try {
     readDatabaseConfig();
@@ -35,6 +40,9 @@ function publicStory(row: {
   excerpt: string;
   category: string;
   coverImageUrl: string | null;
+  coverAlt?: string | null;
+  coverWidth?: number | null;
+  coverHeight?: number | null;
   publishedAt: Date | null;
   body?: string;
 }): PublicStory {
@@ -44,6 +52,7 @@ function publicStory(row: {
     description: row.excerpt,
     category: row.category,
     image: coverKeyForUrl(row.coverImageUrl),
+    photo: storedPhoto(row),
     paragraphs: (row.body ?? "").split(/\n\s*\n/).filter(Boolean),
     date: row.publishedAt
       ? new Intl.DateTimeFormat("fr-DZ", {
@@ -53,10 +62,11 @@ function publicStory(row: {
       : "Publication",
   };
 }
-export async function publicNewsPage(page: number, category?: string) {
+export async function publicNewsPage(page: number, requestedCategory?: string) {
   await connection();
   try {
     if (!databaseConfigured()) {
+      const category = demoCategories.find((item) => item === requestedCategory);
       const filtered = stories.filter(
         (story) => !category || story.category === category,
       );
@@ -65,17 +75,27 @@ export async function publicNewsPage(page: number, category?: string) {
         total: filtered.length,
         source: "demo" as const,
         failed: false,
+        categories: [...demoCategories] as string[], category,
       };
     }
+    let rows;
+    try { rows = await getDatabaseClient().newsCategory.findMany({ select: { name: true }, orderBy: { name: "asc" } }); }
+    catch (error) {
+      if (!error || typeof error !== "object" || !("code" in error) || error.code !== "P2021") throw error;
+      rows = demoCategories.map((name) => ({ name }));
+    }
+    const categories = rows.map((item) => item.name);
+    const category = categories.find((item) => item === requestedCategory);
     const result = await getPublishedArticlePage(page, category);
     return {
       items: result.articles.map(publicStory),
       total: result.total,
       source: "database" as const,
       failed: false,
+      categories, category,
     };
   } catch {
-    return { items: [], total: 0, source: "database" as const, failed: true };
+    return { items: [], total: 0, source: "database" as const, failed: true, categories: [] as string[], category: undefined };
   }
 }
 export async function publicNewsSpotlight() {
@@ -91,13 +111,18 @@ export async function publicNewsSpotlight() {
     return { items: [], failed: true };
   }
 }
-export async function publicStoryBySlug(slug: string) {
+export async function publicStoryBySlug(slug: string): Promise<PublicStory | null> {
   await connection();
   if (!databaseConfigured())
     return stories.find((story) => story.slug === slug) ?? null;
   try {
     const row = await findPublishedArticle(slug);
-    return row ? publicStory(row) : null;
+    if (!row) return null;
+    const photos = await savedGallery(row.id);
+    return { ...publicStory(row), photos: photos.map((asset, index) => storedPhoto({
+      title: row.title, coverImageUrl: asset.sourceUrl, coverWidth: asset.width, coverHeight: asset.height,
+      coverAlt: index === 0 ? row.coverAlt || row.title : `${row.title} — photo ${index + 1}`,
+    })) };
   } catch {
     throw new Error("Article temporarily unavailable.");
   }

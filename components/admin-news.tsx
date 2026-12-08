@@ -3,10 +3,11 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import AdminIcon from "@/components/admin-icons";
 import AdminConfirmDialog from "@/components/admin-confirm-dialog";
+import AdminPhoto from "@/components/admin-photo";
+import type { ManagedPhoto } from "@/lib/media/types";
 import {
-  categories,
-  coverKeys,
   makeArticleSlug,
+  type NewsCategory,
   type AdminArticle,
   type AdminArticleSummary,
   type ArticleInput,
@@ -19,14 +20,17 @@ type Listing = {
   page: number;
   pages: number;
 };
-type Edit = { record: AdminArticle | null; value: ArticleInput };
+type Edit = { record: AdminArticle | null; value: ArticleInput; photos: ManagedPhoto[] };
 const blank: ArticleInput = {
   title: "",
   slug: "",
   excerpt: "",
   body: "",
   category: "Le club",
-  cover: "crowd",
+  cover: "none",
+  coverAssetId: null,
+  coverAlt: "",
+  galleryAssetIds: [],
 };
 const labels = { DRAFT: "Brouillon", PUBLISHED: "Publié", ARCHIVED: "Archivé" };
 async function api<T>(url: string, method = "GET", body?: unknown): Promise<T> {
@@ -46,10 +50,12 @@ async function api<T>(url: string, method = "GET", body?: unknown): Promise<T> {
     );
   return data;
 }
-export default function AdminNews({ initial }: { initial: Listing }) {
+export default function AdminNews({ initial, initialCategories }: { initial: Listing; initialCategories: NewsCategory[] }) {
   const [listing, setListing] = useState(initial);
+  const [categories, setCategories] = useState(initialCategories);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [busy, setBusy] = useState(false);
+  const [mediaBusy, setMediaBusy] = useState(false);
   const busyRef = useRef(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -77,19 +83,15 @@ export default function AdminNews({ initial }: { initial: Listing }) {
     }
   }
   async function refresh(page = listing.page) {
-    setListing(await api<Listing>(`/api/admin/articles?page=${page}`));
+    const [articles, result] = await Promise.all([api<Listing>(`/api/admin/articles?page=${page}`), api<{ categories: NewsCategory[] }>("/api/admin/categories")]);
+    setListing(articles); setCategories(result.categories);
   }
   function update(field: keyof ArticleInput, value: string) {
     setEdit((current) => {
       if (!current) return current;
       const next = { ...current.value, [field]: value };
-      if (
-        field === "title" &&
-        !current.record &&
-        (!current.value.slug ||
-          current.value.slug === makeArticleSlug(current.value.title))
-      )
-        next.slug = makeArticleSlug(value);
+      if (field === "title" && !current.record)
+        next.slug = makeArticleSlug(value) || "actualite";
       return { ...current, value: next };
     });
   }
@@ -135,7 +137,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
             className="button workspace-create"
             disabled={busy}
             onClick={() => {
-              setEdit({ record: null, value: { ...blank } });
+              setEdit({ record: null, value: { ...blank, category: categories.find((item) => item.name === "Le club")?.name ?? categories[0]?.name ?? "" }, photos: [] });
               setError("");
               setMessage("");
               focusEditor();
@@ -172,6 +174,10 @@ export default function AdminNews({ initial }: { initial: Listing }) {
           className="form-panel article-editor workspace-editor"
           onSubmit={(event) => {
             event.preventDefault();
+            if (mediaBusy) {
+              setError("Terminez l’import de la photo ou retirez sa sélection avant d’enregistrer.");
+              return;
+            }
             void perform(async () => {
               const saved = await api<{ article: AdminArticle }>(
                 edit.record
@@ -184,7 +190,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                       updatedAt: edit.record.updatedAt,
                       article: edit.value,
                     }
-                  : { action: "create", article: edit.value },
+                  : { action: "create", autoSlug: true, article: edit.value },
               );
               await refresh(1);
               setEdit(null);
@@ -199,7 +205,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
           <button
             type="button"
             className="workspace-back"
-            disabled={busy}
+            disabled={busy || mediaBusy}
             onClick={() => setEdit(null)}
           >
             <AdminIcon name="arrow" />
@@ -258,76 +264,54 @@ export default function AdminNews({ initial }: { initial: Listing }) {
               <aside className="workspace-editor-settings">
                 <h3>Détails de l’article</h3>
                 <div className="workspace-editor-field">
-                  <label htmlFor="news-slug">Identifiant du lien</label>
-                  <input
-                    id="news-slug"
-                    value={edit.value.slug}
-                    onChange={(event) => update("slug", event.target.value)}
-                    readOnly={Boolean(edit.record)}
-                    required
-                    pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                    maxLength={180}
-                    aria-describedby="slug-help"
-                  />
-                  <p id="slug-help" className="small muted">
-                    Lettres minuscules, chiffres et tirets. Le lien reste fixe
-                    après le premier enregistrement.
-                  </p>
-                </div>
-                <div className="workspace-editor-field">
                   <label htmlFor="news-category">Catégorie</label>
                   <select
                     id="news-category"
                     value={edit.value.category}
                     onChange={(event) => update("category", event.target.value)}
                   >
+                    {!categories.some((item) => item.name === edit.value.category) && <option value={edit.value.category} disabled>Catégorie indisponible — choisissez une catégorie</option>}
                     {categories.map((category) => (
-                      <option key={category}>{category}</option>
+                      <option key={category.id} value={category.name}>{category.name}</option>
                     ))}
                   </select>
+                  <div className="workspace-category-links">
+                    <Link href="/admin/categories" target="_blank" rel="noreferrer">Gérer les catégories ↗</Link>
+                    <button type="button" disabled={busy} onClick={() => void perform(async () => {
+                      const result = await api<{ categories: NewsCategory[] }>("/api/admin/categories");
+                      setCategories(result.categories);
+                    })}>Actualiser la liste</button>
+                  </div>
                 </div>
-                <fieldset className="cover-options">
-                  <legend>Illustration disponible</legend>
-                  {coverKeys.map((key) => (
-                    <label
-                      key={key}
-                      className={edit.value.cover === key ? "selected" : ""}
-                    >
-                      {/* Approved local assets only; uploads and arbitrary external URLs are deferred. */}
-                      <input
-                        type="radio"
-                        name="cover"
-                        value={key}
-                        checked={edit.value.cover === key}
-                        onChange={() => update("cover", key)}
-                      />
-                      <span
-                        className={`editorial-photo ${key}`}
-                        role="img"
-                        aria-label={newsAssets[key].alt}
-                      />
-                      <span>
-                        {
-                          {
-                            crowd: "Tribunes",
-                            player: "Équipe",
-                            trophy: "Trophée",
-                            merchandise: "Maillot",
-                          }[key]
-                        }
-                      </span>
-                    </label>
-                  ))}
-                </fieldset>
+                <details className="workspace-editor-advanced">
+                  <summary>Options avancées</summary>
+                  <p className="small muted">{edit.record ? "Lien de l’article :" : "Le lien sera créé automatiquement au premier enregistrement."}</p>
+                  {edit.record && <code>/actualites/{edit.record.slug}</code>}
+                  {edit.value.coverAssetId && <div className="workspace-editor-field">
+                    <label htmlFor="news-photo-alt">Description accessible de la photo (facultatif)</label>
+                    <input id="news-photo-alt" value={edit.value.coverAlt ?? ""} onChange={(event) => update("coverAlt", event.target.value)} maxLength={250} placeholder={edit.value.title} aria-describedby="photo-alt-help" />
+                    <p id="photo-alt-help" className="small muted">Pour les personnes qui ne voient pas la photo. Sans description, le titre de l’article sera utilisé.</p>
+                  </div>}
+                </details>
               </aside>
             </div>
+                <AdminPhoto
+                  selected={edit.photos}
+                  existing={edit.record && !edit.record.photo && edit.value.cover !== "none" ? { ...newsAssets[edit.value.cover], managed: false } : undefined}
+                  onBusyChange={setMediaBusy}
+                  onChange={(photos) => setEdit((current) => current ? {
+                    ...current, photos,
+                    value: { ...current.value, cover: photos.length ? current.value.cover : "none", galleryAssetIds: photos.map((photo) => photo.id), coverAssetId: photos[0]?.id ?? null, coverAlt: current.value.coverAssetId === photos[0]?.id ? current.value.coverAlt : "" },
+                  } : current)}
+                />
             <div className="filter-row workspace-editor-actions">
-              <button className="button" type="submit">
+              <button className="button" type="submit" disabled={mediaBusy}>
                 {busy ? "Enregistrement…" : "Enregistrer"}
               </button>
               <button
                 className="button outline"
                 type="button"
+                disabled={mediaBusy}
                 onClick={() => setEdit(null)}
               >
                 Annuler
@@ -421,6 +405,7 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                                 }>(`/api/admin/articles/${article.id}`);
                                 setEdit({
                                   record: result.article,
+                                  photos: result.article.photos ?? (result.article.photo ? [result.article.photo] : []),
                                   value: {
                                     title: result.article.title,
                                     slug: result.article.slug,
@@ -428,6 +413,9 @@ export default function AdminNews({ initial }: { initial: Listing }) {
                                     excerpt: result.article.excerpt,
                                     body: result.article.body,
                                     cover: result.article.cover,
+                                    coverAssetId: result.article.coverAssetId ?? null,
+                                    galleryAssetIds: result.article.galleryAssetIds ?? (result.article.photo ? [result.article.photo.id] : []),
+                                    coverAlt: result.article.coverAlt === result.article.title ? "" : result.article.coverAlt ?? "",
                                   },
                                 });
                                 focusEditor();

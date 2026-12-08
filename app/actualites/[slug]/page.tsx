@@ -1,7 +1,8 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense } from "react";
-import { getArticleMedia } from "@/lib/article-media";
+import { storyPhoto } from "@/lib/media/photo";
+import NewsGallery from "@/components/news-gallery";
+import { galleryLayout } from "@/lib/media/layout";
 import { notFound } from "next/navigation";
 import { publicStoryBySlug, publicNewsSpotlight } from "@/lib/news/public";
 import { StoryCard } from "@/components/editorial";
@@ -12,8 +13,9 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const story = await publicStoryBySlug(slug);
   if (!story) notFound();
-  const media = getArticleMedia(story.image);
-  const portrait = media.image.height > media.image.width;
+  const media = storyPhoto(story);
+  const photos = story.photos?.length ? story.photos : [media];
+  const layout = galleryLayout(photos);
   const related = (await publicNewsSpotlight()).items
     .filter((item) => item.slug !== slug)
     .slice(0, 3);
@@ -27,30 +29,10 @@ async function Article({ params }: { params: Promise<{ slug: string }> }) {
         <span>{story.category}</span>
       </div>
       <article
-        className={`article-split ${portrait ? "article-portrait" : "article-landscape"}`}
-        data-image-orientation={portrait ? "portrait" : "landscape"}
+        className={`article-split article-${layout}`}
+        data-image-orientation={layout}
       >
-        <figure className="article-visual">
-          <div className="article-image-frame">
-            <Image
-              className="article-photo"
-              src={media.image}
-              alt={media.alt}
-              sizes={
-                portrait
-                  ? "(max-width: 760px) 100vw, 45vw"
-                  : "(max-width: 1000px) 100vw, 1100px"
-              }
-              preload
-            />
-            <span className="article-image-mark" aria-hidden="true">
-              ROUGE / NOIR
-            </span>
-          </div>
-          <figcaption>
-            Illustration générée pour ce site de démonstration.
-          </figcaption>
-        </figure>
+        <NewsGallery key={slug} photos={photos} articleTitle={story.title} demoCaption={story.image === "none" ? undefined : "Illustration générée pour ce site de démonstration."} />
         <div className="article-copy">
           <p className="category">{story.category}</p>
           <h1>{story.title}</h1>

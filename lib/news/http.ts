@@ -72,6 +72,12 @@ export function newsError(error: unknown) {
       error.status,
       error.retryAfter,
     );
+  if (error && typeof error === "object" && "code" in error) {
+    if (error.code === "P2003")
+      return privateJson({ error: "Cette catégorie n’est plus disponible. Rechargez la liste et choisissez une catégorie existante." }, 409);
+    if (error.code === "P2034")
+      return privateJson({ error: "Les données ont changé pendant cette opération. Actualisez puis réessayez." }, 409);
+  }
   if (
     error &&
     typeof error === "object" &&

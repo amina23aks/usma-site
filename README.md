@@ -20,6 +20,12 @@ and generated imagery identifiable until the club supplies approved material.
 - `feat/admin-news` replaces the public local-state admin simulation with
   Google-only admin access and persistent news. Only the single configured
   verified Google email may enter; there is no public registration or password login.
+- PRs #3 and #4 are merged. The current follow-up adds owner-selected Cloudinary
+  news photo uploads on the same Preview branch, preserving its Google callback
+  host. Hosted acceptance needs the new additive media migration, runtime grants
+  and four private Cloudinary settings described below. The follow-up also adds
+  managed categories with a separate reviewed migration/grant, without changing
+  the registered Preview Google callback.
 - Homepage news, the paginated/category archive and article detail read published
   database records. Drafts, archived items and future publications are excluded.
   A pre-stream visibility check gives hidden article URLs a real HTTP 404.
@@ -34,8 +40,11 @@ Next.js 16.4.6 App Router, React 19, TypeScript, Tailwind 4, PostgreSQL, pinned
 Prisma 7.10.1/pg adapter, stable NextAuth 4.24.15 (Auth.js) and Zod 4.6.7.
 NextAuth provides Google OAuth, encrypted JWT sessions and CSRF/state/PKCE/nonce
 protections; Zod validates server inputs. No provider-specific database SDK,
-new animation library, upload service or custom password/session implementation
-is added. Fonts and approved concept images are served locally.
+new animation library or custom password/session implementation is added.
+Cloudinary uses signed direct browser uploads and authenticated server inspection
+through its REST APIs, without adding a provider SDK/dependency. Fonts and
+approved concept images are served locally; verified uploaded news photos are
+delivered by Cloudinary's responsive custom Image loader.
 
 Temporary compatible security overrides pin `cross-spawn` 7.1.1 and
 `@prisma/config`’s `effect` 3.22.1 to address GHSA-w3gc-668g-rf8f and
@@ -61,7 +70,7 @@ npm run build
 
 `npm test` covers configuration, identity allowlisting, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
-`usma_test` with both migrations and a limited runtime role. `npm run test:http`
+`usma_test` with all five migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
@@ -70,6 +79,12 @@ Google Cloud, environment-variable and browser acceptance steps.
 [Arabic owner walkthrough](docs/admin-news-setup.ar.md) explains each manual step
 and the remaining delivery plan. [Database setup](docs/database-setup.md) retains
 local onboarding details.
+Read [news photo setup](docs/news-photos.md) for the exact signed preset, additive
+migration/grant, Vercel settings, rollout, retention policy and acceptance steps.
+Read [category setup](docs/news-categories.md) for the additional category migration,
+limited runtime grant, safe transfer/delete workflow and acceptance checks.
+Read [ordered album setup](docs/news-albums.md) for multiple-photo migration/grants,
+queue/retry behaviour, bounded gallery layout and Production rollout.
 
 ## Three settings locations
 
@@ -105,8 +120,43 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   Pending requests disable its controls, and request errors remain inside the
   dialog. The compact desktop card becomes full-width actions on narrow phones.
 - `/admin`: protected, paginated article management. Save creates a draft;
-  publish, edit, unpublish and archive persist in PostgreSQL. Images are chosen
-  from the existing local asset catalogue; arbitrary URLs/uploads are deferred.
+  publish, edit, unpublish and archive persist in PostgreSQL. Selecting a photo
+  automatically prepares, uploads and verifies it with Cloudinary. Multiple
+  selections upload sequentially into an ordered album of up to eight photos; the
+  first is the cover. Order/removal persists on Save without provider-file deletion.
+  The optional
+  accessible description is under Options avancées, with the title as fallback.
+  Links are automatic and unique for repeated titles, then fixed after creation.
+  Categories are managed at `/admin/categories`: add, rename and transfer/delete
+  without deleting articles. The article dropdown and public filters read them
+  from PostgreSQL. The demo-image selector is removed; existing covers
+  remain unchanged and new articles without a photo use a neutral placeholder.
+  Arbitrary external URLs and anonymous uploads remain refused.
+- `/api/admin/media`: protected photo library and signed upload/confirmation
+  requests. Source files up to 20 MiB are prepared to a maximum 2400px edge and
+  5 MiB; the server checks the provider's actual stored result before linking.
+  Provider limits still apply to ingress. A signed preset without Allowed formats
+  is valid because each signed request pins the image allowlist. An unsigned or
+  path-conflicting preset fails
+  closed. Cloudinary has no per-preset byte cap; no unsupported setting is required.
+- The additive `20261207120000_news_media` migration creates only `media_assets`.
+  Article columns/covers are unchanged, so the old release can keep working during
+  rollout. Grant media SELECT/INSERT/UPDATE to the limited runtime role. Missing
+  Cloudinary config disables import while text editing and existing covers remain available.
+- Uploads are limited to 20/hour and 60/day per admin/environment. Failed upload
+  or confirmation keeps the editor open; text is not autosaved. Retry after a
+  successful upload but failed confirmation rechecks the same ticket. A local
+  placeholder handles delivery errors; it is not a copy of the missing photo.
+- Photo records retain provider/namespace/key/version/size/dimensions for a later
+  controlled migration. No provider asset deletion or automatic backup is added.
+  Media URLs are public even for draft articles. Review usage/quotas and keep
+  independent source-file and database backups before client handover.
+- `20261207220000_news_categories` creates/imports categories and links existing
+  article category names with update cascade/delete restriction. Rename and
+  transfer/delete preserve URLs, photos/status and bump article versions. Names
+  are bounded/normalized and case duplicates are rejected. Before migration,
+  existing category choices stay available; category management shows setup
+  guidance. Grant category SELECT/INSERT/UPDATE/DELETE to the limited runtime role.
 - Article slugs stay fixed after creation. Stale edits produce a conflict rather
   than overwriting a newer version. Writes check authorization, configured
   origin, input shape/size and database-backed request limits on the server.
@@ -119,9 +169,18 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   stale prefetches; article writes revalidate news paths. Since hosted data is
   shared, public views on either deployment see changes on refresh. Live updates
   to already-open browser tabs are not implemented.
-- Landscape illustrations appear above the text; portrait illustrations appear
-  left of text on desktop and above it on phones. Existing photo framing,
-  typography, news hierarchy and reduced-motion handling are retained.
+- Album composition is chosen from every photo: all portraits use photos left /
+  text right on wide screens; horizontal/square and mixed albums keep text below.
+  At 1000px and below all layouts stack image first. Navigation never changes the
+  composition. Large photos have no outer border, beige canvas or inset padding.
+  Main photos preserve their proportions, with a desktop viewport-height bound
+  and more compact, ratio-aware phone sizing. Prev/next, visible photo thumbnails,
+  keyboard arrows and touch swipe navigate the album; single photos hide controls.
+- The additive `20261207230000_article_photos` migration stores ordered photo
+  references only. The first photo mirrors the existing cover columns for older
+  releases. Gallery saves are transactional with the article/cover update. Grant
+  album SELECT/INSERT/DELETE to runtime. Before migration, one-cover editing
+  works and multiple-photo selection explains the missing setup.
 
 The additive migration `20261205130000_admin_request_limits` creates only the
 transient `request_limits` table/index/check. Existing articles/matches remain
@@ -158,18 +217,21 @@ create public bypass/share links as part of implementation.
 | Area | Current state / next acceptance |
 | --- | --- |
 | Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
-| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | Persistent news and Google-only admin merged in PR #3; owner demonstrated Production admin publishing; confirmation-dialog follow-up is reviewed in Preview |
+| `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | News/auth and responsive confirmations are merged; photo/category follow-up awaits hosted migrations/grants and owner acceptance |
 | `/matchs`, `/matchs/[slug]` | Still illustrative; next feature connects admin score/fixture edits, statuses, zero vs NULL and Algerian kickoff display |
 | `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
-| Images | Local curated/generated assets; owner requested custom photo uploads on 6 December. Cloudinary is proposed for storage/optimization, with PostgreSQL holding asset metadata. No upload integration or cloud account configuration is implemented yet |
+| Images | Cloudinary selected on 7 December; news upload/preview/verification and optimized rendering implemented. Owner cloud account setup and a real hosted upload remain to be verified; player photos/full media management are later scopes |
 | Store | Four concept products, no stock/cart/payment/customer accounts; independent store is separate scope |
 
 Delivery order after news acceptance:
 
-1. Custom news photos: protected signed uploads, type/size/dimension validation,
-   responsive optimized delivery, versioned asset URLs and failure/retry states.
-   Configure the selected media service privately before hosted acceptance.
+1. Accept news photos in Preview: privately configure Cloudinary, apply the media
+   migration/grant and test a real upload, publication, reuse, replacement and retry.
+   Apply the album migration/grant and test mixed-photo order, removal and swipe.
+   Apply category migration/grant and accept create, rename and transfer/delete
+   using a new test category; shared demo data also appears in Production.
+   Merge only after acceptance; verify Production with the same shared demo account.
 2. Match and fixture persistence, protected edits and public freshness tests.
 3. Player/squad persistence and approved individual media; real contact delivery,
    if included in the MVP.
@@ -295,3 +357,96 @@ guard. Real unpublish/archive requests hid public URLs while preserving records.
 Existing editor, mobile navigation/logout, visitor rendering and restart-persistence
 checks also passed. Hosted Google login and final appearance remain owner checks;
 no hosted data or settings were changed by these tests.
+
+## News photo verification — 7 December 2026
+
+Lint, typecheck and production build passed, along with 20 unit/config/security
+tests, 16 real PostgreSQL integration tests and nine real HTTP tests (45 total).
+All writes used a fresh loopback PostgreSQL 18 `usma_test` with a limited runtime
+role; no owner database or hosted migration was touched.
+
+Chromium checked direct multipart upload, source type/size rejection before the
+network, automatic upload without an extra import button, 3600px-to-2400px
+preparation, preview/progress, a failed provider
+confirmation and retry without uploading twice, preserved form text, optional
+advanced description and title fallback following edits, cancellation followed by
+a new selection without stale results, persistence after edits/reload/server restart, draft HTTP 404/published
+HTTP 200, homepage/archive/detail images, portrait/landscape layouts on desktop
+and phone, responsive Cloudinary URLs without double optimization, recent-photo
+reuse without a new upload, delivery-failure fallback and no horizontal overflow.
+Cloudinary API/delivery and the Google session were isolated test fixtures, not
+real cloud uploads or real consent. A real signed-preset upload, account quotas,
+hosted grants, final photo quality/crops and Preview/Production acceptance remain
+owner checks. No new provider dependency, paid plan, cloud configuration or
+Production deployment was created by this implementation.
+
+## Managed categories and preset compatibility — 7 December 2026
+
+The category editor and the upload-preset compatibility fix passed lint,
+typecheck, production build, 22 unit/config/security tests, 18 PostgreSQL
+integration tests and 11 HTTP tests (51 total) in isolated `usma_test`.
+Browser checks covered category creation/duplicate rejection, article dropdown and
+public filters, rename propagation, transfer/delete preserving published URLs,
+modal cancel/Escape, injected request failure/retry, long labels and phone layouts.
+The upload regression used a signed preset **without** preset-level Allowed
+formats; the signed request still pins jpg/jpeg/png/webp and metadata inspection
+still rejects unsupported results. Existing upload/render/reuse tests also passed.
+Cloudinary/OAuth remain fixtures, so the real owner upload is still required.
+
+The hosted category migration/grant has not been run. Before it is applied,
+category management is disabled with setup guidance and existing article category
+choices remain usable. An isolated rollout probe also checked existing admin/public
+news, article writes and demo import with the category table temporarily unavailable,
+then confirmed management resumes after it is restored. After rollout, use the new admin for custom category names;
+old Production code knows only the original three choices. No hosted settings,
+owner content or Production release was changed during verification.
+
+## Ordered albums and bounded article photos — 7 December 2026
+
+Lint, typecheck and production build passed. The unit/config/security suite has
+23 passing tests, PostgreSQL integration has 20 and real HTTP has 12 (55 total).
+All writes/migrations used isolated loopback `usma_test` with limited runtime
+permissions; Cloudinary transport and Google sessions were fixtures.
+
+Chromium checked selection of two files together, partial batch confirmation
+failure/retry without duplicate uploads, the eight-photo limit, reordered cover
+and album persistence, removal/reuse, draft 404/publication, bounded portrait and
+landscape frames with text below, previous/next/dots/keyboard/real touch swipe,
+unchanged frame/text position across mixed orientations and phone overflow.
+Existing upload, category, placeholder and public-page checks also passed.
+An isolated rollout probe verified that failed album INSERT rolls back article,
+cover and ordering together; before the album table exists a single cover still
+saves/publishes, while multi-photo creation fails without a partial article.
+Recovery preserves saved ordering, and media survives a server restart.
+
+The owner must apply the reviewed album/category migrations and runtime grants,
+then test a real multi-photo upload. No hosted migration, cloud setting, owner
+content or Production release was changed. Production still predates the managed
+photo renderer until the owner merges the feature PR to `master`.
+
+## Album-aware editorial layout — 7 December 2026
+
+The latest visual refinement removes the gallery's outer border, beige background
+and image padding, enlarges the main photo and anchors arrows to the photo edges.
+All-portrait albums show photos left/text right on wide screens; horizontal/square
+and mixed albums keep text below. Every tablet/phone layout stacks image first.
+The classification uses every photo and remains fixed while navigating. Visible
+optimized thumbnails replace dots; their rail reveals the active item without
+scrolling the page. Default title-based captions are hidden visually while image
+alt text, custom descriptions and generated-image labels remain accessible.
+
+Latest checks: lint, typecheck, a clean production build and 24 unit/config/security
+tests passed. Chromium checked portrait-only, horizontal-only, mixed and single
+albums at 1440px, 900px, 390px and a short 844x390 viewport. Checks included exact
+phone sizing, border/padding/background removal, unchanged composition/text
+position across slides, thumbnail rail navigation, arrows/keyboard/real touch
+swipe, reduced motion, failure fallback and absence of horizontal overflow.
+All media/data/auth were isolated fixtures in loopback usma_test. No hosted data,
+Cloudinary quota, schema, credentials or settings were changed. This refinement
+requires no migration or new environment variable; actual hosted photo quality
+and final Preview appearance remain owner acceptance.
+
+Organizational references reviewed for the club-photo presentation:
+https://fcbayern.com/en/photos/2026/11/gallery-final-training-ahead-of-bundesliga-game-against-koeln
+and https://www.fcbarcelona.com/en/photos/3944551/photos-from-the-training-session.
+The layout, palette and orientation rules remain specific to this USMA site.

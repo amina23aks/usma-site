@@ -28,6 +28,7 @@ model Article {
   excerpt       String        @db.VarChar(500)
   body          String        @db.Text
   category      String        @default("Le club") @db.VarChar(80)
+  newsCategory  NewsCategory  @relation(fields: [category], references: [name], onUpdate: Cascade, onDelete: Restrict)
   status        ArticleStatus @default(DRAFT)
   coverImageUrl String?       @map("cover_image_url") @db.Text
   coverAlt      String?       @map("cover_alt") @db.VarChar(250)
@@ -36,9 +37,21 @@ model Article {
   publishedAt   DateTime?     @map("published_at") @db.Timestamptz(3)
   createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  photos        ArticlePhoto[]
 
   @@index([status, publishedAt(sort: Desc)])
+  @@index([category])
   @@map("articles")
+}
+
+model NewsCategory {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique @db.VarChar(80)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  articles  Article[]
+
+  @@map("news_categories")
 }
 
 model Match {
@@ -67,4 +80,43 @@ model RequestLimit {
 
   @@index([updatedAt])
   @@map("request_limits")
+}
+
+// Upload tickets and verified provider metadata. Article's existing cover fields
+// remain unchanged so the additive migration is compatible with the old release.
+model MediaAsset {
+  id          String   @id @db.Uuid
+  provider    String   @db.VarChar(24)
+  namespace   String   @db.VarChar(100)
+  storageKey  String   @unique @map("storage_key") @db.VarChar(240)
+  sourceUrl   String?  @unique @map("source_url") @db.Text
+  version     String?  @db.VarChar(32)
+  format      String?  @db.VarChar(8)
+  width       Int?
+  height      Int?
+  bytes       Int?
+  originalName String  @map("original_name") @db.VarChar(120)
+  createdBy   String   @map("created_by") @db.VarChar(64)
+  environment String   @db.VarChar(16)
+  state       String   @default("PENDING") @db.VarChar(16)
+  expiresAt   DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  articlePhotos ArticlePhoto[]
+
+  @@index([state, createdAt(sort: Desc)])
+  @@map("media_assets")
+}
+
+model ArticlePhoto {
+  articleId   String     @map("article_id") @db.Uuid
+  mediaAssetId String    @map("media_asset_id") @db.Uuid
+  position    Int
+  article     Article    @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  asset       MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, mediaAssetId])
+  @@unique([articleId, position])
+  @@index([mediaAssetId])
+  @@map("article_photos")
 }

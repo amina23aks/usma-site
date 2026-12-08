@@ -93,7 +93,8 @@ test("article mutations validate lengths, slugs, categories and approved cover c
     { slug: "Title with spaces" },
     { excerpt: "x".repeat(501) },
     { body: "x".repeat(25001) },
-    { category: "unknown" },
+    { category: "" },
+    { category: "x".repeat(81) },
     { cover: "https://evil.example/image.svg" },
   ]) {
     assert.equal(

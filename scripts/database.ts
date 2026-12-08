@@ -44,11 +44,13 @@ async function main() {
   }
   const db = getDatabaseClient();
   if (command === "seed") {
+    const category = await db.newsCategory.findFirst({ orderBy: { name: "asc" } });
+    if (!category) throw new Error("Create a news category before demo seeding.");
     // Existing records are never overwritten; these are deliberately fictional.
     for (const published of [false, true]) {
       const slug = published ? "demo-premiere-publication" : "demo-connexion-prisma";
       await db.article.upsert({ where: { slug }, update: {}, create: {
-        slug, title: published ? "Publication de démonstration" : "Brouillon de connexion",
+        slug, category: category.name, title: published ? "Publication de démonstration" : "Brouillon de connexion",
         excerpt: "Donnée fictive pour vérifier la persistance PostgreSQL.",
         body: "Ce contenu sert uniquement à tester la connexion. Il n’est pas une actualité du club.",
         status: published ? "PUBLISHED" : "DRAFT", publishedAt: published ? new Date() : null,
