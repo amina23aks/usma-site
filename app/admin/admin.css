@@ -284,3 +284,22 @@
 .match-editor .workspace-editor-actions { margin-top:20px; }
 @media (max-width:1100px) { .managed-match-card { grid-template-columns:minmax(0,1fr) 110px; } .managed-match-actions { grid-column:1/-1; } }
 @media (max-width:600px) { .match-form-grid { grid-template-columns:minmax(0,1fr); } .managed-match-card { gap:12px; padding:16px; grid-template-columns:minmax(0,1fr) 85px; } .managed-match-actions .button { min-height:40px; } }
+
+/* Searchable opponent control: local club names, aliases and crests. */
+.opponent-picker { position:relative; }
+.opponent-picker-input { position:relative; display:flex; align-items:center; }
+.opponent-picker-selected { position:absolute; inset-inline-start:10px; width:28px; height:28px; display:grid; place-items:center; }
+.opponent-picker-selected img { width:25px; height:25px; object-fit:contain; }
+.match-editor .opponent-picker-selected+input { padding-inline-start:46px; }
+.match-editor .opponent-picker-input input { padding-inline-end:44px; }
+.opponent-picker-toggle { position:absolute; inset-inline-end:1px; display:grid; place-items:center; border:0; background:transparent; width:40px; height:36px; color:#667085; border-radius:6px; }
+.opponent-picker-list { position:absolute; top:42px; left:0; right:0; z-index:15; padding:5px; margin:0; max-height:280px; overflow:auto; overscroll-behavior:contain; list-style:none; background:white; color:#18202c; border:1px solid #d5dae2; border-radius:10px; box-shadow:0 12px 28px #1018281c; }
+.opponent-picker-list>li { display:flex; align-items:center; gap:10px; padding:9px; border-radius:6px; cursor:pointer; min-height:52px; }
+.opponent-picker-list>li:is(:hover,.is-active) { background:#f3f5f8; }
+.opponent-picker-list>li[aria-selected=true] { background:#fff0f3; }
+.opponent-picker-list img { width:30px; height:32px; object-fit:contain; flex:none; }
+.opponent-picker-list strong { display:block; font-size:12px; font-weight:600; }
+.opponent-picker-list small { display:block; margin-top:2px; font-size:11px; color:#667085; }
+.opponent-picker-list>li>span:last-child { margin-inline-start:auto; }
+.opponent-picker-list>li>span:nth-child(2) { margin-inline-start:0; flex:1; min-width:0; }
+.opponent-picker-list .opponent-picker-empty { cursor:default; font-size:12px; line-height:1.6; color:#667085; }

@@ -1,10 +1,7 @@
-import Image from "next/image";
-
-/** The demo opponents have neutral monograms, never invented official crests. */
+import { findClub } from "@/lib/clubs/catalogue";
+import ClubCrest from "./club-crest";
 export default function TeamIdentity({ name }: { name: string }) {
-  return <span className="team-identity">
-    {name === "USMA" ? <Image src="/images/usma-crest.png" alt="" width={44} height={48} /> :
-      <span className="opponent-monogram" aria-hidden="true">{name.replace("Club ", "").split(/\s+/).map((word) => word[0]).join("").slice(0, 3).toUpperCase()}</span>}
-    <span>{name}</span>
-  </span>;
+  const club = findClub(name);
+  const code = club?.code ?? name.replace("Club ", "").split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase();
+  return <span className="team-identity"><ClubCrest key={club?.logo ?? name} src={club?.logo} code={code} /><span>{club?.name === "USM Alger" ? "USMA" : club?.name ?? name}</span></span>;
 }
