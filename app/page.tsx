@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import TeamIdentity from "@/components/team-identity";
+import MatchSpotlight from "@/components/match-spotlight";
 import NewsSpotlight from "@/components/news-spotlight";
 import TrophyExplorer from "@/components/trophy-explorer";
 import SquadShowcase from "@/components/squad-showcase";
@@ -29,32 +29,7 @@ export default function Home() {
       </section>
 
       <section className="wrap match-section" id="matchs" aria-label="Résultats et prochaines rencontres de démonstration">
-        <div className="match-strip">
-          <article>
-            <p className="category">
-              Dernier résultat <span className="demo-label">Démo</span>
-            </p>
-            <div className="match-teams">
-              <strong><TeamIdentity name="USMA" /></strong>
-              <span className="score">2 – 1</span>
-              <strong><TeamIdentity name="Club A" /></strong>
-            </div>
-            <p className="small muted">Match terminé · Rencontre fictive</p>
-          </article>
-          <article>
-            <p className="category">
-              Prochain rendez-vous <span className="demo-label">Démo</span>
-            </p>
-            <div className="match-teams">
-              <strong><TeamIdentity name="USMA" /></strong>
-              <span className="versus">VS</span>
-              <strong><TeamIdentity name="Club B" /></strong>
-            </div>
-            <p className="small muted">
-              Samedi · 19h00, heure d’Alger · Stade à confirmer
-            </p>
-          </article>
-        </div>
+        <MatchSpotlight />
       </section>
 
       <section className="section wrap" id="actualites" aria-labelledby="news-title">

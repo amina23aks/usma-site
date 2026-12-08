@@ -1,15 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDatabaseClient } from "./lib/database/client";
-import { stories } from "./lib/demo-content";
+import { stories, fixtures } from "./lib/demo-content";
 
 // Check visibility before streaming starts so hidden URLs have a real HTTP 404.
 // The page rechecks visibility when reading content; this is not write authorization.
 export async function proxy(request: NextRequest) {
   const slug = request.nextUrl.pathname.split("/")[2];
   if (!slug) return NextResponse.next();
+  const isMatch = request.nextUrl.pathname.startsWith("/matchs/");
   try {
     const published = process.env.DATABASE_URL
-      ? await getDatabaseClient().article.findFirst({
+      ? isMatch ? await getDatabaseClient().match.findFirst({ where: { slug, isPublished: true }, select: { id: true } }) : await getDatabaseClient().article.findFirst({
           where: {
             slug,
             status: "PUBLISHED",
@@ -17,7 +18,7 @@ export async function proxy(request: NextRequest) {
           },
           select: { id: true },
         })
-      : stories.find((story) => story.slug === slug);
+      : (isMatch ? fixtures : stories).find((item) => item.slug === slug);
     if (published) return NextResponse.next();
     const response = NextResponse.rewrite(new URL("/_not-found", request.url), {
       status: 404,
@@ -27,7 +28,7 @@ export async function proxy(request: NextRequest) {
     return response;
   } catch {
     return new NextResponse(
-      "Actualité temporairement indisponible. Réessayez dans un instant.",
+      "Contenu temporairement indisponible. Réessayez dans un instant.",
       {
         status: 503,
         headers: {
@@ -39,4 +40,4 @@ export async function proxy(request: NextRequest) {
     );
   }
 }
-export const config = { matcher: ["/actualites/:slug"] };
+export const config = { matcher: ["/actualites/:slug", "/matchs/:slug"] };

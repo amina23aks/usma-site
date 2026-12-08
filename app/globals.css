@@ -1958,6 +1958,11 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 /* Large borderless photography, with controls anchored to the photo itself. */
 .article-gallery { display: flex; flex-direction: column; }
 .article-gallery-frame { height: min(72svh,700px); min-height: 240px; display: flex; align-items: center; justify-content: center; touch-action: pan-y pinch-zoom; }
+.article-page { max-width:1280px; }
+.article-page > .breadcrumbs,.article-page > section { max-width:1160px; margin-inline:auto; }
+.article-landscape,.article-mixed { width: min(100%,1240px); }
+.article-landscape .article-gallery-frame,.article-mixed .article-gallery-frame { height: min(78svh,760px); }
+.article-gallery-slide.is-portrait { max-height: min(72svh,700px); }
 .article-gallery-slide { position: relative; height: 100%; width: auto; max-width: 100%; flex: 0 1 auto; }
 .article-gallery-frame .article-photo { min-height: 0; object-fit: contain; padding: 0; border-radius: 8px; user-select: none; -webkit-user-drag: none; }
 .article-gallery-arrow { position: absolute; z-index: 1; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #ffffffed; color: #17191e; font: 400 32px/1 Arial,sans-serif; cursor: pointer; box-shadow: 0 2px 15px #17191e20; transition: background-color .18s ease,color .18s ease; }
@@ -1977,6 +1982,7 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 @media (max-width: 1000px) { .article-portrait { display: block; } .article-portrait .article-visual { position: static; margin-bottom: 32px; } .article-portrait .article-copy { width: min(100%,740px); } }
 @media (max-width: 760px) { .article-gallery-frame { height: min(62svh,460px); min-height: 210px; } .article-landscape .article-gallery-frame { height: min(calc((100vw - 40px) / var(--album-ratio)),460px,62svh); } .article-mixed .article-gallery-frame { height: min(calc(100vw - 40px),460px,62svh); } .article-gallery-arrow.previous { left: 10px; } .article-gallery-arrow.next { right: 10px; } .article-visual { margin-bottom: 28px; } .article-gallery-thumbnails { gap: 8px; } .article-gallery-thumbnails button { flex-basis: 60px; width: 60px; height: 46px; } }
 @media (prefers-reduced-motion: reduce) { .article-gallery :is(button) { transition: none; } }
+@media (max-width: 760px) { .article-gallery-slide.is-portrait { max-height: min(62svh,460px); } }
 .honours-tabs button { transition: background-color .2s ease, border-color .2s ease; }
 .dark-section .honours-tabs button[aria-pressed="true"] { border-color: #ba2949; }
 
@@ -2027,3 +2033,27 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .auth-secret-results { display:grid; gap:12px; margin-block:20px; }
 .auth-secret-results textarea { width:100%; min-width:0; padding:14px; border:1px solid #b7b0a6; border-radius:10px; color:#17181b; background:#fff; font:14px monospace; }
 .auth-secret-generator .button { margin-block:8px; }
+
+/* Published fixtures: home/away ordering and deliberate unknown/empty states. */
+.filter-row a.filter-button[aria-current="page"] { background:var(--ink); color:white; border-color:var(--ink); }
+.managed-match-teams { min-width:0; }
+.managed-match-teams .team-identity { overflow-wrap:anywhere; min-width:0; }
+.managed-match-teams .opponent-monogram { flex:none; font-size:13px; }
+.managed-match-teams>strong { min-width:0; }
+.managed-match-teams .score { white-space:nowrap; flex:none; }
+.managed-fixture-row .managed-match-teams { font-size:20px; }
+.managed-fixture-row>div:nth-last-child(2) { display:flex; flex-direction:column; gap:5px; }
+.managed-match-detail h1 { font-size:clamp(2rem,5vw,3.5rem); margin-bottom:28px; }
+.managed-match-detail .managed-match-teams { max-width:780px; margin:24px auto; justify-content:space-between; gap:24px; font-size:clamp(1.1rem,3vw,2rem); }
+.managed-match-detail .managed-match-teams .score { font-size:clamp(1.8rem,5vw,3.5rem); }
+@media (max-width:760px) { .managed-fixture-row .managed-match-teams { font-size:16px; } .managed-match-detail .managed-match-teams { gap:12px; } .managed-match-detail .team-identity { flex-direction:column; text-align:center; font-size:16px; } }
+.managed-fixture-row { grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) auto; }
+.managed-fixture-row>div { min-width:0; overflow-wrap:anywhere; }
+.managed-fixture-row .managed-match-teams { gap:12px; }
+.managed-fixture-row .managed-match-teams>strong { flex:1; text-align:center; font-size:inherit; }
+.managed-fixture-row .team-identity { flex-direction:column; }
+.managed-match-detail .managed-match-teams>strong { flex:1; font-size:inherit; }
+.managed-match-detail .team-identity { flex-direction:column; }
+.managed-match-detail .information-note { color:var(--ink); }
+@media (max-width:1000px) { .managed-fixture-row { grid-template-columns:minmax(0,2fr) minmax(0,1fr); } }
+@media (max-width:600px) { .managed-fixture-row { grid-template-columns:minmax(0,1fr); } .managed-fixture-row>div:nth-last-child(2) { text-align:center; } }

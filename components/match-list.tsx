@@ -1,52 +1,10 @@
-"use client";
-import TeamIdentity from "./team-identity";
 import Link from "next/link";
-import { useState } from "react";
-import { fixtures } from "@/lib/demo-content";
-export default function MatchList() {
-  const [status, setStatus] = useState("À venir");
-  return (
-    <>
-      <div className="filter-row" role="group" aria-label="État des rencontres">
-        {["À venir", "Terminé"].map((item) => (
-          <button
-            key={item}
-            className="filter-button"
-            aria-pressed={status === item}
-            onClick={() => setStatus(item)}
-          >
-            {item === "Terminé" ? "Résultats" : item}
-          </button>
-        ))}
-      </div>
-      <div className="fixture-list">
-        {fixtures
-          .filter((item) => item.status === status)
-          .map((match) => (
-            <Link
-              className="fixture-row"
-              key={match.slug}
-              href={`/matchs/${match.slug}`}
-            >
-              <div>
-                <span className="category">{match.competition}</span>
-                <p className="small muted">{match.date}</p>
-              </div>
-              <h2>
-                <TeamIdentity name="USMA" /> <span className="muted duel-divider">/</span> <TeamIdentity name={match.opponent} />
-              </h2>
-              <div>
-                <strong className="score">
-                  {match.homeScore === null
-                    ? "À venir"
-                    : `${match.homeScore} – ${match.awayScore}`}
-                </strong>
-                <span className="small muted">{match.venue}</span>
-              </div>
-              <span className="fixture-detail">Détails</span>
-            </Link>
-          ))}
-      </div>
-    </>
-  );
+import MatchDuel from "./match-duel";
+import { matchDate, statusLabels, type MatchView, type PublicMatch } from "@/lib/matches/types";
+export default function MatchList({ matches, view, failed }: { matches: PublicMatch[]; view: MatchView; failed: boolean }) {
+  return <><nav className="filter-row" aria-label="État des rencontres">{([["upcoming", "À venir / En direct"], ["results", "Résultats"], ["other", "Reportés / Annulés"]] as const).map(([value, label]) => <Link key={value} className="filter-button" href={`/matchs?view=${value}`} prefetch={false} aria-current={view === value ? "page" : undefined}>{label}</Link>)}</nav>
+    {!matches.length && <p className="news-empty">{failed ? "Les rencontres sont temporairement indisponibles. Réessayez dans un instant." : "Aucune rencontre publiée dans cette rubrique."}</p>}
+    <div className="fixture-list">{matches.map((match) => <Link className="fixture-row managed-fixture-row" key={match.slug} href={`/matchs/${match.slug}`} prefetch={false}>
+      <div><span className="category">{match.competition}</span><p className="small muted">{matchDate(match.kickoffAt)}</p></div><MatchDuel match={match} /><div><strong className="small">{statusLabels[match.status]}</strong><span className="small muted">{match.venue || "Stade à confirmer"}</span></div><span className="fixture-detail">Détails ↗</span>
+    </Link>)}</div></>;
 }

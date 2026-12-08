@@ -20,12 +20,13 @@ and generated imagery identifiable until the club supplies approved material.
 - `feat/admin-news` replaces the public local-state admin simulation with
   Google-only admin access and persistent news. Only the single configured
   verified Google email may enter; there is no public registration or password login.
-- PRs #3 and #4 are merged. The current follow-up adds owner-selected Cloudinary
-  news photo uploads on the same Preview branch, preserving its Google callback
-  host. Hosted acceptance needs the new additive media migration, runtime grants
-  and four private Cloudinary settings described below. The follow-up also adds
-  managed categories with a separate reviewed migration/grant, without changing
-  the registered Preview Google callback.
+- PRs #3, #4 and #5 are merged, including Cloudinary news uploads, managed
+  categories, ordered albums and the compact admin workspace. Their hosted
+  migrations/grants and private configuration are described below.
+- The current follow-up adds protected fixture/result management and connects
+  public matches/homepage cards to PostgreSQL. It preserves the registered
+  `feat/admin-news` Preview Google callback. Apply the additive match migration
+  and accept Preview before merging this new PR.
 - Homepage news, the paginated/category archive and article detail read published
   database records. Drafts, archived items and future publications are excluded.
   A pre-stream visibility check gives hidden article URLs a real HTTP 404.
@@ -70,7 +71,7 @@ npm run build
 
 `npm test` covers configuration, identity allowlisting, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
-`usma_test` with all five migrations and a limited runtime role. `npm run test:http`
+`usma_test` with all six migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
@@ -173,6 +174,7 @@ through `ADMIN_EMAIL` (not a comma-separated list). See the setup guide before a
   text right on wide screens; horizontal/square and mixed albums keep text below.
   At 1000px and below all layouts stack image first. Navigation never changes the
   composition. Large photos have no outer border, beige canvas or inset padding.
+  Horizontal/square and mixed stages are slightly wider/taller; portrait slides keep their previous independent size cap, including inside a mixed album.
   Main photos preserve their proportions, with a desktop viewport-height bound
   and more compact, ratio-aware phone sizing. Prev/next, visible photo thumbnails,
   keyboard arrows and touch swipe navigate the album; single photos hide controls.
@@ -193,6 +195,96 @@ accepted activity. These controls do not replace monitoring or traffic budgets.
 `/setup/database` is a read-only local/Preview diagnostic and is 404 in Production.
 `/api/health` is a coarse read-only 200/503 probe for expected DB and required table
 read access. A healthy result does not prove Google consent, uploads or backups.
+
+
+## Match management (8 December 2026)
+
+The next feature reuses `feat/admin-news` and its registered Google Preview host.
+`/admin/matchs` provides protected, paginated creation/editing with competitor,
+competition, venue, Algeria kickoff time, home/away order and sporting status.
+Creation is always private. Publish/Hide is separate from scheduled/live/finished/
+postponed/cancelled. Hiding opens a responsive native confirmation dialog and
+preserves the result and other fields. No hard-delete or automatic result feed is added.
+
+- `20261208120000_match_management` adds only `matches.is_home` (default true),
+  `matches.is_published` (default false) and their read index. Existing matches
+  remain intact and private. Articles/categories/media are unchanged.
+- Google admin verification, configured Origin, bounded strict JSON/Zod, a separate
+  60/minute write limit and optimistic `updatedAt` conflicts protect the routes.
+  Result fields must both be integers 0–99 or both be null. Finished requires a
+  score; scheduled/postponed/cancelled reject scores. Only live/finished may have one.
+- Dates entered in the editor are explicitly Algeria local time; UTC instants are
+  stored. Unknown dates/stadiums stay unknown. Home/away changes the public team
+  and score order, never the meaning of the USMA-goals input.
+- `/matchs` has bounded server-side tabs/pages; public detail and homepage result/
+  next-or-live cards read published database matches per request. Hidden URLs have
+  a pre-stream HTTP 404. Write revalidation updates paths; visitors refresh to see
+  edits. No live polling, fake fallback on configured DB failures or automatic
+  prototype import occurs. Without any database, labelled design fixtures remain.
+- Opponent names use neutral short monograms. Official opponent logos and a match
+  report editor remain future enhancements; arbitrary image URL input is refused.
+
+### Owner steps (Windows terminal inside VS Code)
+
+First bring the feature code onto the PC, preserving any local changes. Fetch,
+select `feat/admin-news` and Pull using Source Control; if Git reports a conflict,
+stop and review it rather than resetting. In `C:\usma\usma-site` run `npm ci`.
+Do not edit, commit, print or send private `.env*` values.
+
+Target **shared hosted Neon `neondb`**, using the existing private migration profile:
+
+```powershell
+node --conditions=react-server --import tsx scripts/database.ts migrate --env-file .env.preview.local --target neondb
+node --conditions=react-server --import tsx scripts/database.ts check --env-file .env.preview.local
+```
+
+Expected: all migrations applied, including `20261208120000_match_management`,
+then a ready tables check. This changes the schema of the one shared demo DB;
+applying it once also prepares Production. It does not publish any match. Runtime
+needs SELECT/INSERT/UPDATE on `public.matches`, normally already granted during
+foundation setup. Only if missing, grant them to the **actual limited runtime role**
+from Neon SQL Editor connected to `neondb`; do not substitute the owner/migrator.
+No new Google/Cloudinary variables, credentials or resources are required.
+
+Local `usma_dev` is separate. If testing localhost, apply the same migration there:
+
+```powershell
+node --conditions=react-server --import tsx scripts/database.ts migrate --target usma_dev
+npm run dev
+```
+
+This local command uses `.env` (`APP_ENV=development`, target `usma_dev`), not the
+hosted profile. Local and hosted data are intentionally different. No seed/reset
+is necessary. Existing read/write table grants cover the added columns.
+
+Acceptance in the stable feature Preview before merging:
+1. Create an away fixture at 19:30 Algeria time, or leave its date unknown. It stays
+   private after Save and survives refresh; the unpublished public URL is 404.
+2. Publish. A separate signed-out visitor sees the fixture in its tab and detail.
+   The confirmed date displays 19:30 and away ordering puts the opponent first.
+3. Edit to Finished with USMA 0/opponent 0, then save. The results tab/detail reflect
+   0–0; the homepage shows the latest dated finished match, or the latest updated
+   undated result if none have a confirmed date. Blank/negative/half scores fail.
+4. Hide: Cancel/Escape writes nothing; confirming removes it publicly with 404 and
+   keeps its values in admin. Two stale editor windows produce a conflict.
+5. Check desktop/phone menu, forms and modal, portrait-left news, larger landscapes,
+   stable mixed albums and swipe. The owner merges and verifies Production after acceptance.
+
+A Neon read-only schema check (no credentials or content exposed):
+
+```sql
+SELECT current_database();
+SELECT column_name, data_type, column_default
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'matches'
+  AND column_name IN ('is_home', 'is_published')
+ORDER BY column_name;
+```
+
+Automated acceptance uses an isolated loopback PostgreSQL 18 `usma_test`, fake OAuth
+session tokens signed with a temporary test-only secret and local provider fixtures.
+It never proves real Google consent/Cloudinary quotas or owner-hosted grants. The
+owner's existing Google login remains the hosted verification path.
 
 ## Review and release
 
@@ -218,7 +310,7 @@ create public bypass/share links as part of implementation.
 | --- | --- |
 | Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
 | `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | News/auth and responsive confirmations are merged; photo/category follow-up awaits hosted migrations/grants and owner acceptance |
-| `/matchs`, `/matchs/[slug]` | Still illustrative; next feature connects admin score/fixture edits, statuses, zero vs NULL and Algerian kickoff display |
+| `/matchs`, `/matchs/[slug]`, `/admin/matchs` | Persistent protected fixtures/results, home/away, explicit publication, status/score validation and Algeria time implemented; owner applies the additive match migration and accepts Preview |
 | `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
 | Images | Cloudinary selected on 7 December; news upload/preview/verification and optimized rendering implemented. Owner cloud account setup and a real hosted upload remain to be verified; player photos/full media management are later scopes |
@@ -226,13 +318,13 @@ create public bypass/share links as part of implementation.
 
 Delivery order after news acceptance:
 
-1. Accept news photos in Preview: privately configure Cloudinary, apply the media
+1. News/photo/category/album code is merged in PR #5. Complete any outstanding hosted acceptance: privately configure Cloudinary, apply the media
    migration/grant and test a real upload, publication, reuse, replacement and retry.
    Apply the album migration/grant and test mixed-photo order, removal and swipe.
    Apply category migration/grant and accept create, rename and transfer/delete
    using a new test category; shared demo data also appears in Production.
    Merge only after acceptance; verify Production with the same shared demo account.
-2. Match and fixture persistence, protected edits and public freshness tests.
+2. Accept the match-management Preview: apply its additive migration, create a private fixture, publish, edit a 0–0 result, unpublish and verify visitor freshness before merging.
 3. Player/squad persistence and approved individual media; real contact delivery,
    if included in the MVP.
 4. UX/performance pass: phone/tablet/desktop, image crops, font loading, keyboard,
@@ -331,7 +423,7 @@ and https://ui.shadcn.com/docs/components/base/sidebar; it uses original markup,
 existing fonts and local CSS, without installing shadcn or another dependency.
 Administration styles are imported only by the admin route. There are no decorative
 analytics or invented metrics. Sidebar links to matches and squad open the public
-pages; protected match/player editing remains future scope.
+pages; protected match editing is available under Matchs. Player editing remains future scope.
 
 This interface change requires no migration, environment-variable change, Google
 client change or owner database write. PR #3 is merged; follow-up interface work

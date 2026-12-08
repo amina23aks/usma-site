@@ -60,7 +60,7 @@ export default function ArticlePage(props: {
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <main id="main" className="wrap page-content">
+    <main id="main" className="wrap page-content article-page">
       <Suspense fallback={<p role="status">Chargement de l’article…</p>}>
         <Article {...props} />
       </Suspense>

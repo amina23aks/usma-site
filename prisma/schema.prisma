@@ -65,10 +65,13 @@ model Match {
   status          MatchStatus @default(SCHEDULED)
   usmaGoals       Int?        @map("usma_goals")
   opponentGoals   Int?        @map("opponent_goals")
+  isHome          Boolean     @default(true) @map("is_home")
+  isPublished     Boolean     @default(false) @map("is_published")
   createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@index([status, kickoffAt])
+  @@index([isPublished, status, kickoffAt])
   @@map("matches")
 }
 
