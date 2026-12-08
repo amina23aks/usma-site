@@ -11,7 +11,7 @@ export default function AdminWorkspace({
 }: {
   email: string;
   children: ReactNode;
-  section?: "Actualités" | "Catégories";
+  section?: "Actualités" | "Catégories" | "Matchs";
 }) {
   const menu = useRef<HTMLDialogElement>(null);
   function navigation() {
@@ -43,6 +43,9 @@ export default function AdminWorkspace({
           <Link href="/admin/categories" aria-current={section === "Catégories" ? "page" : undefined} onClick={() => menu.current?.close()}>
             <AdminIcon name="categories" />
             Catégories
+          </Link>
+          <Link href="/admin/matchs" aria-current={section === "Matchs" ? "page" : undefined} onClick={() => menu.current?.close()}>
+            <AdminIcon name="matches" />Matchs
           </Link>
           <p>Site public</p>
           <Link href="/" target="_blank" rel="noreferrer">

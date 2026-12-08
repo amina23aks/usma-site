@@ -31,8 +31,8 @@ export default function NewsGallery({ photos, articleTitle, demoCaption }: { pho
       onPointerDown={(event) => { if (!multiple || !event.isPrimary || (event.target as HTMLElement).closest("button")) return; pointer.current = { x: event.clientX, y: event.clientY, id: event.pointerId }; event.currentTarget.setPointerCapture(event.pointerId); }}
       onPointerUp={(event) => { const start = pointer.current; pointer.current = null; if (!start || start.id !== event.pointerId) return; const dx = event.clientX - start.x, dy = event.clientY - start.y; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) move(dx < 0 ? 1 : -1); }}
       onPointerCancel={() => { pointer.current = null; }}>
-      <div className="article-gallery-slide" style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
-        <NewsImage key={photo.src} className="article-photo" photo={photo} fill sizes={photo.height > photo.width ? portraitSizes : "(max-width: 760px) calc(100vw - 40px), (max-width: 1200px) calc(100vw - 64px), 1160px"} preload={index === 0} />
+      <div className={`article-gallery-slide${photo.height > photo.width ? " is-portrait" : ""}`} style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
+        <NewsImage key={photo.src} className="article-photo" photo={photo} fill sizes={photo.height > photo.width ? portraitSizes : "(max-width: 760px) calc(100vw - 40px), (max-width: 1280px) calc(100vw - 40px), 1240px"} preload={index === 0} />
         {multiple && <><button type="button" className="article-gallery-arrow previous" aria-label="Photo précédente" onClick={() => move(-1)}>‹</button><button type="button" className="article-gallery-arrow next" aria-label="Photo suivante" onClick={() => move(1)}>›</button></>}
       </div>
     </div>
