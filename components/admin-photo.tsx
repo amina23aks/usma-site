@@ -42,12 +42,14 @@ function sendPhoto(ticket: UploadTicket, file: Prepared, progress: (value: numbe
     xhr.send(form);
   });
 }
-export default function AdminPhoto({ selected, existing, onChange, onBusyChange }: {
+export default function AdminPhoto({ selected, existing, onChange, onBusyChange, purpose = "article" }: {
+  purpose?: "article" | "player";
   selected: ManagedPhoto[];
   existing?: NewsPhoto;
   onChange: (photos: ManagedPhoto[]) => void;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const single = purpose === "player", maximum = single ? 1 : MAX_ARTICLE_PHOTOS;
   const [library, setLibrary] = useState<MediaLibrary | null>(null);
   const [prepared, setPrepared] = useState<Prepared | null>(null);
   const [phase, setPhase] = useState<"idle" | "preparing" | "uploading" | "confirming">("idle");
@@ -70,7 +72,7 @@ export default function AdminPhoto({ selected, existing, onChange, onBusyChange 
   useEffect(() => () => { if (prepared) URL.revokeObjectURL(prepared.preview); }, [prepared]);
   function change(next: ManagedPhoto[]) { photos.current = next; onChange(next); }
   function add(asset: ManagedPhoto) {
-    const next = library?.galleryReady ? [...photos.current.filter((item) => item.id !== asset.id), asset] : [asset];
+    const next = !single && library?.galleryReady ? [...photos.current.filter((item) => item.id !== asset.id), asset] : [asset];
     change(next);
   }
   async function resume() {
@@ -119,8 +121,8 @@ export default function AdminPhoto({ selected, existing, onChange, onBusyChange 
     sequence.current++; request.current?.abort(); request.current = null; locked.current = false;
     preparedFile.current = null; confirmId.current = null; setPrepared(null); setNeedsConfirm(false); setError(""); setStatus("");
     queue.current = []; setPending(0); onBusyChange(false);
-    const limit = library?.galleryReady ? MAX_ARTICLE_PHOTOS - photos.current.length : 1;
-    if (files.length > limit) { setError(library?.galleryReady ? `Un article contient ${MAX_ARTICLE_PHOTOS} photos maximum. Il reste ${limit} place(s).` : "Terminez la configuration de l’album pour ajouter plusieurs photos. Une couverture seule reste disponible."); return; }
+    const limit = single ? 1 : library?.galleryReady ? maximum - photos.current.length : 1;
+    if (files.length > limit) { setError(library?.galleryReady ? `Cette fiche contient ${maximum} photo(s) maximum. Il reste ${limit} place(s).` : "Terminez la configuration de l’album pour ajouter plusieurs photos. Une couverture seule reste disponible."); return; }
     queue.current = files; setPending(files.length); void resume();
   }
   function cancelUpload() {
@@ -129,13 +131,13 @@ export default function AdminPhoto({ selected, existing, onChange, onBusyChange 
     setError(""); setPhase("idle"); setStatus("Import annulé. Les photos déjà prêtes restent sélectionnées."); onBusyChange(false);
   }
   const inFlight = phase !== "idle", blocked = inFlight || pending > 0;
-  return <section className="workspace-photo" aria-label="Photos de l’article" aria-busy={inFlight}>
-    <h3>Photos de l’article <span className="workspace-photo-total">{selected.length} / {MAX_ARTICLE_PHOTOS}</span></h3>
-    <p className="small muted">Choisissez une ou plusieurs photos : elles seront préparées et importées automatiquement. JPG, PNG ou WebP, jusqu’à 20 Mo par photo. La première sera la couverture.</p>
+  return <section className="workspace-photo" aria-label={single ? "Portrait du joueur" : "Photos de l’article"} aria-busy={inFlight}>
+    <h3>{single ? "Portrait du joueur" : "Photos de l’article"} <span className="workspace-photo-total">{selected.length} / {maximum}</span></h3>
+    <p className="small muted">{single ? "Choisissez un portrait : il sera préparé et importé automatiquement. JPG, PNG ou WebP, jusqu’à 20 Mo. Sans photo, un maillot neutre sera affiché." : "Choisissez une ou plusieurs photos : elles seront préparées et importées automatiquement. JPG, PNG ou WebP, jusqu’à 20 Mo par photo. La première sera la couverture."}</p>
     {library?.configured === false && <p className="workspace-photo-notice">L’import Cloudinary n’est pas configuré pour cet environnement. Vous pouvez enregistrer le texte en attendant.</p>}
-    {library && !library.galleryReady && <p className="workspace-photo-notice">Une couverture seule est disponible. Pour enregistrer plusieurs photos, terminez la migration et les droits de l’album.</p>}
+    {!single && library && !library.galleryReady && <p className="workspace-photo-notice">Une couverture seule est disponible. Pour enregistrer plusieurs photos, terminez la migration et les droits de l’album.</p>}
     <div className="workspace-photo-grid"><div>
-      <label className="workspace-photo-picker"><span>Choisir une photo</span><input aria-label="Choisir une photo" type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={!library?.configured || inFlight || (!!library.galleryReady && selected.length >= MAX_ARTICLE_PHOTOS)} onChange={(event) => { const files = Array.from(event.target.files ?? []); event.target.value = ""; if (files.length) choose(files); }} /></label>
+      <label className="workspace-photo-picker"><span>Choisir une photo</span><input aria-label="Choisir une photo" type="file" multiple={!single} accept="image/jpeg,image/png,image/webp" disabled={!library?.configured || inFlight || (!single && !!library.galleryReady && selected.length >= maximum)} onChange={(event) => { const files = Array.from(event.target.files ?? []); event.target.value = ""; if (files.length) choose(files); }} /></label>
       {blocked && <div className="workspace-photo-actions">{!inFlight && <button type="button" className="button" onClick={() => void resume()}>{needsConfirm ? "Réessayer la vérification" : "Réessayer l’import"}</button>}<button type="button" className="button outline" onClick={cancelUpload}>{inFlight ? "Annuler l’import" : "Retirer la sélection"}</button></div>}
       {phase === "preparing" && <p role="status" className="small">Préparation de la photo…</p>}
       {phase === "uploading" && <div className="workspace-photo-progress"><progress max={100} value={progress} aria-label="Progression de l’import" /><span>{progress} % · {pending} fichier(s) restant(s)</span></div>}
@@ -147,14 +149,14 @@ export default function AdminPhoto({ selected, existing, onChange, onBusyChange 
       // Local re-encoded object URL, not accessible to Next's optimizer.
       // eslint-disable-next-line @next/next/no-img-element
       <img src={prepared.preview} alt="Aperçu de la photo à importer" width={prepared.width} height={prepared.height} />
-    ) : existing && <NewsImage photo={existing} sizes="260px" />}<p>{prepared ? `${prepared.width} × ${prepared.height} px · ${Math.ceil(prepared.blob.size / 1024)} Ko après préparation` : "Couverture actuelle"}</p></div>}
+    ) : existing && <NewsImage photo={existing} sizes="260px" />}<p>{prepared ? `${prepared.width} × ${prepared.height} px · ${Math.ceil(prepared.blob.size / 1024)} Ko après préparation` : single ? "Portrait actuel" : "Couverture actuelle"}</p></div>}
     </div>
     {!!selected.length && <ol className="workspace-album" aria-label="Ordre des photos">{selected.map((photo, index) => <li key={photo.id}>
-      <div className="workspace-album-image"><NewsImage photo={{ ...photo, managed: true, alt: photo.name }} fill sizes="(max-width: 600px) 40vw, 180px" /><span>{index === 0 ? "Couverture" : `Photo ${index + 1}`}</span></div>
+      <div className="workspace-album-image"><NewsImage photo={{ ...photo, managed: true, alt: photo.name }} fill sizes="(max-width: 600px) 40vw, 180px" /><span>{index === 0 ? single ? "Portrait" : "Couverture" : `Photo ${index + 1}`}</span></div>
       <p title={photo.name}>{photo.name}</p>
-      <div className="workspace-album-actions"><button type="button" disabled={blocked || index === 0} aria-label={`Déplacer la photo ${index + 1} vers la gauche`} onClick={() => { const next = [...photos.current]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; change(next); }}>←</button><button type="button" disabled={blocked || index === selected.length - 1} aria-label={`Déplacer la photo ${index + 1} vers la droite`} onClick={() => { const next = [...photos.current]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; change(next); }}>→</button><button type="button" disabled={blocked} aria-label={`Retirer la photo ${index + 1}`} onClick={() => change(photos.current.filter((item) => item.id !== photo.id))}>Retirer</button></div>
+      <div className="workspace-album-actions">{!single && <><button type="button" disabled={blocked || index === 0} aria-label={`Déplacer la photo ${index + 1} vers la gauche`} onClick={() => { const next = [...photos.current]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; change(next); }}>←</button><button type="button" disabled={blocked || index === selected.length - 1} aria-label={`Déplacer la photo ${index + 1} vers la droite`} onClick={() => { const next = [...photos.current]; [next[index], next[index + 1]] = [next[index + 1], next[index]]; change(next); }}>→</button></>}<button type="button" disabled={blocked} aria-label={`Retirer la photo ${index + 1}`} onClick={() => change(photos.current.filter((item) => item.id !== photo.id))}>Retirer</button></div>
     </li>)}</ol>}
-    {!!library?.assets.length && <details className="workspace-photo-library"><summary>Réutiliser une photo récente ({library.assets.length})</summary><div>{library.assets.map((asset) => <button type="button" key={asset.id} disabled={blocked || selected.some((item) => item.id === asset.id) || (!!library.galleryReady && selected.length >= MAX_ARTICLE_PHOTOS)} aria-pressed={selected.some((item) => item.id === asset.id)} aria-label={`Utiliser ${asset.name}`} onClick={() => { add(asset); setStatus("Photo sélectionnée. Enregistrez l’article pour conserver ce choix."); }}><NewsImage photo={{ ...asset, alt: asset.name, managed: true }} sizes="90px" /><span>{asset.name}</span></button>)}</div></details>}
-    <p className="small muted">Retirer une photo de l’album ne supprime pas le fichier Cloudinary. Les photos sont publiques par leur lien, même si l’article reste en brouillon.</p>
+    {!!library?.assets.length && <details className="workspace-photo-library"><summary>Réutiliser une photo récente ({library.assets.length})</summary><div>{library.assets.map((asset) => <button type="button" key={asset.id} disabled={blocked || selected.some((item) => item.id === asset.id) || (!single && !!library.galleryReady && selected.length >= maximum)} aria-pressed={selected.some((item) => item.id === asset.id)} aria-label={`Utiliser ${asset.name}`} onClick={() => { add(asset); setStatus("Photo sélectionnée. Enregistrez la fiche pour conserver ce choix."); }}><NewsImage photo={{ ...asset, alt: asset.name, managed: true }} sizes="90px" /><span>{asset.name}</span></button>)}</div></details>}
+    <p className="small muted">Retirer une photo ne supprime pas le fichier Cloudinary. Les photos sont publiques par leur lien, même si la fiche reste en brouillon.</p>
   </section>;
 }

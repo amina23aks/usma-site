@@ -106,6 +106,7 @@ model MediaAsset {
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   articlePhotos ArticlePhoto[]
+  players       Player[]
 
   @@index([state, createdAt(sort: Desc)])
   @@map("media_assets")
@@ -122,4 +123,40 @@ model ArticlePhoto {
   @@unique([articleId, position])
   @@index([mediaAssetId])
   @@map("article_photos")
+}
+
+enum PlayerPosition {
+  GOALKEEPER
+  DEFENDER
+  MIDFIELDER
+  FORWARD
+}
+
+enum PlayerStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Player {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug            String         @unique @db.VarChar(180)
+  name            String         @db.VarChar(100)
+  position        PlayerPosition
+  role            String         @default("") @db.VarChar(80)
+  shirtNumber     Int?           @map("shirt_number")
+  nationality     String         @default("") @db.VarChar(80)
+  biography       String         @default("") @db.Text
+  season          String         @default("2026/2027") @db.VarChar(9)
+  status          PlayerStatus   @default(DRAFT)
+  photoAssetId    String?        @map("photo_asset_id") @db.Uuid
+  photoAsset      MediaAsset?    @relation(fields: [photoAssetId], references: [id], onDelete: Restrict)
+  sourceKey       String?        @unique @map("source_key") @db.VarChar(80)
+  sourceUrl       String?        @map("source_url") @db.Text
+  sourceCheckedAt DateTime?      @map("source_checked_at") @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([status, position, name])
+  @@map("players")
 }

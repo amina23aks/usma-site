@@ -2123,3 +2123,46 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 @media (max-width:900px) { .match-fixture { grid-template-columns:minmax(0,1fr) minmax(0,1.7fr); gap:18px; padding:22px; } .match-fixture-end { grid-column:1/-1; flex-direction:row; justify-content:space-between; align-items:center; gap:12px; border-top:1px solid #eee9e2; padding-top:14px; } }
 @media (max-width:600px) { .match-filters { display:flex; width:100%; padding:4px; gap:3px; margin-bottom:22px; } .match-filter { flex:1; gap:5px; padding:9px 5px; min-height:42px; font-size:12px; } .match-filter-dot { width:4px; height:4px; } .match-fixture { grid-template-columns:minmax(0,1fr); gap:18px; padding:18px; } .match-fixture-meta { text-align:center; } .match-fixture-meta p { font-size:12px; } .match-fixture-meta>span:last-child { font-size:11px; } .match-fixture .team-identity { font-size:17px; } .match-fixture .score { font-size:34px; } .match-scoreboard-top { padding:17px 18px; } .match-scoreboard-top p { font-size:12px; } .match-scoreboard-duel { padding:30px 14px; grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr); gap:10px; } .match-scoreboard-team .team-identity { gap:14px; font-size:20px; } .match-scoreboard-team .team-identity img { width:62px; height:70px; } .match-scoreboard-team .opponent-monogram { width:58px; height:68px; font-size:22px; } .match-scoreboard-result .score { font-size:48px; } .match-scoreboard-result>span { font-size:9px; margin-top:9px; letter-spacing:.03em; } .match-facts { grid-template-columns:minmax(0,1fr); gap:14px; padding:18px; } .match-facts>div { border-right:0; padding:0 0 14px; border-bottom:1px solid #e9e3db; } .match-facts>div:last-child { padding-bottom:0; } .match-facts dt { font-size:9px; margin-bottom:4px; } .match-facts dd { font-size:13px; } .match-detail-footer { flex-direction:column; align-items:flex-start; gap:17px; } .match-detail-heading { gap:10px; } .match-back-link { font-size:12px; } .match-detail-page { padding-bottom:40px; } }
 @media (prefers-reduced-motion:reduce) { .match-filter,.match-fixture { transition:none; } }
+
+/* Real squad profiles: verified photos or an honest jersey placeholder. */
+.squad-live-toolbar { display:flex; gap:20px; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:28px; }
+.squad-live-toolbar>p { margin:0; font-size:13px; color:var(--muted); }
+.squad-position-filters { display:flex; gap:7px; flex-wrap:wrap; }
+.squad-position-filters a { border:1px solid #ddd6cd; border-radius:20px; padding:8px 15px; color:#625c57; background:#fff; font-size:13px; line-height:1.4; }
+.squad-position-filters a[aria-current=page] { color:white; background:#a30c2f; border-color:#a30c2f; }
+.squad-live-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; }
+.squad-mini-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px; }
+.squad-live-card { min-width:0; display:block; background:white; color:var(--ink); border:1px solid #ded7ce; border-radius:14px; overflow:hidden; transition:box-shadow .18s,border-color .18s; }
+.squad-live-card:hover { border-color:#bfa99c; box-shadow:0 8px 25px #1e17120b; }
+.player-portrait { position:relative; aspect-ratio:4/5; min-width:0; overflow:hidden; background:#e9e3dc; }
+.player-portrait>img { object-fit:cover; object-position:center 22%; }
+.player-shirt-placeholder { position:absolute; inset:0; display:grid; place-items:center; background:radial-gradient(ellipse at 50% 0%,#6a2336 0%,#25232a 58%,#191b21 100%); }
+.player-shirt-placeholder>svg { width:76%; height:88%; filter:drop-shadow(0 10px 12px #0004); }
+.player-shirt-number { position:absolute; left:0; right:0; top:40%; text-align:center; color:#fff; font:800 clamp(24px,4vw,60px)/1 var(--font-headings); text-shadow:0 1px 2px #0005; }
+.player-portrait-label { position:absolute; bottom:8%; color:#ffffffa8; text-transform:uppercase; letter-spacing:.13em; font-size:9px; }
+.squad-live-caption { position:relative; padding:17px 18px 19px; min-height:116px; }
+.squad-live-caption>p { margin:0 0 6px; font-size:10px; color:#a30c2f; }
+.squad-live-caption>h2 { font-size:25px; line-height:1.08; margin:0 25px 0 0; overflow-wrap:anywhere; }
+.squad-card-number { position:absolute; right:15px; top:15px; font:700 24px/1 var(--font-headings); color:#b8a99b; }
+.squad-card-arrow { display:block; color:#a30c2f; margin-top:10px; font-size:16px; }
+.squad-mini-grid .squad-live-caption { padding:13px; min-height:126px; }
+.squad-mini-grid .squad-live-caption h2 { font-size:22px; margin-right:14px; }
+.squad-mini-grid .squad-card-number { font-size:18px; right:11px; }
+.squad-mini-grid .player-portrait-label { font-size:8px; }
+.squad-live-empty { padding:30px; border:1px solid #d8d1c8; border-radius:14px; background:#fff; color:#625e59; }
+.dark-section .squad-live-empty { color:#ccc5bf; background:#27272b; border-color:#414044; }
+.squad-data-note { margin:26px 0 0; max-width:750px; color:#8a8077; font-size:12px; line-height:1.6; }
+.player-profile { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:60px; align-items:start; margin-top:30px; }
+.player-profile>.player-portrait { border-radius:14px; }
+.player-profile-copy { min-width:0; }
+.player-profile-copy h1 { margin:10px 0 17px; font-size:clamp(2.8rem,5vw,4.6rem); line-height:1.03; overflow-wrap:anywhere; }
+.player-profile-role { color:#a30c2f; font-size:19px; margin-bottom:25px; }
+.player-profile-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:20px 0; margin:0 0 25px; border-block:1px solid var(--line); }
+.player-profile-facts dt { color:#8a8077; font-size:10px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:7px; }
+.player-profile-facts dd { margin:0; font-size:15px; overflow-wrap:anywhere; }
+.player-biography { white-space:pre-line; line-height:1.85; overflow-wrap:anywhere; }
+.player-source-note { font-size:11px; color:#8a8077; margin-top:26px; border-top:1px solid var(--line); padding-top:15px; }
+.player-source-note a { text-decoration:underline; text-underline-offset:3px; }
+@media (max-width:1000px) { .squad-live-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .squad-mini-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .player-profile { gap:32px; } }
+@media (max-width:600px) { .squad-live-grid,.squad-mini-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; } .squad-live-caption,.squad-mini-grid .squad-live-caption { padding:13px; min-height:128px; } .squad-live-caption h2 { font-size:23px; } .squad-position-filters { gap:6px; } .squad-position-filters a { font-size:11px; padding:8px 12px; } .player-portrait-label { font-size:7px; } .player-shirt-number { font-size:44px; } .player-profile { grid-template-columns:minmax(0,1fr); gap:28px; } .player-profile>.player-portrait { max-width:340px; width:100%; margin-inline:auto; } .player-profile-copy h1 { font-size:3rem; } .player-profile-facts { gap:10px; } .player-profile-facts dd { font-size:13px; } .player-biography { font-size:16px; } }
+@media (prefers-reduced-motion:reduce) { .squad-live-card { transition:none; } }

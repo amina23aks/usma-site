@@ -1,16 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getDatabaseClient } from "./lib/database/client";
-import { stories, fixtures } from "./lib/demo-content";
+import { stories, fixtures, squad } from "./lib/demo-content";
 
 // Check visibility before streaming starts so hidden URLs have a real HTTP 404.
 // The page rechecks visibility when reading content; this is not write authorization.
 export async function proxy(request: NextRequest) {
   const slug = request.nextUrl.pathname.split("/")[2];
   if (!slug) return NextResponse.next();
+  const isPlayer = request.nextUrl.pathname.startsWith("/equipe/");
   const isMatch = request.nextUrl.pathname.startsWith("/matchs/");
   try {
     const published = process.env.DATABASE_URL
-      ? isMatch ? await getDatabaseClient().match.findFirst({ where: { slug, isPublished: true }, select: { id: true } }) : await getDatabaseClient().article.findFirst({
+      ? isPlayer ? await getDatabaseClient().player.findFirst({ where: { slug, status: "PUBLISHED" }, select: { id: true } }) : isMatch ? await getDatabaseClient().match.findFirst({ where: { slug, isPublished: true }, select: { id: true } }) : await getDatabaseClient().article.findFirst({
           where: {
             slug,
             status: "PUBLISHED",
@@ -18,7 +19,7 @@ export async function proxy(request: NextRequest) {
           },
           select: { id: true },
         })
-      : (isMatch ? fixtures : stories).find((item) => item.slug === slug);
+      : (isPlayer ? squad : isMatch ? fixtures : stories).find((item) => item.slug === slug);
     if (published) return NextResponse.next();
     const response = NextResponse.rewrite(new URL("/_not-found", request.url), {
       status: 404,
@@ -40,4 +41,4 @@ export async function proxy(request: NextRequest) {
     );
   }
 }
-export const config = { matcher: ["/actualites/:slug", "/matchs/:slug"] };
+export const config = { matcher: ["/actualites/:slug", "/matchs/:slug", "/equipe/:slug"] };

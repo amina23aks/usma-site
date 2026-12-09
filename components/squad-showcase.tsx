@@ -1,18 +1,14 @@
-"use client";
-import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import { squad } from "@/lib/demo-content";
-const portraitPositions = ["32%", "58%", "87%", "100%"];
-export default function SquadShowcase({ compact = false }: {
-    compact?: boolean;
-}) {
-    const [group, setGroup] = useState("Tous");
-    if (compact)
-        return <div className="team-editorial"><div className="team-editorial-image"><Image src="/images/team-tunnel.webp" alt="Un collectif de joueurs fictifs en rouge et noir, illustration" fill sizes="(max-width: 800px) 100vw, 60vw"/><span>ENSEMBLE.</span></div><div className="team-editorial-copy"><p className="eyebrow">La force du collectif</p><h3>Des caractères.<br />Une même couleur.</h3><p>Sur le terrain, chaque rôle compte. Découvrez les visages du groupe.</p><div className="team-roster-mini">{squad.map(player => <Link key={player.slug} href={`/equipe/${player.slug}`}><span>{player.number.padStart(2, "0")}</span><strong>{player.name}</strong><small>{player.position}</small><span aria-hidden="true">↗</span></Link>)}</div><Link href="/equipe" className="text-link">Explorer l’effectif ↗</Link></div></div>;
-    return <>
-    <div className="squad-toolbar"><p>Le collectif <span className="muted">/ {squad.length} profils illustratifs</span></p><div className="filter-row" role="group" aria-label="Postes des joueurs">{["Tous", "Gardiens", "Défenseurs", "Milieux", "Attaquants"].map(value => <button className="filter-button" type="button" key={value} aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>)}</div></div>
-    <div className="squad-gallery">{squad.map((player, index) => (group === "Tous" || player.group === group) && <Link className="squad-editorial-card" href={`/equipe/${player.slug}`} key={player.slug}><div className="squad-portrait"><Image src="/images/team-tunnel.webp" alt="Portrait illustratif d’un joueur fictif" fill style={{ objectPosition: portraitPositions[index] }} sizes="(max-width: 600px) 50vw, 25vw"/><span className="squad-back-number" aria-hidden="true">{player.number.padStart(2, "0")}</span></div><div className="squad-card-caption"><span>{player.position}</span><h2>{player.name}</h2><span aria-hidden="true">↗</span></div></Link>)}</div>
-    <p className="squad-visual-note">Les noms et visages sont illustratifs. L’effectif validé par le club remplacera ces profils.</p>
-  </>;
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { publicSquad } from '@/lib/players/public';
+import { playerGroups,playerPosition,positionLabels } from '@/lib/players/types';
+import PlayerPortrait from './player-portrait';
+async function LiveSquad({compact=false,searchParams}:{compact?:boolean;searchParams?:Promise<{poste?:string;page?:string}>}) {
+ const params=await searchParams,position=playerPosition(params?.poste),requested=Number(params?.page??1),page=Number.isSafeInteger(requested)&&requested>0&&requested<=10000?requested:1;
+ const result=await publicSquad(page,position,compact),pages=Math.max(1,Math.ceil(result.total/12));
+ return <>{!compact&&<div className="squad-live-toolbar"><p>{result.total} joueur(s) publié(s)</p><nav className="squad-position-filters" aria-label="Postes des joueurs">{playerGroups.map(g=><Link key={g.value} href={g.value?`/equipe?poste=${g.value}`:'/equipe'} prefetch={false} aria-current={(position??'')===g.value?'page':undefined}>{g.label}</Link>)}</nav></div>}
+ {!result.players.length?<p className="squad-live-empty">{result.failed?'L’effectif est temporairement indisponible. Réessayez dans un instant.':'Les fiches publiées par le club apparaîtront ici.'}</p>:<div className={compact?'squad-mini-grid':'squad-live-grid'}>{result.players.map(p=><Link key={p.slug} className="squad-live-card" href={`/equipe/${p.slug}`} prefetch={false}><PlayerPortrait photo={p.photo} name={p.name} number={p.shirtNumber}/><div className="squad-live-caption"><p>{p.role||positionLabels[p.position]}{p.demo?' · Profil fictif':''}</p><h2>{p.name}</h2><span className="squad-card-number">{p.shirtNumber??'—'}</span><span className="squad-card-arrow" aria-hidden="true">↗</span></div></Link>)}</div>}
+ {!compact&&pages>1&&<nav className="pagination" aria-label="Pages de l’effectif">{page>1&&<Link className="match-calendar-link" href={`/equipe?page=${page-1}${position?`&poste=${position}`:''}`} prefetch={false}>Précédent</Link>}<span>Page {page} / {pages}</span>{page<pages&&<Link className="match-calendar-link" href={`/equipe?page=${page+1}${position?`&poste=${position}`:''}`} prefetch={false}>Suivant</Link>}</nav>}
+ {!compact&&<p className="squad-data-note">Les portraits manquants sont remplacés par un maillot, sans visage fictif. Les fiches issues de la LFP indiquent leur provenance et leur date de consultation.</p>}</>;
 }
+export default function SquadShowcase(props:{compact?:boolean;searchParams?:Promise<{poste?:string;page?:string}>}) {return <Suspense fallback={<p role="status">Chargement de l’effectif…</p>}><LiveSquad {...props}/></Suspense>;}

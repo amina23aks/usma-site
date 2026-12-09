@@ -72,7 +72,7 @@ npm run build
 
 `npm test` covers configuration, identity allowlisting, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
-`usma_test` with all six migrations and a limited runtime role. `npm run test:http`
+`usma_test` with all seven migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
@@ -312,9 +312,9 @@ create public bypass/share links as part of implementation.
 | Homepage, history, honours, partners, shop preview | Visual routes implemented; verify approved club facts/assets and final mobile composition |
 | `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | News/auth and responsive confirmations are merged; photo/category follow-up awaits hosted migrations/grants and owner acceptance |
 | `/matchs`, `/matchs/[slug]`, `/admin/matchs` | Persistent protected fixtures/results, home/away, explicit publication, status/score validation and Algeria time implemented; owner applies the additive match migration and accepts Preview |
-| `/equipe`, `/equipe/[slug]` | Still illustrative; connect player data and approved portraits, then add protected management |
+| `/equipe`, `/equipe/[slug]`, `/admin/equipe` | Protected player profiles, verified portraits, publication/archive, sourced optional 28-player LFP draft import and public squad are implemented; apply the squad migration/grant and accept Preview |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
-| Images | Cloudinary selected on 7 December; news upload/preview/verification and optimized rendering implemented. Owner cloud account setup and a real hosted upload remain to be verified; player photos/full media management are later scopes |
+| Images | Cloudinary selected on 7 December; news upload/preview/verification and optimized rendering implemented. Owner cloud account setup and a real hosted upload remain to be verified; player portraits reuse verified uploads; full media cleanup/provider migration remain later scopes |
 | Store | Four concept products, no stock/cart/payment/customer accounts; independent store is separate scope |
 
 Delivery order after news acceptance:
@@ -326,8 +326,7 @@ Delivery order after news acceptance:
    using a new test category; shared demo data also appears in Production.
    Merge only after acceptance; verify Production with the same shared demo account.
 2. Accept the match-management Preview: apply its additive migration, create a private fixture, publish, edit a 0–0 result, unpublish and verify visitor freshness before merging.
-3. Player/squad persistence and approved individual media; real contact delivery,
-   if included in the MVP.
+3. Accept player/squad management and the optional LFP draft import; provide approved portraits. Real contact delivery is the next functional feature if included in the MVP.
 4. UX/performance pass: phone/tablet/desktop, image crops, font loading, keyboard,
    reduced motion, loading/empty/error states and measured Core Web Vitals.
 5. Operations/security: monitoring, error logs without secrets, dependency checks,
@@ -424,7 +423,7 @@ and https://ui.shadcn.com/docs/components/base/sidebar; it uses original markup,
 existing fonts and local CSS, without installing shadcn or another dependency.
 Administration styles are imported only by the admin route. There are no decorative
 analytics or invented metrics. Sidebar links to matches and squad open the public
-pages; protected match editing is available under Matchs. Player editing remains future scope.
+pages; protected match editing is available under Matchs. Player editing is available under Joueurs after the squad migration.
 
 This interface change requires no migration, environment-variable change, Google
 client change or owner database write. PR #3 is merged; follow-up interface work
@@ -578,3 +577,91 @@ with its crest on public fixtures/detail. Check a custom non-catalogue opponent,
 all three public tabs, 320/390px phone and desktop details, result 0–0, unknown time,
 postponed/cancelled/live states, and hidden URLs remaining 404. No SQL is needed
 beyond the already required `20261208120000_match_management` migration from PR #6.
+
+
+## Persistent squad management (8 December 2026)
+
+The squad follow-up builds on PR #7. The combined owner-testing host remains
+https://usma-site-git-feat-admin-news-amina23aks-projects.vercel.app, preserving its
+Google callback. Both PRs target master: accept/merge the match-club PR first, then
+the squad PR. No Production merge or hosted data import is performed by the agent.
+
+`/admin/equipe` supports bounded searchable/position-filtered lists, create/edit,
+verified optional Cloudinary portrait, explicit publish/unpublish and archive.
+Native confirmation dialogs focus Cancel and handle Escape/backdrop/pending/errors.
+Player links remain fixed after renames; stale versions return conflicts.
+Every read/write verifies the same exact Google administrator on the server.
+Writes additionally enforce configured Origin, bounded strict JSON/Zod and a
+separate 60/minute database-backed limit. Numbers are 1–99 or unknown, seasons
+must be consecutive years, and client status/source/URL injection is rejected.
+Only READY media assets with valid managed delivery URLs can become portraits.
+The existing upload/verification/compression/quotas are reused in single-photo mode;
+news retains its eight-photo behavior. Replacing/removing/archiving a portrait
+never deletes the provider file.
+
+Public squad/position pages, individual profiles and homepage squad cards read
+only published database players per request, with bounded pagination and route
+revalidation. Hidden/archived profile URLs have real HTTP 404. Configured database
+failures have unavailable states, not resurrected prototype players. No-database
+visual builds retain explicitly fictional sample profiles. Missing real portraits
+use a jersey illustration rather than a fabricated face. Profile biographies are
+escaped text, and missing nationality/number/presentation remain explicit.
+
+The optional import includes the 28 player records displayed by LFP club 673 for
+2026/2027, checked 2026-12-08. See `docs/data/usma-squad-source.json` and
+https://www.lfp.dz/fr/club/673 . It is a dated, owner-reviewed source snapshot, not
+a live feed or a guarantee of current availability. Only names, positions/roles,
+numbers and nationality are included; source ages and placeholder portraits are
+not copied. Import always creates drafts. Stable source keys, duplicate skipping
+and name matching preserve existing manual edits, portraits, URLs and archived
+states across repeat/concurrent imports. No import runs at build/migration time.
+
+### Owner rollout for the squad
+
+After pulling the combined `feat/admin-news` branch, generate the updated client:
+
+```powershell
+npm run db:generate
+node --conditions=react-server --import tsx scripts/database.ts migrate --env-file .env.preview.local --target neondb
+node --conditions=react-server --import tsx scripts/database.ts check --env-file .env.preview.local
+```
+
+Target: the existing **shared hosted demo Neon `neondb`**. Expected: seven reviewed
+migrations, including `20261208150000_squad_management`. The new migration creates
+only player enums/table/indexes/checks and a restricted photo FK. It does not
+reset, drop, import or publish anything, nor change articles/matches/categories.
+In Neon SQL Editor connected to that same database as owner, grant runtime access
+(if `DATABASE_URL` still uses `usma_preview_app`):
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON TABLE public.players TO usma_preview_app;
+```
+
+Use the actual limited runtime role if renamed; never add owner/migration
+credentials to Vercel. The new table needs no runtime DELETE, schema CREATE or
+migration-table access. Google/Cloudinary settings and the shared hosted database
+choice stay unchanged. For localhost, use `.env`/`usma_dev`, migrate with
+`--target usma_dev` and grant the same three player privileges to `usma_dev_app`
+in local pgAdmin. These local data remain separate from Neon.
+
+Open `/admin/equipe`, expand the LFP note and optionally import the 28 missing
+players as drafts. Review/edit each record and publish only accepted profiles.
+Importing does not supply approved portrait photography. Portrait uploads use the
+existing automatic signed Cloudinary flow; a real hosted upload remains an owner
+acceptance test, not something verified by fake-provider tests.
+
+Acceptance: draft → publish → edit → unpublish/archive in an independent visitor
+session; real 404 and persistence after refresh/restart; safe missing/replaced
+portraits; repeated LFP import preserving edits and archived states; phone/desktop
+forms, confirmations, source labels, search/position filters and public pagination.
+Read-only Neon schema verification:
+
+```sql
+SELECT current_database(), to_regclass('public.players');
+SELECT status, count(*) FROM public.players GROUP BY status ORDER BY status;
+```
+
+Remaining after acceptance: real contact delivery/spam controls, measured
+performance/accessibility review, official content/assets and domain, hosted
+backup/restore and monitoring/quota checks, then launch SEO/indexing approval.
+API score automation, Arabic RTL and the independent store are later scoped work.
