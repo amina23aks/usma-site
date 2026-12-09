@@ -53,3 +53,13 @@ export async function publicMatchSpotlight() {
     return { previous: previous ? dto(previous) : null, next: live ? dto(live) : scheduled ? dto(scheduled) : null, failed: false };
   } catch { return { previous: null, next: null, failed: true }; }
 }
+
+// A bounded public query; never expose drafts or replace a failed DB with demo scores.
+export async function publicRelatedResults(slug: string) {
+  await connection();
+  try {
+    if (!configured()) return demoMatches().filter(match => match.slug !== slug && match.status === "FINISHED").slice(0, 3);
+    const rows = await getDatabaseClient().match.findMany({ where: { isPublished: true, status: "FINISHED", slug: { not: slug } }, orderBy: [{ kickoffAt: { sort: "desc", nulls: "last" } }, { id: "asc" }], take: 3 });
+    return rows.map(dto);
+  } catch { return []; }
+}

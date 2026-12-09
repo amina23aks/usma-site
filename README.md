@@ -36,6 +36,50 @@ and generated imagery identifiable until the club supplies approved material.
   The owner configured Google login privately and demonstrated Preview admin access.
   Final hosted acceptance remains an owner check after each Preview update.
 
+## Editorial refresh · 9 December 2026
+
+PRs #7 (match centre/clubs) and #8 (squad management) are merged into `master`
+(`712b456`). The current follow-up improves the public club presentation:
+
+- A manual horizontal player reel on the homepage: arrows, touch scrolling,
+  keyboard navigation and reduced-motion support; no autoplay or extra dependency.
+- Ten reviewed real player photographs, six historical photographs, optimized
+  locally as WebP (about 1.7 MB total). Source, author, date, license and changes
+  are recorded in `docs/data/editorial-photo-sources.json` and `/credits-photos`.
+  Some portraits show an earlier kit. Eighteen of the 28 LFP records still need
+  a club-provided portrait. No external photo hotlinks at runtime.
+- Imported LFP player portraits require the exact reviewed source key, official
+  source URL and matching name. An owner's READY Cloudinary photo wins. Missing
+  portraits keep their explicit placeholder; nothing imports or publishes players
+  automatically. Existing publication rules and draft 404 checks remain intact.
+- History uses dated archive/team photographs, with captions and source links.
+  The honours explorer shows competition-specific ordinal titles and a distinct
+  result/story for each winning edition: 25 senior major titles, plus four D2/group
+  first places displayed separately. Figures checked on 9 December 2026.
+- Match details replace the requested explanatory footer with at most three
+  other published, finished results. The current match and all private/unplayed
+  fixtures are excluded; an empty/failed related query hides this optional section.
+- The requested hero scroll/credit text and generic section titles are replaced.
+  The general demo/noindex safeguards remain; concept art still used in the hero
+  decor and shop is identified on the photo credits page.
+
+Verified locally: lint, TypeScript, production build, 33 unit/security checks,
+27 isolated database checks and 16 HTTP checks passed. Browser checks cover
+1440/390/320px, loaded real portraits, arrows/keyboard/touch and reduced motion,
+all six archive chapters, edition-specific stories, and three published related
+results excluding the current/private match. Existing album/admin/auth and
+restart persistence checks also passed. No hosted owner database was used.
+
+This follow-up needs **no migration, SQL grant, API key or Vercel variable**.
+Owner acceptance on the stable `feat/admin-news` Preview: swipe/arrow through
+published players on desktop and phone; inspect a sourced portrait/profile and
+an owner-uploaded portrait; change history years and honours editions; inspect
+other match results and confirm a private fixture stays hidden. Merge the new
+editorial PR only after Preview acceptance; that updates https://usma-site.vercel.app.
+To bring merged code into Windows VS Code, preserve local changes first, switch
+to `master`, then use **Git: Pull** from the command palette. Local `usma_dev`
+and the shared hosted `neondb` keep separate content as documented below.
+
 ## Stack and commands
 
 Next.js 16.4.6 App Router, React 19, TypeScript, Tailwind 4, PostgreSQL, pinned
