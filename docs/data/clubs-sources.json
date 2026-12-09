@@ -1,0 +1,344 @@
+{
+  "checkedAt": "2026-12-08",
+  "season": "2026/2027",
+  "scope": "16 LFP Ligue 1 clubs and 32 LNFA Ligue 2 clubs; not an exhaustive list of every Algerian amateur club.",
+  "sources": [
+    {
+      "id": "dz-524",
+      "name": "ASO Chlef",
+      "source": "https://www.lfp.dz/fr/club/524",
+      "logoSource": "https://www.lfp.dz/clubs-logos/524-1663164373.png",
+      "localLogo": "/images/clubs/dz-524.webp"
+    },
+    {
+      "id": "dz-670",
+      "name": "CR Belouizdad",
+      "source": "https://www.lfp.dz/fr/club/670",
+      "logoSource": "https://www.lfp.dz/clubs-logos/670-1791978456.png",
+      "localLogo": "/images/clubs/dz-670.webp"
+    },
+    {
+      "id": "dz-754",
+      "name": "CR Témouchent",
+      "source": "https://www.lfp.dz/fr/club/754",
+      "logoSource": "https://www.lfp.dz/clubs-logos/754-1663163636.png",
+      "localLogo": "/images/clubs/dz-754.webp"
+    },
+    {
+      "id": "dz-678",
+      "name": "CS Constantine",
+      "source": "https://www.lfp.dz/fr/club/678",
+      "logoSource": "https://www.lfp.dz/clubs-logos/678-1744537577.png",
+      "localLogo": "/images/clubs/dz-678.webp"
+    },
+    {
+      "id": "dz-755",
+      "name": "ES Ben Aknoun",
+      "source": "https://www.lfp.dz/fr/club/755",
+      "logoSource": "https://www.lfp.dz/clubs-logos/755-1663164159.png",
+      "localLogo": "/images/clubs/dz-755.webp"
+    },
+    {
+      "id": "dz-676",
+      "name": "ES Sétif",
+      "source": "https://www.lfp.dz/fr/club/676",
+      "logoSource": "https://www.lfp.dz/clubs-logos/essetif.png",
+      "localLogo": "/images/clubs/dz-676.webp"
+    },
+    {
+      "id": "dz-759",
+      "name": "JS El Biar",
+      "source": "https://www.lfp.dz/fr/club/759",
+      "logoSource": "https://www.lfp.dz/clubs-logos/759-1791978447.png",
+      "localLogo": "/images/clubs/dz-759.webp"
+    },
+    {
+      "id": "dz-674",
+      "name": "JS Kabylie",
+      "source": "https://www.lfp.dz/fr/club/674",
+      "logoSource": "https://www.lfp.dz/clubs-logos/jsk.png",
+      "localLogo": "/images/clubs/dz-674.webp"
+    },
+    {
+      "id": "dz-672",
+      "name": "JS Saoura",
+      "source": "https://www.lfp.dz/fr/club/672",
+      "logoSource": "https://www.lfp.dz/clubs-logos/jssaoura.png",
+      "localLogo": "/images/clubs/dz-672.webp"
+    },
+    {
+      "id": "dz-409",
+      "name": "MB Rouissat",
+      "source": "https://www.lfp.dz/fr/club/409",
+      "logoSource": "https://www.lfp.dz/clubs-logos/409-1755174810.png",
+      "localLogo": "/images/clubs/dz-409.webp"
+    },
+    {
+      "id": "dz-677",
+      "name": "MC Alger",
+      "source": "https://www.lfp.dz/fr/club/677",
+      "logoSource": "https://www.lfp.dz/clubs-logos/677-1715269288.png",
+      "localLogo": "/images/clubs/dz-677.webp"
+    },
+    {
+      "id": "dz-675",
+      "name": "MC Oran",
+      "source": "https://www.lfp.dz/fr/club/675",
+      "logoSource": "https://www.lfp.dz/clubs-logos/675-1757531391.png",
+      "localLogo": "/images/clubs/dz-675.webp"
+    },
+    {
+      "id": "dz-758",
+      "name": "O Akbou",
+      "source": "https://www.lfp.dz/fr/club/758",
+      "logoSource": "https://www.lfp.dz/clubs-logos/758-1770131189.png",
+      "localLogo": "/images/clubs/dz-758.webp"
+    },
+    {
+      "id": "dz-518",
+      "name": "US Biskra",
+      "source": "https://www.lfp.dz/fr/club/518",
+      "logoSource": "https://www.lfp.dz/clubs-logos/518-1637065781.png",
+      "localLogo": "/images/clubs/dz-518.webp"
+    },
+    {
+      "id": "dz-673",
+      "name": "USM Alger",
+      "source": "https://www.lfp.dz/fr/club/673",
+      "logoSource": "https://www.lfp.dz/clubs-logos/673-1795211168.png",
+      "localLogo": "/images/usma-crest.png"
+    },
+    {
+      "id": "dz-653",
+      "name": "USM Khenchela",
+      "source": "https://www.lfp.dz/fr/club/653",
+      "logoSource": "https://www.lfp.dz/clubs-logos/653-1663164387.png",
+      "localLogo": "/images/clubs/dz-653.webp"
+    },
+    {
+      "id": "dz-723",
+      "name": "AS Khroub",
+      "source": "https://www.lnfa.dz/fr/club/723",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/723-1655989879.png",
+      "localLogo": "/images/clubs/dz-723.webp"
+    },
+    {
+      "id": "dz-647",
+      "name": "CA Batna",
+      "source": "https://www.lnfa.dz/fr/club/647",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/647-1758257887.png",
+      "localLogo": "/images/clubs/dz-647.webp"
+    },
+    {
+      "id": "dz-272",
+      "name": "CR Beni Thour",
+      "source": "https://www.lnfa.dz/fr/club/272",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/272-1636036289.png",
+      "localLogo": "/images/clubs/dz-272.webp"
+    },
+    {
+      "id": "dz-408",
+      "name": "IRB Nezla",
+      "source": "https://www.lnfa.dz/fr/club/408",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/408.png",
+      "localLogo": "/images/clubs/dz-408.webp"
+    },
+    {
+      "id": "dz-792",
+      "name": "JS Azazga",
+      "source": "https://www.lnfa.dz/fr/club/792",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/792-1660824029.png",
+      "localLogo": "/images/clubs/dz-792.webp"
+    },
+    {
+      "id": "dz-714",
+      "name": "JS Djidjel",
+      "source": "https://www.lnfa.dz/fr/club/714",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/714-1693668650.png",
+      "localLogo": "/images/clubs/dz-714.webp"
+    },
+    {
+      "id": "dz-654",
+      "name": "JSM Skikda",
+      "source": "https://www.lnfa.dz/fr/club/654",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/654-1642082123.png",
+      "localLogo": "/images/clubs/dz-654.webp"
+    },
+    {
+      "id": "dz-641",
+      "name": "MO Béjaia",
+      "source": "https://www.lnfa.dz/fr/club/641",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/641-1641802161.png",
+      "localLogo": "/images/clubs/dz-641.webp"
+    },
+    {
+      "id": "dz-652",
+      "name": "MO Constantine",
+      "source": "https://www.lnfa.dz/fr/club/652",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/652-1758245048.png",
+      "localLogo": "/images/clubs/dz-652.webp"
+    },
+    {
+      "id": "dz-737",
+      "name": "MSP Batna",
+      "source": "https://www.lnfa.dz/fr/club/737",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/737-1791803654.png",
+      "localLogo": "/images/clubs/dz-737.webp"
+    },
+    {
+      "id": "dz-682",
+      "name": "NC Magra",
+      "source": "https://www.lnfa.dz/fr/club/682",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/682-1715269892.png",
+      "localLogo": "/images/clubs/dz-682.webp"
+    },
+    {
+      "id": "dz-715",
+      "name": "NRB Beni Oulbane",
+      "source": "https://www.lnfa.dz/fr/club/715",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/715-1655987164.png",
+      "localLogo": "/images/clubs/dz-715.webp"
+    },
+    {
+      "id": "dz-644",
+      "name": "NRB Teleghma",
+      "source": "https://www.lnfa.dz/fr/club/644",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/644-1663163785.png",
+      "localLogo": "/images/clubs/dz-644.webp"
+    },
+    {
+      "id": "dz-680",
+      "name": "Paradou AC",
+      "source": "https://www.lnfa.dz/fr/club/680",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/680-1727168658.png",
+      "localLogo": "/images/clubs/dz-680.webp"
+    },
+    {
+      "id": "dz-650",
+      "name": "US Chaouia",
+      "source": "https://www.lnfa.dz/fr/club/650",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/650-1663163746.png",
+      "localLogo": "/images/clubs/dz-650.webp"
+    },
+    {
+      "id": "dz-648",
+      "name": "USM Annaba",
+      "source": "https://www.lnfa.dz/fr/club/648",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/648-1642064653.png",
+      "localLogo": "/images/clubs/dz-648.webp"
+    },
+    {
+      "id": "dz-659",
+      "name": "GC Mascara",
+      "source": "https://www.lnfa.dz/fr/club/659",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/659-1663164196.png",
+      "localLogo": "/images/clubs/dz-659.webp"
+    },
+    {
+      "id": "dz-532",
+      "name": "USM Blida",
+      "source": "https://www.lnfa.dz/fr/club/532",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/532-1656244981.png",
+      "localLogo": "/images/clubs/dz-532.webp"
+    },
+    {
+      "id": "dz-658",
+      "name": "RC Kouba",
+      "source": "https://www.lnfa.dz/fr/club/658",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/658-1642670124.png",
+      "localLogo": "/images/clubs/dz-658.webp"
+    },
+    {
+      "id": "dz-694",
+      "name": "ES Mostaganem",
+      "source": "https://www.lnfa.dz/fr/club/694",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/694-1731313668.png",
+      "localLogo": "/images/clubs/dz-694.webp"
+    },
+    {
+      "id": "dz-656",
+      "name": "MC Saida",
+      "source": "https://www.lnfa.dz/fr/club/656",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/656-1642322079.png",
+      "localLogo": "/images/clubs/dz-656.webp"
+    },
+    {
+      "id": "dz-660",
+      "name": "USM Harrach",
+      "source": "https://www.lnfa.dz/fr/club/660",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/660-1642670808.png",
+      "localLogo": "/images/clubs/dz-660.webp"
+    },
+    {
+      "id": "dz-928",
+      "name": "IRB Sidi m'hamed Benali",
+      "source": "https://www.lnfa.dz/fr/club/928",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/928-1786734957.png",
+      "localLogo": "/images/clubs/dz-928.webp"
+    },
+    {
+      "id": "dz-756",
+      "name": "ASM Oran",
+      "source": "https://www.lnfa.dz/fr/club/756",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/756-1659551793.png",
+      "localLogo": "/images/clubs/dz-756.webp"
+    },
+    {
+      "id": "dz-539",
+      "name": "ESM Koléa",
+      "source": "https://www.lnfa.dz/fr/club/539",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/539-1656245278.png",
+      "localLogo": "/images/clubs/dz-539.webp"
+    },
+    {
+      "id": "dz-679",
+      "name": "NA Hussein Dey",
+      "source": "https://www.lnfa.dz/fr/club/679",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/NAHD.png",
+      "localLogo": "/images/clubs/dz-679.webp"
+    },
+    {
+      "id": "dz-705",
+      "name": "WA Mostaganem",
+      "source": "https://www.lnfa.dz/fr/club/705",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/705-1655979802.png",
+      "localLogo": "/images/clubs/dz-705.webp"
+    },
+    {
+      "id": "dz-671",
+      "name": "WA Tlemcen",
+      "source": "https://www.lnfa.dz/fr/club/671",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/Logo_WA_Tlemcen.png",
+      "localLogo": "/images/clubs/dz-671.webp"
+    },
+    {
+      "id": "dz-753",
+      "name": "JSM Tiaret",
+      "source": "https://www.lnfa.dz/fr/club/753",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/753-1758244903.png",
+      "localLogo": "/images/clubs/dz-753.webp"
+    },
+    {
+      "id": "dz-525",
+      "name": "RCAlarbaa",
+      "source": "https://www.lnfa.dz/fr/club/525",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/525-1659470602.png",
+      "localLogo": "/images/clubs/dz-525.webp"
+    },
+    {
+      "id": "dz-657",
+      "name": "MC El Bayadh",
+      "source": "https://www.lnfa.dz/fr/club/657",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/657-1642322327.png",
+      "localLogo": "/images/clubs/dz-657.webp"
+    },
+    {
+      "id": "dz-739",
+      "name": "JRB Taghit",
+      "source": "https://www.lnfa.dz/fr/club/739",
+      "logoSource": "https://www.lnfa.dz/clubs-logos/739-1656236710.png",
+      "localLogo": "/images/clubs/dz-739.webp"
+    }
+  ],
+  "rights": "Club crests are used for club identification. Rights remain with the respective clubs; confirm approved club assets before official handover."
+}

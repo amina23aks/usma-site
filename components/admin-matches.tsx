@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import AdminIcon from "./admin-icons";
+import OpponentPicker from "./opponent-picker";
 import { algerianInput, kickoffFromInput, matchLabel, matchDate, matchScore, matchStatuses, statusLabels, type AdminMatch, type MatchInput, type MatchPage, type SportingStatus } from "@/lib/matches/types";
 import { matchInput, matchValidationMessage } from "@/lib/matches/validation";
 async function request<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -35,7 +36,7 @@ function MatchEditor({ initial, onSaved, onCancel }: { initial: AdminMatch | nul
   const scored = status === "LIVE" || status === "FINISHED";
   return <section className="workspace-editor form-panel match-editor"><button type="button" className="workspace-back" disabled={busy} onClick={onCancel}><AdminIcon name="arrow" />Retour aux matchs</button><h2 ref={title} tabIndex={-1}>{initial ? `Modifier : ${matchLabel(initial)}` : "Nouvelle rencontre"}</h2><p className="small">{initial?.isPublished ? "Ce match est publié. Les modifications seront visibles sur le site après enregistrement et actualisation." : "Enregistrez les informations, puis publiez la rencontre quand elle est prête."}</p>
     <form onSubmit={save}><fieldset disabled={busy}><div className="match-form-grid">
-      <div className="workspace-editor-field"><label htmlFor="match-opponent">Adversaire</label><input id="match-opponent" name="opponent" defaultValue={initial?.opponent ?? ""} minLength={2} maxLength={100} required autoComplete="off" /></div>
+      <div className="workspace-editor-field"><label htmlFor="match-opponent">Adversaire</label><OpponentPicker initial={initial?.opponent} disabled={busy} /></div>
       <div className="workspace-editor-field"><label htmlFor="match-competition">Compétition</label><input id="match-competition" name="competition" defaultValue={initial?.competition ?? ""} minLength={2} maxLength={120} required /></div>
       <div className="workspace-editor-field"><label htmlFor="match-place">Position de l’USMA</label><select id="match-place" name="isHome" defaultValue={initial?.isHome === false ? "away" : "home"}><option value="home">Domicile · USMA en premier</option><option value="away">Extérieur · adversaire en premier</option></select></div>
       <div className="workspace-editor-field"><label htmlFor="match-venue">Stade <span className="muted">(facultatif)</span></label><input id="match-venue" name="venue" defaultValue={initial?.venue ?? ""} maxLength={180} placeholder="Laisser vide si non confirmé" /></div>

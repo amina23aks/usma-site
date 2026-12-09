@@ -1,4 +1,5 @@
 import "server-only";
+import { findClub } from "../clubs/catalogue";
 import { connection } from "next/server";
 import { getDatabaseClient } from "../database/client";
 import { DatabaseConfigurationError, readDatabaseConfig } from "../database/config";
@@ -13,7 +14,7 @@ function configured() {
   }
 }
 function dto(row: Match): PublicMatch {
-  return { slug: row.slug, opponent: row.opponent, competition: row.competition, venue: row.venue ?? "", kickoffAt: row.kickoffAt?.toISOString() ?? null,
+  return { slug: row.slug, opponent: findClub(row.opponent)?.name ?? row.opponent, competition: row.competition, venue: row.venue ?? "", kickoffAt: row.kickoffAt?.toISOString() ?? null,
     status: row.status, isHome: row.isHome, usmaGoals: row.usmaGoals, opponentGoals: row.opponentGoals };
 }
 // Design-only fallback. A configured/failed database never resurrects prototype results.

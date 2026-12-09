@@ -23,10 +23,11 @@ and generated imagery identifiable until the club supplies approved material.
 - PRs #3, #4 and #5 are merged, including Cloudinary news uploads, managed
   categories, ordered albums and the compact admin workspace. Their hosted
   migrations/grants and private configuration are described below.
-- The current follow-up adds protected fixture/result management and connects
+- PR #6 is merged: protected fixture/result management connects
   public matches/homepage cards to PostgreSQL. It preserves the registered
-  `feat/admin-news` Preview Google callback. Apply the additive match migration
-  and accept Preview before merging this new PR.
+  `feat/admin-news` Preview Google callback. The owner demonstrated a live-result
+  record on 8 December. The next follow-up refines filters/detail design and adds
+  a searchable LFP/LNFA club catalogue with local optimized crests.
 - Homepage news, the paginated/category archive and article detail read published
   database records. Drafts, archived items and future publications are excluded.
   A pre-stream visibility check gives hidden article URLs a real HTTP 404.
@@ -542,3 +543,38 @@ Organizational references reviewed for the club-photo presentation:
 https://fcbayern.com/en/photos/2026/11/gallery-final-training-ahead-of-bundesliga-game-against-koeln
 and https://www.fcbarcelona.com/en/photos/3944551/photos-from-the-training-session.
 The layout, palette and orientation rules remain specific to this USMA site.
+
+
+## Club selection and match-centre refinement (8 December 2026)
+
+The opponent field is a searchable keyboard/touch combobox. It includes 16 Ligue 1
+and 32 Ligue 2 clubs from the 2026/2027 LFP/LNFA directories, with exact source
+URLs retained in `docs/data/clubs-sources.json`. This is a dated top-two-division
+catalogue, not a claim to include every Algerian amateur club. Other opponents can
+still be entered as text. MCA/JSK/French/Arabic aliases resolve to canonical names;
+USMA is not offered as its own opponent. The server resolves only catalogue logos
+and accepts no client-supplied logo URL. Existing `mca` records acquire the correct
+public identity without changing their slug, score, visibility or stored data until
+an explicit save. Static crests are small local WebP files; a failure falls back to
+a neutral monogram. No provider account, API request per visitor, new dependency,
+new environment variable or database migration is required for this UI/catalogue.
+
+Match tabs now use compact padded segmented links with visible keyboard focus.
+Fixture cards show club crests, readable score/status and venue/date. Detail has
+a responsive white scoreboard, home/away labels, Algeria kickoff/stadium/competition
+facts and a compact return link. Unknown information and demo/source states remain
+explicit. It includes no invented statistics, polling or automatic score feed.
+
+API research checked the official API-Football coverage/pricing/docs: Algeria Ligue 1,
+Ligue 2 and national cups are listed; the free plan has 100 requests/day but limited
+seasons, so current-season coverage must be checked in the owner's account before
+integration. See https://www.api-football.com/coverage and
+https://www.api-football.com/pricing . No API key/account/subscription or automatic
+import was configured. A later connector should retrieve server-side, keep last
+verified snapshots through outages, budget calls and preserve manual overrides.
+
+Acceptance: search `m`, choose MCA by keyboard or touch, save/reload and see MC Alger
+with its crest on public fixtures/detail. Check a custom non-catalogue opponent,
+all three public tabs, 320/390px phone and desktop details, result 0–0, unknown time,
+postponed/cancelled/live states, and hidden URLs remaining 404. No SQL is needed
+beyond the already required `20261208120000_match_management` migration from PR #6.

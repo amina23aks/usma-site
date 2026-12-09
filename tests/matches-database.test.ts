@@ -34,3 +34,12 @@ test("invalid sporting results and unexpected privileged fields never write a ma
   for (const match of [{ ...input, isPublished: true }, { ...input, status: "FINISHED" }, { ...input, status: "LIVE", usmaGoals: 1 }, { ...input, status: "SCHEDULED", usmaGoals: 0, opponentGoals: 0 }]) await assert.rejects(createAdminMatch(identity, { match: { ...match, ...where } }));
   assert.equal(await db.match.count({ where }), before);
 });
+
+test("known opponent aliases use canonical catalogue names and safe local logos; custom opponents stay supported", async()=>{
+  const created=await createAdminMatch(identity,{match:{...input,opponent:'mca'}});
+  assert.equal(created.opponent,'MC Alger');
+  const row=await db.match.findUniqueOrThrow({where:{id:created.id}});assert.equal(row.opponentLogoUrl,'/images/clubs/dz-677.webp');
+  const edited=await updateAdminMatch(identity,created.id,{action:'save',updatedAt:created.updatedAt,match:{...input,opponent:'JSK'}});
+  assert.equal(edited.opponent,'JS Kabylie');assert.equal(edited.slug,created.slug);
+  await assert.rejects(createAdminMatch(identity,{match:{...input,opponent:'USMA'}}),/différent/);
+});
