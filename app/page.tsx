@@ -5,6 +5,7 @@ import NewsSpotlight from "@/components/news-spotlight";
 import TrophyExplorer from "@/components/trophy-explorer";
 import SquadShowcase from "@/components/squad-showcase";
 import ProductShowcase from "@/components/product-showcase";
+import VideoShowcase from "@/components/video-showcase";
 import PartnerStrip from "@/components/partner-strip";
 export default function Home() {
     return (<main id="main">
@@ -42,6 +43,8 @@ export default function Home() {
         </div>
         <NewsSpotlight />
       </section>
+
+      <VideoShowcase />
 
       <section data-reveal="up" className="section dark-section" id="equipe" aria-labelledby="squad-title">
         <div className="wrap">

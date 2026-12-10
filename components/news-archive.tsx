@@ -27,7 +27,7 @@ export default function NewsArchive({
   const pages = Math.max(1, Math.ceil(total / 12));
   return (
     <>
-      <nav className="filter-row" aria-label="Catégories d’actualités">
+      <nav className="filter-row news-category-filters" aria-label="Catégories d’actualités">
         {["Tous", ...categories].map((item) => (
           <Link
             key={item}

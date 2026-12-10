@@ -82,7 +82,7 @@ reduced motion, no-JavaScript visibility, the compact history intro and coloured
 only a disposable loopback `usma_test`, never the owner's databases or accounts.
 Live Google OAuth and hosted content acceptance remain owner checks.
 
-This follow-up needs **no migration, SQL grant, API key or Vercel variable**.
+The presentation changes above need **no migration, SQL grant, API key or Vercel variable**. The managed video feature below adds one reviewed table.
 Owner acceptance on the stable `feat/admin-news` Preview:
 
 1. Read the new hero and section headings on desktop and phone.
@@ -99,6 +99,90 @@ Merge the new presentation PR after Preview acceptance; this updates
 https://usma-site.vercel.app. To bring merged code into Windows VS Code, preserve
 local edits first, switch to `master`, then use **Git: Pull** from the command
 palette. Local `usma_dev` and shared hosted `neondb` keep separate content.
+
+## Managed YouTube selection and news filters · 10 December 2026
+
+The homepage now has an optional “L’USMA en vidéo.” selection after the news.
+The owner pastes a public YouTube link and supplies its title at `/admin/videos`.
+
+- Exactly the newest **up to four visible records**, ordered by addition time
+  then ID, appear. A fifth addition replaces the oldest card in the selection
+  without deleting its record. Hiding a selected item backfills from the next
+  visible record. Editing a title/link or re-showing an old record preserves its
+  original addition order. All records remain available in the paginated admin.
+- Videos, Shorts and live links normalize to a canonical watch URL. Duplicate
+  video IDs return a clear conflict. Only HTTPS links on the exact reviewed
+  YouTube hosts are accepted; channels/playlists, executable URLs, arbitrary
+  thumbnails, client-supplied visibility/dates and stale writes are rejected.
+- Playback opens YouTube in a new tab. There is no embedded player, autoplay,
+  YouTube Data API, API key, polling, background synchronization or provider SDK.
+  Four lazy thumbnail images come directly from `i.ytimg.com`; Vercel image
+  optimization is skipped for them. A failed thumbnail keeps the title, link
+  and play treatment usable. This avoids video storage/streaming charges in
+  PostgreSQL/Cloudinary and API quota usage, not normal website/database costs.
+- Link availability, channel ownership and the video's true YouTube publication
+  date are not fetched. The owner checks playback before adding a public link.
+  “Latest” means latest added to this library, not automatic channel ingestion.
+- Admin reads/writes use the existing verified Google identity, same-origin JSON
+  checks, write rate limit and server-side validation. Changes refresh the home
+  route. The public query reads four indexed rows only and hides the optional
+  section on an empty library, missing migration/grant or database failure.
+- News category filters now use complete rounded, 44px touch targets with a
+  distinct red current state, keyboard focus and wrapping for narrow screens.
+
+### One-time video activation on the owner's PC
+
+The reviewed additive `20261210180000_video_library` migration creates only
+`club_videos`, its unique/index/check constraints; it changes no existing content.
+No migration runs during a Vercel build. First fetch/pull the current
+`feat/admin-news` code in VS Code, preserving any local edits and private env files.
+In the VS Code terminal at `C:\usma\usma-site`, generate the updated local client:
+
+```powershell
+npm run db:generate
+```
+
+Then activate the **shared hosted demo database `neondb`**, using the existing
+private runtime `DATABASE_URL` and migration `DIRECT_URL` in `.env.preview.local`:
+
+```powershell
+node --conditions=react-server --import tsx scripts/database.ts setup-videos --env-file .env.preview.local --target neondb
+```
+
+The command verifies both database targets, applies pending reviewed migrations,
+identifies the actual runtime role through `current_user`, grants only
+SELECT/INSERT/UPDATE on `club_videos`, then verifies those permissions and a read.
+It does not guess a role name or grant DELETE/schema/migration-table privileges.
+Expected final output: **Videos ready: runtime read/create/update verified.**
+Re-running setup is safe; it does not add or publish video records. Its grant is
+additive and does not revoke any privileges already held by the configured role.
+A read-only follow-up is `check-videos --env-file .env.preview.local` with the same
+Node invocation. Production-labelled migration profiles retain the explicit
+production confirmation and private DIRECT_URL requirements.
+
+For **local `usma_dev` only**, use the same setup command with `--target usma_dev`
+and omit `--env-file .env.preview.local`. Its video content remains separate.
+No new environment variable, Google API configuration or Cloudinary change is
+needed. Hosted Preview/Production keep sharing their existing demo database.
+
+Verified for this update: lint, TypeScript, production build, 36 unit/security
+checks, 30 isolated database checks and 15 HTTP checks passed. Three existing
+Cloudinary-provider HTTP fixture checks were skipped because the fixture was not
+configured; no real provider or live Google session was used. Browser checks at
+1440/390/320px cover the real admin add/edit/hide/show form, five retained links
+versus four public cards, thumbnail failure, no-JavaScript links, category
+navigation and page overflow. The presentation/portrait/history/reduced-motion
+regressions also passed. Setup was run twice on fresh isolated `usma_test` to
+verify idempotence, the automatically selected limited role, and read-only check.
+Missing-table/grant rollout and recovery checks keep the homepage available;
+no owner database was accessed. Hosted activation and real video playback remain
+owner acceptance checks.
+
+Owner acceptance after setup: add five distinct real YouTube links/titles and
+check that only the newest four appear on desktop/phone; open a card in YouTube;
+hide a selected video and check the next record returns; edit/re-show and reload;
+check the category pills and keyboard navigation. A YouTube-private/deleted video
+must be hidden manually; the site does not independently monitor its availability.
 
 ## Stack and commands
 
@@ -136,7 +220,7 @@ npm run build
 
 `npm test` covers configuration, identity allowlisting, origin/body validation
 and input constraints. `npm run test:db` needs an explicitly isolated loopback
-`usma_test` with all seven migrations and a limited runtime role. `npm run test:http`
+`usma_test` with all eight migrations and a limited runtime role. `npm run test:http`
 needs a loopback production test server, that isolated database and test-only
 auth credentials. It creates records and must never target Neon or `usma_dev`.
 
@@ -377,6 +461,7 @@ create public bypass/share links as part of implementation.
 | `/actualites`, `/actualites/[slug]`, `/admin`, `/connexion` | News/auth and responsive confirmations are merged; photo/category follow-up awaits hosted migrations/grants and owner acceptance |
 | `/matchs`, `/matchs/[slug]`, `/admin/matchs` | Persistent protected fixtures/results, home/away, explicit publication, status/score validation and Algeria time implemented; owner applies the additive match migration and accepts Preview |
 | `/equipe`, `/equipe/[slug]`, `/admin/equipe` | Protected player profiles, verified portraits, publication/archive, sourced optional 28-player LFP draft import and public squad are implemented; apply the squad migration/grant and accept Preview |
+| `/admin/videos`, homepage videos | Managed latest-four YouTube selection; apply the video setup command above and accept real links in Preview |
 | `/contact` | Local validation and simulated confirmation only; choose and implement real mail delivery with spam controls if required |
 | Images | Cloudinary selected on 7 December; news upload/preview/verification and optimized rendering implemented. Owner cloud account setup and a real hosted upload remain to be verified; player portraits reuse verified uploads; full media cleanup/provider migration remain later scopes |
 | Store | Four concept products, no stock/cart/payment/customer accounts; independent store is separate scope |
@@ -390,7 +475,7 @@ Delivery order after news acceptance:
    using a new test category; shared demo data also appears in Production.
    Merge only after acceptance; verify Production with the same shared demo account.
 2. Accept the match-management Preview: apply its additive migration, create a private fixture, publish, edit a 0–0 result, unpublish and verify visitor freshness before merging.
-3. Accept player/squad management and the optional LFP draft import; provide approved portraits. Real contact delivery is the next functional feature if included in the MVP.
+3. Accept player/squad management and the optional LFP draft import; provide approved portraits. Activate and accept the latest-four YouTube library requested on 10 December. Real contact delivery/spam controls remain the next functional feature if included in the MVP.
 4. UX/performance pass: phone/tablet/desktop, image crops, font loading, keyboard,
    reduced motion, loading/empty/error states and measured Core Web Vitals.
 5. Operations/security: monitoring, error logs without secrets, dependency checks,

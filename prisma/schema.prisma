@@ -160,3 +160,16 @@ model Player {
   @@index([status, position, name])
   @@map("players")
 }
+
+// YouTube links only. Video files and playback stay on YouTube.
+model ClubVideo {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String   @db.VarChar(160)
+  youtubeId   String   @unique @map("youtube_id") @db.VarChar(11)
+  isPublished Boolean  @default(true) @map("is_published")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([isPublished, createdAt(sort: Desc), id(sort: Desc)])
+  @@map("club_videos")
+}
