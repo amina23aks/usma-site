@@ -13,7 +13,12 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/4/47/La_premi%C3%A8re_%C3%A9quipe_de_l%27USM_Alger_en_1937.jpg",
     "date": "1937",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": false,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "archive-1963",
@@ -30,7 +35,12 @@
     "date": "1963",
     "checkedAt": "2026-12-09",
     "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
-    "sourceMetadataDate": "2013-11-26 20:36:36"
+    "sourceMetadataDate": "2013-11-26 20:36:36",
+    "usmaKit": false,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "archive-1981",
@@ -46,7 +56,12 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Djamel_Keddou%2C_1981-06-19.jpg",
     "date": "1981-06-19",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": false,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "archive-1995",
@@ -63,7 +78,12 @@
     "date": "1995",
     "checkedAt": "2026-12-09",
     "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
-    "sourceMetadataDate": "2016-09-23"
+    "sourceMetadataDate": "2016-09-23",
+    "usmaKit": false,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "archive-2014",
@@ -79,7 +99,12 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/5/51/USM_Alger%2C_2014-02-15.jpg",
     "date": "2014-02-15 18:00:30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": false,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "archive-2026",
@@ -95,23 +120,96 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/c/c7/USM_Alger_champion_de_la_Coupe_de_la_Conf%C3%A9d%C3%A9ration_de_la_CAF_2026.webp",
     "date": "2026-05-16",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": false,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-104658",
+    "src": "/images/editorial/player-104658.webp",
+    "width": 800,
+    "height": 533,
+    "bytes": 50172,
+    "title": "Ala Eddine Limane avec l’USM Alger",
+    "author": "AfricaFoot · source photo indiquée : USMA Facebook · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://africafoot.com/ala-eddine-limane-usm-alger-talents-algeriens/",
+    "original": "https://africafoot.com/wp-content/uploads/2026/09/limane-usma.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-377459",
+    "src": "/images/editorial/player-377459.webp",
+    "width": 593,
+    "height": 395,
+    "bytes": 50194,
+    "title": "Ilyes Chetti avec l’USM Alger",
+    "author": "Compétition · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://www.competition.dz/actualites/ligue-1/usma-ilyes-chetti-s-engage-pour-trois-saisons.html",
+    "original": "https://www.competition.dz/images/CH1.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "8% 10%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-377487",
     "src": "/images/editorial/player-377487.webp",
-    "width": 604,
-    "height": 1200,
-    "bytes": 62444,
-    "title": "Houssam Ghacha avec Antalyaspor, le 30 novembre 2021.",
-    "author": "Antalyaspor A.Ş.",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Houssam_Ghacha_at_Antalyaspor_vs_Amed_SK_20211130_(cropped).jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/0/06/Houssam_Ghacha_at_Antalyaspor_vs_Amed_SK_20211130_%28cropped%29.jpg",
-    "date": "2021-11-30 22:30",
-    "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "width": 800,
+    "height": 640,
+    "bytes": 45228,
+    "title": "Houssam Ghacha avec l’USM Alger",
+    "author": "Compétition · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://www.competition.dz/actualites/ligue-1/usma-ghacha-dans-le-dur.html",
+    "original": "https://www.competition.dz/images/2026/A_Ghacha_Decisif.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1.5
+    }
+  },
+  {
+    "key": "player-377498",
+    "src": "/images/editorial/player-377498.webp",
+    "width": 407,
+    "height": 342,
+    "bytes": 15090,
+    "title": "Dhirar Bensaâdallah avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/bensaadallah-une-bonne-saison-passe-par-une-bonne-preparation/",
+    "original": "https://infosport.dz/wp-content/uploads/2026/08/Bensaadallah.png",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-377559",
@@ -127,7 +225,12 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/1/10/Glody_Likonza_en_finale_Coupe_d%27Alg%C3%A9rie_2026.jpg",
     "date": "2026-04-30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-377676",
@@ -143,7 +246,75 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/8/85/Imadeddine_Azzi_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
     "date": "2026-04-30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-40290",
+    "src": "/images/editorial/player-40290.webp",
+    "width": 745,
+    "height": 470,
+    "bytes": 52540,
+    "title": "Haithem Loucif avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/loucif-precieux-dans-plusieurs-registres/",
+    "original": "https://infosport.dz/wp-content/uploads/2025/02/Loucif-.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 5%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-40804",
+    "src": "/images/editorial/player-40804.webp",
+    "width": 800,
+    "height": 1001,
+    "bytes": 62078,
+    "title": "Mohamed Idir Hadid avec l’USM Alger",
+    "author": "Compétition · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://www.competition.dz/actualites/ligue-1/usma-hadid-veut-bousculer-la-hierarchie.html",
+    "original": "https://www.competition.dz/images/2026/A_Hadid_Concurrence.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 5%",
+      "zoom": 1.1
+    }
+  },
+  {
+    "key": "player-40921",
+    "src": "/images/editorial/player-40921.webp",
+    "width": 800,
+    "height": 800,
+    "bytes": 68638,
+    "title": "Oussama Benbot avec l’USM Alger",
+    "author": "USM Alger · compte officiel · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://x.com/USMAofficiel/status/1723364466509726074",
+    "original": "https://pbs.twimg.com/media/F-qe17EWUAAlgkJ.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1.65
+    }
   },
   {
     "key": "player-40928",
@@ -159,7 +330,12 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Zakaria_Draoui_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
     "date": "2026-04-30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-40983",
@@ -175,7 +351,33 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/9/95/Sa%C3%A2di_Radouani_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
     "date": "2026-04-30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-41104",
+    "src": "/images/editorial/player-41104.webp",
+    "width": 621,
+    "height": 621,
+    "bytes": 30112,
+    "title": "Abdelmoumen Sifour avec l’USM Alger",
+    "author": "Rivalité Sport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://rivalite.dz/football-abdelmoumen-sifour-rejoint-lusma/",
+    "original": "https://rivalite.dz/wp-content/uploads/2023/08/FB_IMG_1692584363392.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1.3
+    }
   },
   {
     "key": "player-41117",
@@ -191,7 +393,33 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/3/30/Ahmed_Khaldi_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
     "date": "2026-04-30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-41121",
+    "src": "/images/editorial/player-41121.webp",
+    "width": 800,
+    "height": 457,
+    "bytes": 24102,
+    "title": "Ghiles Guenaoui avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/guenaoui-relance-la-concurrence-en-attaque/",
+    "original": "https://infosport.dz/wp-content/uploads/2024/11/Ghiles-Guenaoui-1400x800.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-41177",
@@ -207,23 +435,138 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/1/15/Achref_Abada_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
     "date": "2026-04-30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-41196",
     "src": "/images/editorial/player-41196.webp",
+    "width": 660,
+    "height": 465,
+    "bytes": 27544,
+    "title": "Abderaouf Benguit avec l’USM Alger",
+    "author": "Compétition · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://www.competition.dz/actualites/ligue-1/usma-tout-pour-recuperer-benguit.html",
+    "original": "https://www.competition.dz/images/2026/A_Benguit_Incertain.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 10%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-42252",
+    "src": "/images/editorial/player-42252.webp",
     "width": 800,
-    "height": 996,
-    "bytes": 66542,
-    "title": "Abderaouf Benguit en finale de la Coupe d'Algérie 2025-2026",
-    "author": "Algeria Press Service",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-    "source": "https://commons.wikimedia.org/wiki/File:Abderaouf_Benguit_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Abderaouf_Benguit_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
-    "date": "2026-04-30",
-    "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "height": 902,
+    "bytes": 61722,
+    "title": "Mohamed El Amine Ramdaoui avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/ramdaoui-reprend-en-marge-du-groupe/",
+    "original": "https://infosport.dz/wp-content/uploads/2026/08/IMG_1769.jpeg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1.55
+    }
+  },
+  {
+    "key": "player-42567",
+    "src": "/images/editorial/player-42567.webp",
+    "width": 800,
+    "height": 492,
+    "bytes": 29148,
+    "title": "Mohamed Amine Gherbi avec l’USM Alger",
+    "author": "Planète Sport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://planetesport.dz/usma-gherbi-cest-pour-lusma-que-je-voulais-jouer/",
+    "original": "https://planetesport.dz/wp-content/uploads/2026/08/GHERBI.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1.05
+    }
+  },
+  {
+    "key": "player-504446",
+    "src": "/images/editorial/player-504446.webp",
+    "width": 800,
+    "height": 997,
+    "bytes": 42054,
+    "title": "Che Malone avec l’USM Alger",
+    "author": "Compétition · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://www.competition.dz/actualites/ligue-1/usma-che-malone-e-bouderbala-officiellement-presentes.html",
+    "original": "https://www.competition.dz/images/2018/A_Malone_Entr.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 5%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-507223",
+    "src": "/images/editorial/player-507223.webp",
+    "width": 780,
+    "height": 470,
+    "bytes": 26900,
+    "title": "Aimé Tendeng avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/tendeng-ok-pour-rempiler-en-attendant-che-malone/",
+    "original": "https://infosport.dz/wp-content/uploads/2026/01/Tendeng-1.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 5%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-52077",
+    "src": "/images/editorial/player-52077.webp",
+    "width": 342,
+    "height": 330,
+    "bytes": 15028,
+    "title": "Rayane Abdelmadjid Mahrouz avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/mahrouz-on-doit-enchainer-a-tizi/",
+    "original": "https://infosport.dz/wp-content/uploads/2026/08/mahrouz.png",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 5%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-601551",
@@ -239,22 +582,95 @@
     "original": "https://upload.wikimedia.org/wikipedia/commons/1/19/Dramane_Kamagat%C3%A9_en_finale_de_la_Coupe_d%27Alg%C3%A9rie_2025-2026.jpg",
     "date": "2026-04-30",
     "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 12%",
+      "zoom": 1
+    }
   },
   {
     "key": "player-618358",
     "src": "/images/editorial/player-618358.webp",
     "width": 800,
-    "height": 1067,
-    "bytes": 123212,
-    "title": "Farid Boulaya avant le match RC Lens / FC Metz, comptant pour la vingt-quatrième journée du championnat de France de Ligue 2 2018-2019, le 9 février 2019, au Stade Bollaert-Delelis.",
-    "author": "Supporterhéninois",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    "source": "https://commons.wikimedia.org/wiki/File:RC_Lens_-_FC_Metz_(09-02-2019)_45.jpg",
-    "original": "https://upload.wikimedia.org/wikipedia/commons/9/9b/RC_Lens_-_FC_Metz_%2809-02-2019%29_45.jpg",
-    "date": "2019-02-09 15:18:10",
-    "checkedAt": "2026-12-09",
-    "changes": "Redimensionnement et conversion WebP ; cadrage d’affichage selon le support."
+    "height": 534,
+    "bytes": 49504,
+    "title": "Farid Boulaya avec l’USM Alger",
+    "author": "Compétition · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://competition.dz/actualites/ligue-1/usma-boulaya-lance-enfin-sa-saison.html",
+    "original": "https://competition.dz/images/2026/A_Boulaya_LES.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "34% 5%",
+      "zoom": 1.18
+    }
+  },
+  {
+    "key": "player-64817",
+    "src": "/images/editorial/player-64817.webp",
+    "width": 800,
+    "height": 457,
+    "bytes": 21176,
+    "title": "Mohamed Bouderbala avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/bouderbala-enfin-le-but-liberateur/",
+    "original": "https://infosport.dz/wp-content/uploads/2026/02/Bouderbal-1400x800.jpg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-68884",
+    "src": "/images/editorial/player-68884.webp",
+    "width": 407,
+    "height": 517,
+    "bytes": 17340,
+    "title": "Walid Kourdi avec l’USM Alger",
+    "author": "Planète Sport · édition du 25 janvier 2026, p. 4 · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://planetesport.dz/wp-content/uploads/2026/01/6035.pdf#page=4",
+    "original": "https://planetesport.dz/wp-content/uploads/2026/01/6035.pdf",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 5%",
+      "zoom": 1
+    }
+  },
+  {
+    "key": "player-69010",
+    "src": "/images/editorial/player-69010.webp",
+    "width": 714,
+    "height": 430,
+    "bytes": 25784,
+    "title": "Salah Eddine Bouziani avec l’USM Alger",
+    "author": "Infosport · crédit photographique non précisé",
+    "license": "Droits réservés · aucune licence libre indiquée",
+    "licenseUrl": "",
+    "source": "https://infosport.dz/bouziani-je-suis-venu-pour-gagner-des-titres/",
+    "original": "https://infosport.dz/wp-content/uploads/2026/08/IMG_1768.jpeg",
+    "date": "Date de prise de vue non précisée",
+    "checkedAt": "2026-12-10",
+    "changes": "Conversion WebP et redimensionnement ; cadrage de présentation dans le site, sans modification du visage ou du maillot.",
+    "usmaKit": true,
+    "display": {
+      "position": "50% 0%",
+      "zoom": 1
+    }
   }
 ]

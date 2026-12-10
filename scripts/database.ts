@@ -12,27 +12,29 @@ const loaded = loadEnv({ path: explicitEnvFile || ".env", quiet: true, override:
 async function main() {
   if (envFileIndex >= 0 && (!explicitEnvFile || loaded.error)) throw new Error("The requested private environment file could not be loaded.");
   const command = process.argv[2];
-  if (!["check", "migrate", "seed"].includes(command)) throw new Error("Unknown database command.");
+  if (!["check", "migrate", "seed", "setup-videos", "check-videos"].includes(command)) throw new Error("Unknown database command.");
   const config = readDatabaseConfig();
   const targetIndex = process.argv.indexOf("--target");
-  if (command !== "check") assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1], {
-    operation: command as "migrate" | "seed",
+  if (!["check", "check-videos"].includes(command)) assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1], {
+    operation: command === "seed" ? "seed" : "migrate",
     confirmProductionMigration: process.argv.includes("--confirm-production-migration"),
   });
-  if (config.environment === "production" && command === "migrate" && !process.env.DIRECT_URL) {
+  if (config.environment === "production" && ["migrate", "setup-videos"].includes(command) && !process.env.DIRECT_URL) {
     throw new Error("Production migrations require an explicit private DIRECT_URL for the migration identity.");
   }
+  let runtimeRole = "";
   // Check both live connection targets before any schema/data mutation.
   for (const connectionString of new Set([config.connectionString, config.migrationConnectionString])) {
     const connection = new Client({ connectionString, connectionTimeoutMillis: 5000, query_timeout: 5000 });
     try {
       await connection.connect();
-      const result = await connection.query<{ database: string }>("SELECT current_database() AS database");
+      const result = await connection.query<{ database: string; role: string }>("SELECT current_database() AS database, current_user AS role");
       if (result.rows[0]?.database !== config.expectedDatabase) throw new Error("Database target mismatch.");
+      if (connectionString === config.connectionString) runtimeRole = result.rows[0].role;
     } finally { await connection.end(); }
   }
   console.log(`Verified target: ${config.environment} / ${config.expectedDatabase}`);
-  if (command === "migrate") {
+  if (["migrate", "setup-videos"].includes(command)) {
     console.log("Applying reviewed additive migrations. No reset, drop or forced schema push is used.");
     const result = spawnSync(process.execPath, [path.resolve("node_modules/prisma/build/index.js"), "migrate", "deploy", "--config", "prisma7.config.ts"], {
       encoding: "utf8", env: process.env, timeout: 120000,
@@ -40,9 +42,25 @@ async function main() {
     const safe = redactDatabaseOutput((result.stdout ?? "") + (result.stderr ?? ""), [config.connectionString, config.migrationConnectionString]);
     console.log(safe);
     if (result.error || result.status !== 0) throw new Error("Migration did not complete. Inspect the reviewed output; do not reset the database.");
-    return;
+    if (command === "migrate") return;
+    if (!runtimeRole) throw new Error("Could not identify the configured runtime role.");
+    const migration = new Client({ connectionString: config.migrationConnectionString, connectionTimeoutMillis: 5000, query_timeout: 5000 });
+    try {
+      await migration.connect();
+      // Role comes from current_user on the runtime connection, never a CLI string.
+      const quotedRole = '"' + runtimeRole.replaceAll('"', '""') + '"';
+      await migration.query(`GRANT SELECT, INSERT, UPDATE ON TABLE public.club_videos TO ${quotedRole}`);
+    } finally { await migration.end(); }
+    console.log("Video-table read/create/update granted to the configured runtime role. No delete, schema or role privileges were granted.");
   }
   const db = getDatabaseClient();
+  if (["setup-videos", "check-videos"].includes(command)) {
+    const permissions = await db.$queryRaw<Array<{ read: boolean; insert: boolean; update: boolean }>>`SELECT has_table_privilege(current_user, 'public.club_videos', 'SELECT') AS read, has_table_privilege(current_user, 'public.club_videos', 'INSERT') AS insert, has_table_privilege(current_user, 'public.club_videos', 'UPDATE') AS update`;
+    if (!permissions[0]?.read || !permissions[0]?.insert || !permissions[0]?.update) throw new Error("Video-table access is incomplete. Run the reviewed setup-videos command with the private migration profile.");
+    await db.clubVideo.findFirst({ select: { id: true } });
+    console.log("Videos ready: runtime read/create/update verified. No video was added or published by setup.");
+    return;
+  }
   if (command === "seed") {
     const category = await db.newsCategory.findFirst({ orderBy: { name: "asc" } });
     if (!category) throw new Error("Create a news category before demo seeding.");

@@ -1,5 +1,6 @@
 import type { SVGProps } from "react";
 type Name =
+  | "video"
   | "news"
   | "categories"
   | "home"
@@ -15,6 +16,7 @@ type Name =
   | "info"
   | "lock";
 const paths: Record<Name, React.ReactNode> = {
+  video: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="m10 9 5 3-5 3V9Z" /></>,
   categories: <><path d="M3 3h8l10 10-8 8L3 11z" /><circle cx="7.5" cy="7.5" r="1" /></>,
   news: (
     <>

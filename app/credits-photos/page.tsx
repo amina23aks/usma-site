@@ -3,9 +3,9 @@ export const metadata = { title: 'Crédits photographiques · USM Alger' };
 export default function PhotoCredits() {
   return <main id="main" className="wrap page-content photo-credits">
     <p className="eyebrow red">Les photographies du club</p><h1>Images & archives.</h1>
-    <p>Des photographies réelles, conservées avec leur date, leur auteur et leur provenance. Les portraits peuvent montrer un joueur sous un ancien maillot. Les images ajoutées depuis l’administration restent prioritaires.</p>
+    <p>Des photographies réelles, conservées avec leur date, leur auteur et leur provenance. Les portraits sélectionnés présentent les joueurs avec l’USMA, en match, à l’entraînement ou lors de leur présentation. Les images ajoutées depuis l’administration restent prioritaires.</p>
     {editorialPhotos.map(photo => <article key={photo.key} id={photo.key}>
-      <h2>{photo.title}</h2><p>{photo.author} · {photo.license} · {photo.date.slice(0,10)}</p><p>{photo.changes}</p>
+      <h2>{photo.title}</h2><p>{photo.author} · {photo.license} · {photo.date}</p><p>{photo.changes}</p>
       <a href={photo.source} target="_blank" rel="noreferrer">Photographie d’origine ↗</a>
       {photo.licenseUrl && <> · <a href={photo.licenseUrl} target="_blank" rel="noreferrer">Licence ↗</a></>}
     </article>)}
