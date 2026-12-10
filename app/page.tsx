@@ -18,14 +18,12 @@ export default function Home() {
             <em>Le sang noir.</em>
           </h1>
           <p>
-            Des tribunes au terrain, une passion qui traverse les générations.
+            De Soustara aux tribunes, Alger vibre en rouge et noir depuis 1937.
           </p>
           <Link className="button" href="/actualites">
-            Vivre le club <span aria-hidden="true">↗</span>
+            Suivre l’USMA <span aria-hidden="true">↗</span>
           </Link>
-        <a className="hero-scroll" href="#actualites">Explorer <span aria-hidden="true">↓</span></a>
         </div>
-        <span className="hero-credit">Image conceptuelle générée</span>
       </section>
 
       <section className="wrap match-section" id="matchs" aria-label="Résultats et prochaines rencontres de démonstration">
@@ -35,8 +33,8 @@ export default function Home() {
       <section className="section wrap" id="actualites" aria-labelledby="news-title">
         <div className="section-heading">
           <div>
-            <p className="eyebrow red">Dans la vie du club</p>
-            <h2 id="news-title">À la une.</h2>
+            <p className="eyebrow red">L’actualité usmiste</p>
+            <h2 id="news-title">Au cœur de l’USMA.</h2>
           </div>
           <Link className="text-link" href="/actualites">
             Toutes les actualités
@@ -49,8 +47,8 @@ export default function Home() {
         <div className="wrap">
           <div className="section-heading">
             <div>
-              <p className="eyebrow">Un même maillot</p>
-              <h2 id="squad-title">Équipe première.</h2>
+              <p className="eyebrow">L’effectif</p>
+              <h2 id="squad-title">Les Rouge et Noir.</h2>
             </div>
             <Link className="text-link" href="/equipe">
               Tout l’effectif
@@ -62,16 +60,16 @@ export default function Home() {
 
       <section className="section wrap" id="histoire" aria-labelledby="history-title">
         <div className="home-history-spread">
-          <div className="home-history-image"><Image src="/images/history-casbah.webp" alt="Évocation générée de la Casbah et des couleurs du club" fill sizes="(max-width: 800px) 100vw, 55vw"/><span>1937</span></div>
-          <div className="home-history-copy"><p className="eyebrow red">Notre histoire a une adresse.</p><h2 id="history-title">Alger dans<br />la peau.</h2><p>Une ville, des générations et des souvenirs qui nous relient. Des origines aux conquêtes, parcourez les grandes dates du club.</p><Link className="text-link" href="/histoire">Remonter le fil ↗</Link></div>
+          <figure className="home-history-archive"><div className="home-history-image"><Image src="/images/editorial/archive-1937.webp" alt="La première équipe de l’USM Alger en 1937" fill sizes="(max-width:800px) 100vw, 55vw"/><span>1937</span></div><figcaption>La première équipe, en 1937. <Link href="/credits-photos#archive-1937">Archives & source ↗</Link></figcaption></figure>
+          <div className="home-history-copy"><p className="eyebrow red">Soustara, nos origines</p><h2 id="history-title">L’USMA.<br />Une histoire d’Alger.</h2><p>Fondée le 5 juillet 1937, l’Union sportive musulmane algéroise devient en 1963 le premier champion de l’Algérie indépendante. Des premiers terrains aux conquêtes africaines, retrouvez les visages et les dates qui ont construit le club.</p><Link className="text-link" href="/histoire">Découvrir notre histoire ↗</Link></div>
         </div>
       </section>
 
       <section className="section dark-section" id="palmares" aria-labelledby="trophy-title">
         <div className="wrap">
           <div className="section-heading">
-            <div><p className="eyebrow">La mémoire rouge & noire</p><h2 id="trophy-title">Des soirées. Des étoiles.</h2></div>
-            <Link className="text-link" href="/palmares">Entrer dans le musée ↗</Link>
+            <div><p className="eyebrow">Les titres de l’USMA</p><h2 id="trophy-title">Un palmarès. Notre fierté.</h2></div>
+            <Link className="text-link" href="/palmares">Tous les sacres ↗</Link>
           </div>
           <TrophyExplorer compact/>
         </div>
@@ -80,11 +78,11 @@ export default function Home() {
       <section className="section wrap" id="boutique" aria-labelledby="shop-title">
         <div className="section-heading">
           <div>
-            <p className="eyebrow red">Porter les couleurs</p>
+            <p className="eyebrow red">La collection rouge et noire</p>
             <h2 id="shop-title">
-              Rouge & noir,
+              Les couleurs
               <br />
-              au quotidien.
+              de Soustara.
             </h2>
           </div>
           <Link className="text-link" href="/boutique">

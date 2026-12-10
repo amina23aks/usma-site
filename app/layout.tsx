@@ -114,6 +114,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   Maquette de présentation · Actualités, joueurs et produits
                   illustratifs
                 </span>
+                <Link href="/credits-photos">Crédits photos</Link>
                 <Link href="/admin">Espace de gestion</Link>
                 <a href="#main">Retour en haut ↑</a>
               </div>

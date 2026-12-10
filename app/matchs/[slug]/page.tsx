@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import TeamIdentity from "@/components/team-identity";
+import RelatedMatchResults from "@/components/related-match-results";
 import { publicMatchBySlug } from "@/lib/matches/public";
 import { matchDate, matchLabel, matchScore, statusLabels } from "@/lib/matches/types";
 export const instant = false;
@@ -17,8 +18,7 @@ async function MatchDetail({ params }: { params: Promise<{ slug: string }> }) {
     </section>
     {match.status==='POSTPONED'&&<p className="match-state-note">Rencontre reportée. Le nouveau coup d’envoi sera annoncé après confirmation.</p>}
     {match.status==='CANCELLED'&&<p className="match-state-note">Cette rencontre est annulée.</p>}
-    {match.status==='LIVE'&&<p className="match-state-note"><span className="match-live-dot" aria-hidden="true" />Score saisi par l’administration. Actualisez la page pour voir la dernière mise à jour.</p>}
-    <div className="match-detail-footer"><p>Fiche de démonstration. Les informations non confirmées restent indiquées comme telles.</p><Link className="match-calendar-link" href="/matchs" prefetch={false}>Toutes les rencontres <span aria-hidden="true">→</span></Link></div>
+    <RelatedMatchResults slug={match.slug}/>
   </>;
 }
 export default function MatchPage(props: { params: Promise<{ slug: string }> }) { return <main id="main" className="wrap page-content match-detail-page"><Suspense fallback={<p role="status">Chargement de la rencontre…</p>}><MatchDetail {...props} /></Suspense></main>; }

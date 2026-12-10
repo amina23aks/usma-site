@@ -2,18 +2,21 @@
 import Image from "next/image";
 import { useId, useState } from "react";
 import { honours } from "@/lib/club-content";
+import { honourEditionStory, honourOrdinal } from "@/lib/honours-editions";
 export default function TrophyExplorer({ compact = false }: {
     compact?: boolean;
 }) {
     const [selected, setSelected] = useState(1);
-    const [expanded, setExpanded] = useState(false);
+    const [expanded, setExpanded] = useState(true);
     const [edition, setEdition] = useState<string | null>(null);
     const panelId = useId();
     const trophy = honours[selected];
     const year = edition ?? trophy.years[trophy.years.length - 1];
+    const ordinal = honourOrdinal(trophy.years.indexOf(year));
     return <div className={`honours-explorer ${compact ? "honours-compact" : ""}`}>
+    <div className="honours-summary" aria-label="Palmarès de l’équipe masculine senior, hors deuxième division"><div><strong>{honours.filter(item=>item.id!=="division-deux").reduce((sum,item)=>sum+item.years.length,0)}</strong><p>Titres de l’équipe première</p></div><div><strong>20</strong><p>Titres nationaux</p></div><div><strong>4</strong><p>Titres de la CAF</p></div><div><strong>1</strong><p>Titre arabe</p></div></div>
     <div className="honours-tabs" role="group" aria-label="Choisir une compétition">
-      {honours.map((item, index) => <button key={item.id} type="button" aria-pressed={selected === index} onClick={() => { setSelected(index); setEdition(null); setExpanded(false); }}><span>{item.years.length}</span>{item.short}</button>)}
+      {honours.map((item, index) => <button key={item.id} type="button" aria-pressed={selected === index} onClick={() => { setSelected(index); setEdition(null); setExpanded(true); }}><span>{item.years.length}</span>{item.short}</button>)}
     </div>
     <section className={`honours-stage ${expanded ? "is-open" : ""}`}>
       <button className="honours-art" key={trophy.id} type="button"
@@ -37,10 +40,9 @@ export default function TrophyExplorer({ compact = false }: {
         <div className="honours-years" role="group" aria-label="Éditions victorieuses">
           {trophy.years.map((value) => <button key={value} type="button" aria-pressed={value === year} onClick={() => { setEdition(value); setExpanded(true); }}>{value}</button>)}
         </div>
-        <p className="honours-invitation">Chaque année, un souvenir. Ouvrez le récit avec +.</p>
+        <p className="honours-invitation">Choisissez une année pour retrouver ce sacre.</p>
         <div id={panelId} className="honours-story" hidden={!expanded} aria-live="polite">
-          <p className="eyebrow">Édition {year}</p><h4>{trophy.title}</h4><p>{trophy.text}</p>
-          {year === trophy.highlight && <p className="honours-moment">{trophy.moment}</p>}
+          <p className="eyebrow">Édition {year}</p><h4>{ordinal} {trophy.id === "division-deux" ? "succès de groupe / D2" : "titre dans cette compétition"}</h4><p>{honourEditionStory(trophy.id, year)}</p>
           <a href={trophy.source} target="_blank" rel="noreferrer">{trophy.sourceLabel} ↗</a>
         </div>
       </div>
