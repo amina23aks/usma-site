@@ -36,6 +36,96 @@ and generated imagery identifiable until the club supplies approved material.
   The owner configured Google login privately and demonstrated Preview admin access.
   Final hosted acceptance remains an owner check after each Preview update.
 
+## Security and sourced editorial preparation · 10 December 2026
+
+PR #10 is merged into `master` (`6bd59ac`). This follow-up adds browser protection,
+a reproducible isolated CI job and a dated, explicitly reviewed editorial release.
+It does not run any hosted write during a build, migration or deployment.
+
+- Enforced headers: `nosniff`, frame denial, strict-origin referrers, disabled
+  camera/microphone/geolocation, and CSP restrictions for objects/base/forms/frames.
+  The broader script/style/image/connect policy is **report-only**, allowing
+  the existing Next.js inline code, Cloudinary images/uploads and YouTube thumbnails.
+  No per-request nonce is inserted into PPR/static HTML. This is not a claim that
+  a strict script CSP is already enforced. `X-Powered-By` is disabled.
+- The compatible lockfile-only minimatch update resolves the reviewed development
+  dependency alert. The complete npm audit returned zero known findings at the
+  time of this check; that does not replace application/security testing.
+- `.github/workflows/quality.yml` runs on PRs to `master` and pushes to `master`,
+  with read-only repository permission, SHA-pinned official checkout/setup actions,
+  Node 24, a disposable PostgreSQL 18 service, limited runtime/migrator roles,
+  lint/types/unit/database/HTTP/build checks and an audit threshold. No owner
+  credentials or paid provider are used. The owner must select the successful
+  check as a required branch-protection rule if merge blocking is desired.
+- The Cloudinary HTTP fixture is explicitly guarded by loopback `usma_test`,
+  `APP_ENV=test` and a dedicated fake cloud name. Only the test server is started
+  with this preload. Application code never imports it, and Vercel does not load it.
+  Previously skipped media HTTP scenarios can now run without provider requests.
+- The requested bottom demo sentence, photo-credit link and admin link are removed
+  from the public footer. The photo-credit page, inline attribution and noindex
+  remain, as do local labels for fictional shop/concept material.
+
+Verification on the reviewed tree: lint, generated route types/TypeScript and the production build passed; 38 unit, 33 isolated database and 19 HTTP tests passed with no skips. Browser acceptance at 1440/390/320px exercised the authenticated release form, separate visitor photos/categories/404, real away-score ordering and repeat application. Ordinary admin edits retain the new sourced local cover. Previously verified video/portrait/history regression and missing-video-table/grant recovery remain passing. Local PostgreSQL 19 was disposable; the committed CI targets PostgreSQL 18. Live Google/Cloudinary and hosted content publication remain owner acceptance checks.
+
+### Reviewed articles and match data
+
+`lib/editorial-release.ts` contains three original short articles and one brief:
+USMA–MCO on 11 December, training/Benbot/Azzi as reported on 8 December, the
+25 December derby programme, and the confirmed Black Bulls 2–3 USMA result on
+6 December. Source links, dates, photo provenance and reserved rights travel with
+this selection. It is four **recent verified items**, not a claim to have read the
+latest four official social posts: the club site was under maintenance and its
+complete Instagram/Facebook feeds could not be retrieved.
+
+Three actual USMA photographs are stored as optimized local WebP assets. Two
+sources explicitly credit the club's official Facebook page; the Benbot image
+has the club mark and is reproduced by Compétition. Original post URLs or the
+photographer/free licence are not inferred. Training/calendar pictures are
+labelled as illustration when the exposure date is unknown. Rights remain
+reserved; use approved club originals/permission for official handover.
+Source article dates without a time are represented at midnight in Algeria for
+sorting, not as a claim about the original publication time.
+
+`/admin/edition` requires the existing verified Google admin. It previews the
+texts, sources, photos and individually identified test records. Applying the
+selection creates only missing curated articles/matches, preserves existing
+owner-edited/unpublished curated records, archives only selected recognized test
+articles and unpublishes selected test matches. No record, gallery or provider
+file is deleted. The transaction uses version checks and serializable isolation;
+a stale selection rolls back the batch. Repeating a fresh selection adds nothing.
+At most the 200 latest eligible records are examined for test candidates; normal
+admin management remains available for older/unrecognized content.
+
+Public news filters now list categories with published, non-future articles only.
+Unused test categories stay available in the admin, retaining their archived
+articles, rather than being deleted or silently renamed. Actual curated matches
+show sources and no demo badge; static/offline examples remain identified.
+
+### Owner rollout — no SQL or new private configuration
+
+1. Inspect the feature Preview, texts/photos and the Quality and security check.
+   The editorial preparation is **read-only in Preview**, on the server as well
+   as in the UI, because this demo shares its database with Production.
+2. Merge the PR after acceptance, then wait for Production to be READY on that
+   merge. New local photo assets must be deployed before publishing DB records.
+3. Open `https://usma-site.vercel.app/admin/edition` and sign in with the existing
+   Google admin. Review the test checkboxes and shared-database notice, then
+   choose **Appliquer la sélection vérifiée**. The news and fixtures refresh.
+4. In a separate visitor window, inspect four sourced news cards, their real
+   photographs, cleaned category filters, Black Bulls 2–3 USMA and USMA–MCO at
+   18h Algeria time. Selected test article URLs should return 404. Refresh and
+   repeat the preparation to confirm it creates no duplicate or replacement.
+5. Check the simplified footer, mobile layouts, login/logout, photo upload and
+   browser security headers. Keep demo noindex until official launch approval.
+
+The hosted content application is a separate authenticated owner action; a READY
+Preview or merged PR alone does not publish this prepared selection. No hosted
+DB/OAuth/Cloudinary secret or deployment protection setting is changed by code.
+Remaining work: enforce the broader CSP after report review, public-data caching
+with cross-deployment freshness tests, hosted backup/restore verification,
+measured performance and monitoring/cost alerts, then approved club content,
+domain/SEO handover. Contact email remains deferred; RTL/store are later scopes.
+
 ## Club presentation · 10 December 2026
 
 PRs #7 (match centre/clubs), #8 (squad management) and #9 (editorial refresh)

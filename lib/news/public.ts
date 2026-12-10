@@ -79,7 +79,7 @@ export async function publicNewsPage(page: number, requestedCategory?: string) {
       };
     }
     let rows;
-    try { rows = await getDatabaseClient().newsCategory.findMany({ select: { name: true }, orderBy: { name: "asc" } }); }
+    try { rows = await getDatabaseClient().newsCategory.findMany({ where: { articles: { some: { status: "PUBLISHED", publishedAt: { lte: new Date() } } } }, select: { name: true }, orderBy: { name: "asc" } }); }
     catch (error) {
       if (!error || typeof error !== "object" || !("code" in error) || error.code !== "P2021") throw error;
       rows = demoCategories.map((name) => ({ name }));

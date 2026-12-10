@@ -1,0 +1,76 @@
+name: Quality and security
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master]
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: isolated_owner
+          POSTGRES_DB: usma_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d usma_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      APP_ENV: test
+      EXPECTED_DATABASE_NAME: usma_test
+      TEST_OWNER_DATABASE_URL: postgresql://postgres:isolated_owner@127.0.0.1:5432/usma_test
+      DIRECT_URL: postgresql://test_migrator:isolated_migrator@127.0.0.1:5432/usma_test
+      DATABASE_URL: postgresql://test_app:isolated_app@127.0.0.1:5432/usma_test
+      TEST_DATABASE_URL: postgresql://test_app:isolated_app@127.0.0.1:5432/usma_test
+      HTTP_TEST_DATABASE_URL: postgresql://test_app:isolated_app@127.0.0.1:5432/usma_test
+      HTTP_TEST_BASE_URL: http://127.0.0.1:3100
+      NEXTAUTH_URL: http://127.0.0.1:3100
+      NEXTAUTH_SECRET: isolated_ci_session_secret_not_used_outside_tests_2026
+      ADMIN_EMAIL: editor@example.test
+      GOOGLE_CLIENT_ID: isolated-ci-google-client
+      GOOGLE_CLIENT_SECRET: isolated-ci-google-secret
+      HTTP_TEST_MEDIA_ON: "1"
+      CLOUDINARY_CLOUD_NAME: usma-test
+      CLOUDINARY_API_KEY: "123456789012345"
+      CLOUDINARY_API_SECRET: isolated_ci_cloudinary_secret
+      CLOUDINARY_UPLOAD_PRESET: usma_news_signed
+      NEXT_TELEMETRY_DISABLED: "1"
+      CHECKPOINT_DISABLE: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Prepare isolated database
+        run: |
+          node --import tsx scripts/prepare-ci-database.ts
+          node --conditions=react-server --import tsx scripts/database.ts migrate --target usma_test
+          node --import tsx scripts/grant-ci-database.ts
+      - run: npm run test:db
+      - run: npm run build
+      - name: HTTP security and persistence checks
+        run: |
+          node --import tsx --import ./tests/support/cloudinary-fixture.ts node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3100 > /tmp/usma-ci-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 60); do
+            curl --fail --silent http://127.0.0.1:3100/api/health > /dev/null && break
+            sleep 1
+          done
+          npm run test:http

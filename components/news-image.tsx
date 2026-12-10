@@ -18,6 +18,7 @@ export default function NewsImage({ photo, className, fill = false, sizes, prelo
   return (
     <Image
       className={className}
+      style={photo.position ? { objectPosition: photo.position } : undefined}
       src={failed ? "/images/photo-unavailable.svg" : photo.src}
       alt={failed ? "Photo temporairement indisponible" : photo.alt}
       {...(fill ? { fill: true } : { width: source.width, height: source.height })}
