@@ -19,6 +19,8 @@ export type NewsPhoto = {
   height: number;
   alt: string;
   managed: boolean;
+  position?: string;
+  zoom?: number;
 };
 export type UploadTicket = {
   id: string;

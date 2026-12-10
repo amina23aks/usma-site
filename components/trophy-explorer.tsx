@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import TrophyIcon from "./trophy-icon";
 import { useId, useState } from "react";
 import { honours } from "@/lib/club-content";
 import { honourEditionStory, honourOrdinal } from "@/lib/honours-editions";
@@ -14,7 +15,14 @@ export default function TrophyExplorer({ compact = false }: {
     const year = edition ?? trophy.years[trophy.years.length - 1];
     const ordinal = honourOrdinal(trophy.years.indexOf(year));
     return <div className={`honours-explorer ${compact ? "honours-compact" : ""}`}>
-    <div className="honours-summary" aria-label="Palmarès de l’équipe masculine senior, hors deuxième division"><div><strong>{honours.filter(item=>item.id!=="division-deux").reduce((sum,item)=>sum+item.years.length,0)}</strong><p>Titres de l’équipe première</p></div><div><strong>20</strong><p>Titres nationaux</p></div><div><strong>4</strong><p>Titres de la CAF</p></div><div><strong>1</strong><p>Titre arabe</p></div></div>
+    <div className="honours-summary" aria-label="Palmarès de l’équipe masculine senior, hors deuxième division">
+      {[
+        {label:"Titres remportés",value:honours.filter(item=>item.id!=="division-deux").reduce((sum,item)=>sum+item.years.length,0)},
+        {label:"En Algérie",value:honours.filter(item=>item.id!=="division-deux"&&item.scope.startsWith("National")).reduce((sum,item)=>sum+item.years.length,0)},
+        {label:"Sur la scène africaine",value:honours.filter(item=>item.scope.startsWith("Afrique")).reduce((sum,item)=>sum+item.years.length,0)},
+        {label:"En Coupe arabe",value:honours.filter(item=>item.id==="arabe").reduce((sum,item)=>sum+item.years.length,0)},
+      ].map((stat,index)=><div className={`honours-stat${index===0?" honours-stat-total":""}`} key={stat.label}><span className="honours-stat-icon"><TrophyIcon/></span><strong>{stat.value}</strong><p>{stat.label}</p></div>)}
+    </div>
     <div className="honours-tabs" role="group" aria-label="Choisir une compétition">
       {honours.map((item, index) => <button key={item.id} type="button" aria-pressed={selected === index} onClick={() => { setSelected(index); setEdition(null); setExpanded(true); }}><span>{item.years.length}</span>{item.short}</button>)}
     </div>

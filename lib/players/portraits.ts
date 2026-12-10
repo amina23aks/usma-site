@@ -8,5 +8,5 @@ export function reviewedPlayerPortrait(sourceKey: string|null, sourceUrl:string|
   const player=lfpSquadSnapshot.find(p=>sourceKey===`lfp:${p.sourceId}`&&sourceUrl===`https://www.lfp.dz/fr/player/${p.sourceId}`&&normalize(name)===normalize(p.name));
   if(!player)return null;
   const asset=editorialPhotos.find(p=>p.key===`player-${player.sourceId}`);
-  return asset?{src:asset.src,width:asset.width,height:asset.height,alt:`${name} — photographie du ${asset.date.slice(0,10)}`,managed:false}:null;
+  return asset?.usmaKit?{src:asset.src,width:asset.width,height:asset.height,alt:`${name}, avec l’USM Alger`,managed:false,position:asset.display.position,zoom:asset.display.zoom}:null;
 }

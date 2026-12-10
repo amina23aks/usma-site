@@ -36,49 +36,69 @@ and generated imagery identifiable until the club supplies approved material.
   The owner configured Google login privately and demonstrated Preview admin access.
   Final hosted acceptance remains an owner check after each Preview update.
 
-## Editorial refresh · 9 December 2026
+## Club presentation · 10 December 2026
 
-PRs #7 (match centre/clubs) and #8 (squad management) are merged into `master`
-(`712b456`). The current follow-up improves the public club presentation:
+PRs #7 (match centre/clubs), #8 (squad management) and #9 (editorial refresh)
+are merged into `master` (`ccea380`). This follow-up refines that presentation:
 
-- A manual horizontal player reel on the homepage: arrows, touch scrolling,
-  keyboard navigation and reduced-motion support; no autoplay or extra dependency.
-- Ten reviewed real player photographs, six historical photographs, optimized
-  locally as WebP (about 1.7 MB total). Source, author, date, license and changes
-  are recorded in `docs/data/editorial-photo-sources.json` and `/credits-photos`.
-  Some portraits show an earlier kit. Eighteen of the 28 LFP records still need
-  a club-provided portrait. No external photo hotlinks at runtime.
-- Imported LFP player portraits require the exact reviewed source key, official
-  source URL and matching name. An owner's READY Cloudinary photo wins. Missing
-  portraits keep their explicit placeholder; nothing imports or publishes players
-  automatically. Existing publication rules and draft 404 checks remain intact.
-- History uses dated archive/team photographs, with captions and source links.
-  The honours explorer shows competition-specific ordinal titles and a distinct
-  result/story for each winning edition: 25 senior major titles, plus four D2/group
-  first places displayed separately. Figures checked on 9 December 2026.
-- Match details replace the requested explanatory footer with at most three
-  other published, finished results. The current match and all private/unplayed
-  fixtures are excluded; an empty/failed related query hides this optional section.
-- The requested hero scroll/credit text and generic section titles are replaced.
-  The general demo/noindex safeguards remain; concept art still used in the hero
-  decor and shop is identified on the photo credits page.
+- Homepage copy now leads with “USMA. Alger, pour toujours.” and distinct
+  news, first-team and honours headings. The manual player reel keeps arrows,
+  keyboard navigation and touch scrolling, without autoplay or a dependency.
+- Twenty-six reviewed portraits now show players with USMA, including training
+  and presentation photographs. Three earlier-club photos are replaced. Six
+  historical photographs remain. All 32 assets are local optimized WebP files
+  (about 2 MB total), without external photo requests at runtime. Exact sources,
+  rights, dates, preparation and presentation framing are recorded once in
+  `docs/data/editorial-photo-sources.json`, used by `/credits-photos`.
+- Nineteen new/replacement photographs come from public club/editorial sources
+  without an identified free licence; their records explicitly retain reserved
+  rights. Public availability is not permission for official reuse. Before club
+  handover, obtain approved originals or permission for these photographs.
+  The existing Commons assets retain their individual licences and credits.
+- Bayoud and Bachiri still need verified club portraits. No substitute face is
+  used: the full squad has a named initials placeholder, while the homepage reel
+  includes only published players with a photo. Exact reviewed LFP source key,
+  official URL and player name are still required for a bundled portrait.
+  An owner's READY Cloudinary upload always wins. Nothing imports or publishes
+  player records automatically, and private player URLs retain their 404 checks.
+- History has a smaller, uncropped introductory archive photo, no corner label,
+  and naturally coloured modern photographs. The dated chapter captions and
+  credits remain; historical black-and-white originals are not colourized.
+- Four cup-icon summary cards show 25 senior major titles, 20 national titles,
+  four CAF titles and one Arab title, with readable light/dark contrast. Four
+  D2/group first places stay separate. The edition-specific stories from PR #9
+  remain unchanged; title figures were checked on 9 December 2026.
+- Homepage/history sections reveal gently on scroll, including streamed content.
+  Content stays visible without JavaScript or animation support. Reduced-motion
+  preferences disable the reveals; focus cancels an in-progress reveal.
+  Demo/noindex, authentication and owner deployment protection remain intact.
 
-Verified locally: lint, TypeScript, production build, 33 unit/security checks,
-27 isolated database checks and 16 HTTP checks passed. Browser checks cover
-1440/390/320px, loaded real portraits, arrows/keyboard/touch and reduced motion,
-all six archive chapters, edition-specific stories, and three published related
-results excluding the current/private match. Existing album/admin/auth and
-restart persistence checks also passed. No hosted owner database was used.
+Verified locally: lint, TypeScript, production build, 33 unit/security checks and
+27 isolated database checks passed. Production-mode browser checks cover
+1440/390/320px, light/dark number and label contrast of at least 4.5:1, four cup
+icons, loaded USMA portraits, arrows/keyboard/touch, streamed section reveals,
+reduced motion, no-JavaScript visibility, the compact history intro and coloured
+2026 chapter, private-player 404 and owner-uploaded photo priority. Tests used
+only a disposable loopback `usma_test`, never the owner's databases or accounts.
+Live Google OAuth and hosted content acceptance remain owner checks.
 
 This follow-up needs **no migration, SQL grant, API key or Vercel variable**.
-Owner acceptance on the stable `feat/admin-news` Preview: swipe/arrow through
-published players on desktop and phone; inspect a sourced portrait/profile and
-an owner-uploaded portrait; change history years and honours editions; inspect
-other match results and confirm a private fixture stays hidden. Merge the new
-editorial PR only after Preview acceptance; that updates https://usma-site.vercel.app.
-To bring merged code into Windows VS Code, preserve local changes first, switch
-to `master`, then use **Git: Pull** from the command palette. Local `usma_dev`
-and the shared hosted `neondb` keep separate content as documented below.
+Owner acceptance on the stable `feat/admin-news` Preview:
+
+1. Read the new hero and section headings on desktop and phone.
+2. Swipe/arrow through the first-team portraits; inspect a player profile and
+   confirm any owner-uploaded portrait still takes priority.
+3. Open `/histoire`: check the smaller intro, missing corner label and colour
+   photograph when choosing 2026.
+4. Open `/palmares`: read all four cup-icon counts on desktop and phone; compare
+   them with the dark honours section on the homepage.
+5. Scroll both pages and enable the device's Reduce Motion preference to check
+   the still, immediately readable version.
+
+Merge the new presentation PR after Preview acceptance; this updates
+https://usma-site.vercel.app. To bring merged code into Windows VS Code, preserve
+local edits first, switch to `master`, then use **Git: Pull** from the command
+palette. Local `usma_dev` and shared hosted `neondb` keep separate content.
 
 ## Stack and commands
 
