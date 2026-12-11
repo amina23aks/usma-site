@@ -1,6 +1,7 @@
 import { MAX_IMAGE_EDGE, MAX_SOURCE_BYTES, MAX_UPLOAD_BYTES } from "./types";
 
-export async function preparePhoto(file: File) {
+export async function preparePhoto(file: File, maximumEdge = MAX_IMAGE_EDGE) {
+  if (!Number.isInteger(maximumEdge) || maximumEdge < 64 || maximumEdge > MAX_IMAGE_EDGE) throw new Error("Dimension de préparation invalide.");
   if (!file.size || file.size > MAX_SOURCE_BYTES) {
     throw new Error("Choisissez une photo de 20 Mo maximum avant préparation.");
   }
@@ -18,7 +19,7 @@ export async function preparePhoto(file: File) {
     if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 48000000) {
       throw new Error("La photo doit contenir au maximum 48 mégapixels avant préparation.");
     }
-    const ratio = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+    const ratio = Math.min(1, maximumEdge / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
     canvas.height = Math.max(1, Math.round(bitmap.height * ratio));

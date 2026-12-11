@@ -38,15 +38,15 @@ export function mediaDto(row: MediaAsset): ManagedPhoto {
     width: row.width, height: row.height, bytes: row.bytes, name: row.originalName,
   };
 }
-export async function mediaLibrary(identity: AdminIdentity | null) {
+export async function mediaLibrary(identity: AdminIdentity | null, recent = true) {
   admin(identity);
   const config = mediaConfig();
   const galleryReady = await galleryAvailable();
   if (!config) return { configured: false, galleryReady, assets: [] };
-  const rows = await getDatabaseClient().mediaAsset.findMany({
+  const rows = recent ? await getDatabaseClient().mediaAsset.findMany({
     where: { state: "READY", namespace: config.cloud },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 12,
-  });
+  }) : [];
   return { configured: true, galleryReady, assets: rows.map(mediaDto) };
 }
 export async function mediaAction(identity: AdminIdentity | null, input: unknown) {

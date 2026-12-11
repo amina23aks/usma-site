@@ -6,7 +6,7 @@ import { mediaLibrary, mediaAction } from "@/lib/media/admin";
 export async function GET(request: Request) {
   await connection();
   try {
-    return privateJson(await mediaLibrary(await authorizeNewsRequest(request)));
+    return privateJson(await mediaLibrary(await authorizeNewsRequest(request), new URL(request.url).searchParams.get("recent") !== "0"));
   } catch (error) { return newsError(error); }
 }
 export async function POST(request: Request) {

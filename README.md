@@ -964,3 +964,55 @@ Remaining after acceptance: real contact delivery/spam controls, measured
 performance/accessibility review, official content/assets and domain, hosted
 backup/restore and monitoring/quota checks, then launch SEO/indexing approval.
 API score automation, Arabic RTL and the independent store are later scoped work.
+
+### Category deletion, article photos and opponent clubs (11 December)
+
+Category deletion now recounts articles on the server while holding the existing
+category locks. Empty categories need no replacement. Used categories show radio
+choices excluding themselves, with a separately visible confirmation footer on
+short/mobile screens. All article statuses, URLs and photos survive a transfer;
+stale edits, a missing replacement and deleting the last category remain blocked.
+The article photo editor no longer requests or displays recent-photo suggestions;
+existing albums and automatic Cloudinary uploads stay available.
+
+The squad dashboard opens on **published players**. Drafts and archives remain
+explicit views; creating a new player opens its draft view. A draft is an
+unpublished editorial record, not proof that someone left the first team. The
+existing reviewed cleanup can archive untouched imported LFP drafts, preserving
+published and edited players. No roster is deleted/published by this rollout.
+
+`/admin/adversaires` adds/edit custom opponents (name, unique sigle, optional
+verified logo) alongside the bundled catalogue. The match picker searches names
+and sigles; its add-club link opens a separate tab to preserve unsaved match work,
+and refocusing the picker reloads the directory. Logos use the existing signed
+upload flow, prepared at 512 px maximum. Attachment requires a server-confirmed
+READY asset within 1024 px / 1 MB; URLs/SVG/status injection are rejected. Removing
+a logo never deletes its Cloudinary file. Custom club edits update exact matching
+fixture names/logo snapshots atomically and invalidate stale match editors while
+preserving scores, dates, publication and fixed URLs. New clubs do not publish
+matches. Custom crests use bounded Cloudinary delivery sizes on public cards.
+
+Owner setup after pulling the feature branch and installing/generating its client:
+
+```powershell
+node --conditions=react-server --import tsx scripts/database.ts setup-clubs --env-file .env.preview.local --target neondb
+node --conditions=react-server --import tsx scripts/database.ts check-clubs --env-file .env.preview.local
+```
+
+This targets the same shared hosted demo Neon **neondb**, applies nine reviewed
+additive migrations (the new one is `20261211180000_opponent_clubs`) and grants
+only SELECT/INSERT/UPDATE on `opponent_clubs` to the configured runtime identity.
+It imports/deletes/publishes nothing. Keep private migration credentials local;
+no new Vercel variables, Cloudinary preset or hosted database are required.
+Repeating setup is safe. For the separate local database, omit `--env-file` and
+use `--target usma_dev`. Until setup, built-in opponents and free-text match
+editing remain usable, while custom-club creation stays unavailable.
+
+Acceptance: empty category deletion; used-category transfer/cancel/Escape and
+visible footer at 320 px; article albums without recent suggestions; published
+player default and new-player draft; new club with a real logo, picker search and
+public home/away result crest; rename with an old open match editor returning a
+conflict. Unit, isolated database and HTTP tests cover authorization, strict
+input, verified media, duplicate/concurrent clubs and preservation of match data.
+Local browser tests use an explicitly guarded fake upload provider, not a claim
+that an owner Cloudinary upload or hosted cleanup has been performed.

@@ -13,7 +13,7 @@ export const categoryName = z.string().trim().transform((value) => value.normali
 export const categoryCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("create"), name: categoryName }).strict(),
   z.object({ action: z.literal("rename"), id: z.uuid(), name: categoryName, updatedAt: z.iso.datetime({ offset: true }) }).strict(),
-  z.object({ action: z.literal("delete"), id: z.uuid(), replacementId: z.uuid(), updatedAt: z.iso.datetime({ offset: true }) }).strict(),
+  z.object({ action: z.literal("delete"), id: z.uuid(), replacementId: z.uuid().optional(), updatedAt: z.iso.datetime({ offset: true }) }).strict(),
 ]);
 export async function listAdminCategories(identity: AdminIdentity | null): Promise<{ categories: NewsCategory[]; ready: boolean }> {
   assertAdmin(identity);
@@ -49,10 +49,15 @@ export async function changeCategory(identity: AdminIdentity | null, input: unkn
         // The FK cascades the name. Mark affected editors stale without changing status/URLs.
         await tx.$executeRaw`UPDATE articles SET updated_at = GREATEST(clock_timestamp(), updated_at + interval '1 millisecond') WHERE category = ${command.name}`;
       } else {
+        if (await tx.newsCategory.count() < 2) throw new NewsHttpError(422, "Conservez au moins une catégorie.");
+        const articles = await tx.article.count({ where: { category: current.name } });
         if (command.replacementId === current.id) throw new NewsHttpError(422, "Choisissez une autre catégorie pour conserver les articles.");
-        const replacement = await tx.newsCategory.findUnique({ where: { id: command.replacementId } });
-        if (!replacement) throw new NewsHttpError(422, "Créez ou choisissez une catégorie de remplacement. La dernière catégorie doit être conservée.");
-        await tx.$executeRaw`UPDATE articles SET category = ${replacement.name}, updated_at = GREATEST(clock_timestamp(), updated_at + interval '1 millisecond') WHERE category = ${current.name}`;
+        if (articles > 0) {
+          if (!command.replacementId) throw new NewsHttpError(409, "Cette catégorie contient des articles. Choisissez leur catégorie de remplacement.");
+          const replacement = await tx.newsCategory.findUnique({ where: { id: command.replacementId } });
+          if (!replacement) throw new NewsHttpError(422, "La catégorie de remplacement n’est plus disponible. Actualisez la liste.");
+          await tx.$executeRaw`UPDATE articles SET category = ${replacement.name}, updated_at = GREATEST(clock_timestamp(), updated_at + interval '1 millisecond') WHERE category = ${current.name}`;
+        }
         await tx.newsCategory.delete({ where: { id: current.id } });
       }
     });

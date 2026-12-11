@@ -8,7 +8,7 @@ async function main() {
   try {
     await client.connect();
     await client.query("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.articles, public.matches, public.request_limits, public.news_categories TO test_app");
-    await client.query("GRANT SELECT, INSERT, UPDATE ON TABLE public.media_assets, public.players, public.club_videos TO test_app");
+    await client.query("GRANT SELECT, INSERT, UPDATE ON TABLE public.media_assets, public.players, public.club_videos, public.opponent_clubs TO test_app");
     await client.query("GRANT SELECT, INSERT, DELETE ON TABLE public.article_photos TO test_app");
   } finally { await client.end(); }
 
