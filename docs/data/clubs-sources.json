@@ -340,5 +340,16 @@
       "localLogo": "/images/clubs/dz-739.webp"
     }
   ],
-  "rights": "Club crests are used for club identification. Rights remain with the respective clubs; confirm approved club assets before official handover."
+  "rights": "Club crests are used for club identification. Rights remain with the respective clubs; confirm approved club assets before official handover.",
+  "continentalOpponents": [
+    {
+      "name": "Black Bulls",
+      "source": "https://globalsportsarchive.com/en/soccer/team/associacao-black-bulls/41322/overview",
+      "logoSource": "https://r2.thesportsdb.com/images/media/team/badge/jrrbkt1732237858.png",
+      "crossCheck": "https://dsg-images.com/clubs/200x200/41322.png",
+      "localLogo": "/images/clubs/mz-black-bulls.webp",
+      "rights": "Club trademark; identification only; no free licence inferred",
+      "checkedAt": "2026-12-11"
+    }
+  ]
 }

@@ -36,6 +36,66 @@ and generated imagery identifiable until the club supplies approved material.
   The owner configured Google login privately and demonstrated Preview admin access.
   Final hosted acceptance remains an owner check after each Preview update.
 
+## Presentation-ready admin cleanup · 11 December 2026
+
+PR #11 is merged (`4dde997`). The owner applied its four reviewed news items and
+archived the six old test articles. This follow-up separates active articles
+from Archives, removes the dated preparation link, shared-demo notices and the
+fictional article importer from the ordinary workspace. The retired import API
+returns 410 and cannot recreate the eight fictional stories. Published and draft
+owner articles remain editable; archived records have their own explicit view.
+
+Player admin now uses the same reviewed local portraits as the public squad when
+no verified Cloudinary portrait exists. Owner-uploaded portraits take precedence.
+An existing local portrait is shown in the editor and is preserved when saving
+without uploading another. Status filters separate current/published/draft/archive
+records. No player is published automatically. The owner clarified that players
+already published on the website must be retained, with only untouched extra LFP
+drafts archived. The earlier import created drafts deliberately for review.
+
+A compact **Nettoyer les anciens essais** action appears only while eligible
+records remain. Its dialog lists exact archived test titles, hidden demo matches
+and obsolete categories, and separately offers archiving untouched imported LFP
+drafts. The authenticated server accepts only selected IDs with current versions,
+recomputes eligibility inside a serializable transaction and refuses stale or
+forged selections. Published players/matches/news, owner-edited imported drafts,
+media assets and custom categories are excluded. The six known old test article
+slugs must also still be archived and retain recognized test titles. Categories
+are removed only when all associated records are selected archived tests; any
+remaining legitimate article prevents category removal and rolls back that batch.
+No Cloudinary file is deleted. Player archiving remains recoverable in Archives.
+Old article and hidden demo-match deletion is permanent and is explicitly stated
+in the dialog. Nothing runs automatically during build, deployment or page load.
+
+Target for the optional cleanup: existing shared hosted Neon **neondb**, using the
+current limited application permissions. No migration, role grant, private
+configuration or additional dependency is required. Preview can review but cannot
+apply cleanup; after the owner merges and Production is READY, open `/admin`,
+choose the compact cleanup action, review the listed records and confirm once.
+The action disappears after eligible records are cleared. A Google admin session
+is required; a merged PR alone does not delete hosted records.
+
+Black Bulls has a local 192px optimized transparent crest, cross-checked between
+TheSportsDB and Global Sports Archive. Provenance and reserved trademark rights
+are in `docs/data/clubs-sources.json`. Existing result cards resolve it by the
+opponent name without rewriting stored scores. The Algerian catalogue remains
+48 clubs, with the continental opponent listed separately. Navigation scrollbars
+are dark and thin in desktop and mobile menus; focus and keyboard scrolling stay
+available. No paid image/API request is introduced at runtime.
+
+Verification: lint, TypeScript, the production build and 39 unit + 35 isolated database + 20 HTTP tests passed without skips. Desktop/390px/320px browser acceptance verified the actual cleanup dialog, cancel/Escape, current/archive filters, real portraits and crest. It compared every published player/news record and media count before/after cleanup: all were unchanged. Only disposable local `usma_test` was written; hosted Google/Cloudinary/data actions remain owner checks. Production browser-protection headers from PR #11 were also verified over HTTP.
+
+Acceptance: current news view shows the four real items; old archive selection
+is explicit; cancellation/Escape changes nothing; cleanup removes only the listed
+trials/categories and archives selected untouched drafts; all previously published
+players and their URLs/portraits remain unchanged; two real matches remain; Black
+Bulls displays its crest; phone/desktop navigation and Google/Cloudinary flows
+continue to work. Hosted deletion needs the owner's authenticated application.
+Remaining launch work: measured performance/cache freshness, hosted backup and
+restore verification, monitoring/quota alerts, broader CSP enforcement after
+observation, then club-approved assets/domain/SEO. Contact email, RTL and the
+independent store remain separate scopes.
+
 ## Security and sourced editorial preparation · 10 December 2026
 
 PR #10 is merged into `master` (`6bd59ac`). This follow-up adds browser protection,

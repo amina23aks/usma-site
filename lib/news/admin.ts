@@ -12,7 +12,6 @@ import {
   type AdminArticleSummary,
 } from "./validation";
 import { coverKeyForUrl, newsAssets } from "./assets";
-import { stories } from "../demo-content";
 import { NewsHttpError } from "./http";
 import type { Article } from "../../generated/prisma/client";
 import { mediaDto } from "../media/admin";
@@ -91,13 +90,16 @@ function articleFields(input: ArticleInput) {
 export async function listAdminArticles(
   identity: AdminIdentity | null,
   page = 1,
+  view = "active",
 ) {
   assertAdmin(identity);
   const db = getDatabaseClient();
   const currentPage =
     Number.isSafeInteger(page) && page > 0 && page <= 10000 ? page : 1;
+  const where = { status: view === "archived" ? "ARCHIVED" as const : { not: "ARCHIVED" as const } };
   const [records, total] = await Promise.all([
     db.article.findMany({
+      where,
       orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
       skip: (currentPage - 1) * 12,
       take: 12,
@@ -110,7 +112,7 @@ export async function listAdminArticles(
         publishedAt: true,
       },
     }),
-    db.article.count(),
+    db.article.count({ where }),
   ]);
   const articles: AdminArticleSummary[] = records.map((row) => ({
     ...row,
@@ -147,34 +149,7 @@ export async function createAdminArticle(
       "Vérifiez le titre, le lien, la catégorie, l’introduction et le texte. Les champs inconnus sont refusés.",
     );
   const db = getDatabaseClient();
-  if (parsed.data.action === "import-demo") {
-    let available: { name: string }[];
-    try { available = await db.newsCategory.findMany({ orderBy: { name: "asc" } }); }
-    catch (error) {
-      if (!error || typeof error !== "object" || !("code" in error) || error.code !== "P2021") throw error;
-      available = defaultCategories.map((name) => ({ name }));
-    }
-    if (!available.length) throw new NewsHttpError(422, "Créez une catégorie avant d’importer des articles.");
-    await db.$transaction(
-      stories.map((story) =>
-        db.article.upsert({
-          where: { slug: story.slug },
-          update: {},
-          create: {
-            slug: story.slug,
-            title: story.title,
-            excerpt: story.description,
-            body: story.paragraphs.join("\n\n"),
-            category: available.find((item) => item.name === story.category)?.name ?? available[0].name,
-            ...coverFields(story.image as keyof typeof newsAssets),
-            status: "PUBLISHED",
-            publishedAt: new Date("2026-11-28T12:00:00Z"),
-          },
-        }),
-      ),
-    );
-    return { imported: stories.length };
-  }
+  if (parsed.data.action === "import-demo") throw new NewsHttpError(410, "L’import des récits fictifs est retiré. Créez une actualité du club.");
   const command = parsed.data;
   await assertArticleCategory(command.article.category);
   const gallery = await planGallery(command.article);

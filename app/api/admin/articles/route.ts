@@ -10,6 +10,7 @@ export async function GET(request: Request) {
       await listAdminArticles(
         identity,
         Number(new URL(request.url).searchParams.get("page") ?? 1),
+        new URL(request.url).searchParams.get("view") ?? "active",
       ),
     );
   } catch (error) {

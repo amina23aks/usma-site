@@ -8,12 +8,13 @@ import { mediaDto } from '../media/admin';
 import { isManagedImageUrl } from '../media/urls';
 import type { AdminIdentity } from '../auth/policy';
 import type { Prisma } from '../../generated/prisma/client';
+import { reviewedPlayerPortrait } from './portraits';
 import { lfpSquadSnapshot } from './lfp-snapshot';
 import { playerCreate, playerInput, playerSlug, playerUpdate, playerValidationMessage } from './validation';
 import { playerPosition, type AdminPlayer, type PlayerInput, type PlayerPage } from './types';
 type Row=Prisma.PlayerGetPayload<{include:{photoAsset:true}}>;
 export function playerDto(row:Row):AdminPlayer {
- return {id:row.id,slug:row.slug,name:row.name,position:row.position,role:row.role,shirtNumber:row.shirtNumber,nationality:row.nationality,biography:row.biography,season:row.season,status:row.status,photoAssetId:row.photoAssetId,photo:row.photoAsset?.state==='READY'&&row.photoAsset.sourceUrl&&isManagedImageUrl(row.photoAsset.sourceUrl)?mediaDto(row.photoAsset):null,updatedAt:row.updatedAt.toISOString(),sourceUrl:row.sourceUrl,sourceCheckedAt:row.sourceCheckedAt?.toISOString()??null};
+ return {portrait:reviewedPlayerPortrait(row.sourceKey,row.sourceUrl,row.name),id:row.id,slug:row.slug,name:row.name,position:row.position,role:row.role,shirtNumber:row.shirtNumber,nationality:row.nationality,biography:row.biography,season:row.season,status:row.status,photoAssetId:row.photoAssetId,photo:row.photoAsset?.state==='READY'&&row.photoAsset.sourceUrl&&isManagedImageUrl(row.photoAsset.sourceUrl)?mediaDto(row.photoAsset):null,updatedAt:row.updatedAt.toISOString(),sourceUrl:row.sourceUrl,sourceCheckedAt:row.sourceCheckedAt?.toISOString()??null};
 }
 function inputFields(input:PlayerInput) { return {name:input.name,position:input.position,role:input.role,shirtNumber:input.shirtNumber,nationality:input.nationality,biography:input.biography,season:input.season,photoAssetId:input.photoAssetId}; }
 async function assertPhoto(id:string|null) {
@@ -22,9 +23,10 @@ async function assertPhoto(id:string|null) {
  if(!asset||asset.state!=='READY'||!asset.sourceUrl||!isManagedImageUrl(asset.sourceUrl))throw new NewsHttpError(422,'Importez et vérifiez le portrait avant d’enregistrer.');
  mediaDto(asset);
 }
-export async function listAdminPlayers(identity:AdminIdentity|null,page=1,position?:string,query=''):Promise<PlayerPage> {
+export async function listAdminPlayers(identity:AdminIdentity|null,page=1,position?:string,query='',view='active'):Promise<PlayerPage> {
  assertAdmin(identity);const currentPage=Number.isSafeInteger(page)&&page>0&&page<=10000?page:1;
- const where={position:playerPosition(position),...(query.trim()?{name:{contains:query.trim().slice(0,80),mode:'insensitive' as const}}:{})};const db=getDatabaseClient();
+ const status = view==='published'?'PUBLISHED' as const:view==='drafts'?'DRAFT' as const:view==='archived'?'ARCHIVED' as const:{not:'ARCHIVED' as const};
+ const where={status,position:playerPosition(position),...(query.trim()?{name:{contains:query.trim().slice(0,80),mode:'insensitive' as const}}:{})};const db=getDatabaseClient();
  const [rows,total]=await Promise.all([db.player.findMany({where,include:{photoAsset:true},orderBy:[{updatedAt:'desc'},{id:'asc'}],skip:(currentPage-1)*12,take:12}),db.player.count({where})]);
  return {players:rows.map(playerDto),total,page:currentPage,pages:Math.max(1,Math.ceil(total/12))};
 }
