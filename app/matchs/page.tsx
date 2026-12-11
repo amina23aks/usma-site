@@ -4,7 +4,7 @@ import { PageHeading } from "@/components/editorial";
 import MatchList from "@/components/match-list";
 import { publicMatches } from "@/lib/matches/public";
 import { matchView } from "@/lib/matches/types";
-export const metadata = { title: "Matchs · USM Alger · Démo" };
+export const metadata = { title: "Matchs · USM Alger" };
 async function Calendar({ searchParams }: { searchParams: Promise<{ view?: string; page?: string }> }) {
   const params = await searchParams, view = matchView(params.view), requested = Number(params.page ?? 1);
   const page = Number.isSafeInteger(requested) && requested > 0 && requested <= 10000 ? requested : 1;

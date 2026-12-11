@@ -1,6 +1,8 @@
+import { editorialRelease } from "../editorial-release";
 import type { coverKeys } from "./types";
 export type CoverKey = (typeof coverKeys)[number];
 export const newsAssets = {
+  ...editorialRelease.photos,
   none: {
     src: "/images/photo-placeholder.svg",
     width: 960,
@@ -33,7 +35,7 @@ export const newsAssets = {
   },
 } satisfies Record<
   CoverKey,
-  { src: string; width: number; height: number; alt: string }
+  { src: string; width: number; height: number; alt: string; position?: string }
 >;
 export function coverKeyForUrl(url: string | null): CoverKey {
   return (

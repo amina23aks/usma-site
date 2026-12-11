@@ -110,12 +110,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 ALGER.
               </div>
               <div className="wrap footer-bottom">
-                <span>
-                  Maquette de présentation · Actualités, joueurs et produits
-                  illustratifs
-                </span>
-                <Link href="/credits-photos">Crédits photos</Link>
-                <Link href="/admin">Espace de gestion</Link>
                 <a href="#main">Retour en haut ↑</a>
               </div>
             </footer>

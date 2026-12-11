@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import NewsArchive from "@/components/news-archive";
 import { PageHeading } from "@/components/editorial";
 import { publicNewsPage } from "@/lib/news/public";
-export const metadata = { title: "Actualités · USM Alger · Démo" };
+export const metadata = { title: "Actualités · USM Alger" };
 type Query = Promise<{ page?: string; categorie?: string }>;
 async function Archive({ searchParams }: { searchParams: Query }) {
   const query = await searchParams;
@@ -23,7 +23,7 @@ export default function NewsPage(props: { searchParams: Query }) {
     <main id="main" className="wrap page-content">
       <PageHeading
         title="Au rythme du club."
-        description="Le terrain, les tribunes et les histoires qui font battre Alger. Contenus de démonstration avant le lancement officiel."
+        description="Le terrain, le groupe et les rendez-vous des Rouge et Noir. Retrouvez les dernières nouvelles de l’USMA."
       />
       <Suspense fallback={<p role="status">Chargement des actualités…</p>}>
         <Archive {...props} />

@@ -148,6 +148,7 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
           </button>
         )}
       </div>
+      <p className="workspace-editorial-entry"><Link href="/admin/edition">Préparer les actualités et rencontres vérifiées du 10 décembre ↗</Link></p>
       <details className="workspace-demo-note">
         <summary>
           <AdminIcon name="info" />
