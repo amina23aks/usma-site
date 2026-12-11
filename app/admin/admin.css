@@ -408,3 +408,10 @@
 .managed-club-logo { display:grid; place-items:center; flex-shrink:0; width:54px; height:54px; background:#f5f6f8; border-radius:8px; }
 .managed-club-logo img { width:46px; height:46px; object-fit:contain; }
 .opponent-add-link { margin-top:7px; font-size:11px; color:#9e1031; }
+
+/* Keep irreversible cleanup actions reachable while the reviewed list scrolls. */
+.workspace-cleanup-dialog { overflow:hidden; }
+.workspace-cleanup-dialog .workspace-confirm-card { display:flex; flex-direction:column; max-height:calc(100dvh - 34px); padding:0; }
+.workspace-cleanup-dialog-body { min-height:0; overflow:auto; padding:24px; }
+.workspace-cleanup-dialog .workspace-cleanup-list { max-height:none; overflow:visible; }
+.workspace-cleanup-dialog .workspace-confirm-actions { flex-shrink:0; margin:0; padding:16px 24px; border-top:1px solid #e4e7ec; background:#fff; }

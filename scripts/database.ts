@@ -12,14 +12,14 @@ const loaded = loadEnv({ path: explicitEnvFile || ".env", quiet: true, override:
 async function main() {
   if (envFileIndex >= 0 && (!explicitEnvFile || loaded.error)) throw new Error("The requested private environment file could not be loaded.");
   const command = process.argv[2];
-  if (!["check", "migrate", "seed", "setup-videos", "check-videos", "setup-clubs", "check-clubs"].includes(command)) throw new Error("Unknown database command.");
+  if (!["check", "migrate", "seed", "setup-videos", "check-videos", "setup-clubs", "check-clubs", "setup-player-cleanup", "check-player-cleanup"].includes(command)) throw new Error("Unknown database command.");
   const config = readDatabaseConfig();
   const targetIndex = process.argv.indexOf("--target");
-  if (!["check", "check-videos", "check-clubs"].includes(command)) assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1], {
+  if (!["check", "check-videos", "check-clubs", "check-player-cleanup"].includes(command)) assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1], {
     operation: command === "seed" ? "seed" : "migrate",
     confirmProductionMigration: process.argv.includes("--confirm-production-migration"),
   });
-  if (config.environment === "production" && ["migrate", "setup-videos", "setup-clubs"].includes(command) && !process.env.DIRECT_URL) {
+  if (config.environment === "production" && ["migrate", "setup-videos", "setup-clubs", "setup-player-cleanup"].includes(command) && !process.env.DIRECT_URL) {
     throw new Error("Production migrations require an explicit private DIRECT_URL for the migration identity.");
   }
   let runtimeRole = "";
@@ -34,7 +34,7 @@ async function main() {
     } finally { await connection.end(); }
   }
   console.log(`Verified target: ${config.environment} / ${config.expectedDatabase}`);
-  if (["migrate", "setup-videos", "setup-clubs"].includes(command)) {
+  if (["migrate", "setup-videos", "setup-clubs", "setup-player-cleanup"].includes(command)) {
     console.log("Applying reviewed additive migrations. No reset, drop or forced schema push is used.");
     const result = spawnSync(process.execPath, [path.resolve("node_modules/prisma/build/index.js"), "migrate", "deploy", "--config", "prisma7.config.ts"], {
       encoding: "utf8", env: process.env, timeout: 120000,
@@ -49,12 +49,23 @@ async function main() {
       await migration.connect();
       // Role comes from current_user on the runtime connection, never a CLI string.
       const quotedRole = '"' + runtimeRole.replaceAll('"', '""') + '"';
-      const table = command === "setup-clubs" ? "opponent_clubs" : "club_videos";
-      await migration.query(`GRANT SELECT, INSERT, UPDATE ON TABLE public.${table} TO ${quotedRole}`);
+      if (command === "setup-player-cleanup") {
+        await migration.query(`GRANT EXECUTE ON FUNCTION public.delete_unused_player_archive(uuid, timestamptz) TO ${quotedRole}`);
+      } else {
+        const table = command === "setup-clubs" ? "opponent_clubs" : "club_videos";
+        await migration.query(`GRANT SELECT, INSERT, UPDATE ON TABLE public.${table} TO ${quotedRole}`);
+      }
     } finally { await migration.end(); }
-    console.log("Read/create/update granted on the requested feature table to the configured runtime role. No delete, schema or role privileges were granted.");
+    console.log(command === "setup-player-cleanup" ? "Restricted archive-cleanup function enabled. No player was deleted and no general player DELETE permission was granted." : "Read/create/update granted on the requested feature table to the configured runtime role. No delete, schema or role privileges were granted.");
   }
   const db = getDatabaseClient();
+  if (["setup-player-cleanup", "check-player-cleanup"].includes(command)) {
+    const [access] = await db.$queryRaw<Array<{ ready: boolean|null; generalDelete: boolean }>>`SELECT has_function_privilege(current_user, to_regprocedure('public.delete_unused_player_archive(uuid,timestamp with time zone)'), 'EXECUTE') AS ready, has_table_privilege(current_user, 'public.players', 'DELETE') AS "generalDelete"`;
+    if (!access?.ready) throw new Error("Archive cleanup is not enabled. Run the reviewed setup-player-cleanup command with the private migration profile.");
+    if (access.generalDelete) throw new Error("The runtime has general player DELETE permission. Review its privileges; only the restricted cleanup function is needed.");
+    console.log("Archive cleanup ready: restricted EXECUTE verified, general player DELETE denied. No record changed.");
+    return;
+  }
   if (["setup-videos", "check-videos"].includes(command)) {
     const permissions = await db.$queryRaw<Array<{ read: boolean; insert: boolean; update: boolean }>>`SELECT has_table_privilege(current_user, 'public.club_videos', 'SELECT') AS read, has_table_privilege(current_user, 'public.club_videos', 'INSERT') AS insert, has_table_privilege(current_user, 'public.club_videos', 'UPDATE') AS update`;
     if (!permissions[0]?.read || !permissions[0]?.insert || !permissions[0]?.update) throw new Error("Video-table access is incomplete. Run the reviewed setup-videos command with the private migration profile.");

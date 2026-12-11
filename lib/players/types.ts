@@ -10,3 +10,5 @@ export type AdminPlayer = PlayerInput & { id:string;slug:string;status:'DRAFT'|'
 export type PlayerPage = { players:AdminPlayer[];total:number;page:number;pages:number };
 export type PublicPlayer = Omit<PlayerInput,'photoAssetId'> & { slug:string;photo:NewsPhoto|null;sourceUrl:string|null;sourceCheckedAt:string|null;demo?:boolean };
 export function playerPosition(value:unknown):PlayerPosition|undefined { return playerPositions.find(p=>p===value); }
+
+export type PublicPlayerCard = Pick<PublicPlayer, 'slug'|'name'|'position'|'role'|'shirtNumber'|'photo'|'demo'>;
