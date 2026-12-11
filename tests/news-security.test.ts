@@ -124,39 +124,46 @@ test("article mutations validate lengths, slugs, categories and approved cover c
   );
 });
 test("writes reject absent/cross-site origins and non-JSON content", async () => {
-  assert.doesNotThrow(() =>
-    assertSameOrigin(
-      new Request("https://usma.example/api/admin/articles", {
-        headers: { origin: "https://usma.example" },
-      }),
-    ),
-  );
-  for (const origin of ["https://attacker.example", "null", ""])
-    assert.throws(
-      () =>
-        assertSameOrigin(
-          new Request("https://usma.example/api/admin/articles", {
-            headers: { origin },
-          }),
-        ),
-      /refusée/,
+  const previous = process.env.NEXTAUTH_URL;
+  process.env.NEXTAUTH_URL = "https://usma.example";
+  try {
+    assert.doesNotThrow(() =>
+      assertSameOrigin(
+        new Request("https://usma.example/api/admin/articles", {
+          headers: { origin: "https://usma.example" },
+        }),
+      ),
     );
-  await assert.rejects(
-    readJson(
-      new Request("https://usma.example", { method: "POST", body: "{}" }),
-    ),
-    /JSON/,
-  );
-  await assert.rejects(
-    readJson(
-      new Request("https://usma.example", {
-        method: "POST",
-        body: "not-json",
-        headers: { "Content-Type": "application/json" },
-      }),
-    ),
-    /invalide/,
-  );
+    for (const origin of ["https://attacker.example", "null", ""])
+      assert.throws(
+        () =>
+          assertSameOrigin(
+            new Request("https://usma.example/api/admin/articles", {
+              headers: { origin },
+            }),
+          ),
+        /refusée/,
+      );
+    await assert.rejects(
+      readJson(
+        new Request("https://usma.example", { method: "POST", body: "{}" }),
+      ),
+      /JSON/,
+    );
+    await assert.rejects(
+      readJson(
+        new Request("https://usma.example", {
+          method: "POST",
+          body: "not-json",
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
+      /invalide/,
+    );
+  } finally {
+    if (previous === undefined) delete process.env.NEXTAUTH_URL;
+    else process.env.NEXTAUTH_URL = previous;
+  }
 });
 test("body limits apply even when Content-Length is absent or misleading", async () => {
   for (const headers of [new Headers(), new Headers({ "Content-Length": "1" })])
