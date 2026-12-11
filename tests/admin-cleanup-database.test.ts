@@ -1,0 +1,42 @@
+import test,{after} from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { getDatabaseClient } from '../lib/database/client';
+import { reviewCleanup,applyCleanup } from '../lib/news/cleanup-admin';
+import { listAdminArticles } from '../lib/news/admin';
+import { listAdminPlayers,readAdminPlayer } from '../lib/players/admin';
+import { lfpSquadSnapshot } from '../lib/players/lfp-snapshot';
+const url=new URL(process.env.TEST_DATABASE_URL??'https://invalid');
+if(!['localhost','127.0.0.1'].includes(url.hostname)||url.pathname!=='/usma_test')throw new Error('Only isolated loopback usma_test.');
+process.env.DATABASE_URL=url.href;process.env.DIRECT_URL=url.href;process.env.APP_ENV='test';process.env.EXPECTED_DATABASE_NAME='usma_test';process.env.ADMIN_EMAIL='editor@example.test';delete process.env.VERCEL_ENV;
+const db=getDatabaseClient(),identity={subject:'cleanup-test',email:'editor@example.test'},empty={action:'cleanup',articles:[],matches:[],players:[],categories:[]};
+const stamp=({id,updatedAt}:{id:string;updatedAt:string})=>({id,updatedAt});
+after(async()=>{await db.$disconnect();});
+test('cleanup refuses unauthorized, forged, stale and Preview writes without partial deletion',async()=>{
+ await assert.rejects(reviewCleanup(null),/Connectez/);await assert.rejects(applyCleanup({...identity,email:'other@example.test'},empty),/autorisé/);
+ process.env.APP_ENV='preview';try{await assert.rejects(applyCleanup(identity,empty),/Production/);}finally{process.env.APP_ENV='test';}
+ await assert.rejects(applyCleanup(identity,{...empty,dropAll:true}),/sélection/);
+ await db.newsCategory.upsert({where:{name:'tets a'},create:{name:'tets a'},update:{}});
+ const row=await db.article.create({data:{slug:'test-a',title:'test a',excerpt:'Essai conservé avant contrôle.',body:'Corps conservé avant nettoyage.',category:'tets a',status:'ARCHIVED'}});
+ const candidate=(await reviewCleanup(identity)).articles.find(a=>a.id===row.id)!;
+ await db.article.update({where:{id:row.id},data:{updatedAt:new Date(row.updatedAt.getTime()+1000)}});
+ await assert.rejects(applyCleanup(identity,{...empty,articles:[stamp(candidate)]}),/changé/);assert.ok(await db.article.findUnique({where:{id:row.id}}));
+ await assert.rejects(applyCleanup(identity,{...empty,matches:[{id:randomUUID(),updatedAt:new Date().toISOString()}]}),/protégée/);
+});
+test('cleanup removes only archived test records and unused categories, archives untouched imports and preserves published/edited players',async()=>{
+ const category=await db.newsCategory.upsert({where:{name:'tets a'},create:{name:'tets a'},update:{}});
+ const keptCategory=await db.newsCategory.upsert({where:{name:'Le club'},create:{name:'Le club'},update:{}});
+ const real=await db.article.create({data:{slug:`real-${randomUUID()}`,title:'Actualité réelle à conserver',excerpt:'Une actualité protégée.',body:'Article du club à conserver.',category:'Le club',status:'PUBLISHED',publishedAt:new Date()}});
+ await assert.rejects(applyCleanup(identity,{...empty,articles:[{id:real.id,updatedAt:real.updatedAt.toISOString()}]}),/protégée/);
+ const match=await db.match.create({data:{slug:`demo-${randomUUID()}`,opponent:'MCA',competition:'Championnat démo',isPublished:false}});
+ const source=lfpSquadSnapshot.find(p=>p.sourceId===41104)!;
+ const imported=await db.player.findUnique({where:{sourceKey:`lfp:${source.sourceId}`}}) ?? await db.player.create({data:{name:source.name,position:source.position,role:source.role,shirtNumber:source.shirtNumber,nationality:source.nationality,slug:`cleanup-${randomUUID()}`,season:'2026/2027',sourceKey:`lfp:${source.sourceId}`,sourceUrl:`https://www.lfp.dz/fr/player/${source.sourceId}`,status:'DRAFT'}});
+ const published=await db.player.create({data:{name:'Joueur publié à conserver',slug:`published-${randomUUID()}`,position:'DEFENDER',status:'PUBLISHED'}});
+ const customized=await db.player.create({data:{name:'Brouillon personnel conservé',slug:`custom-${randomUUID()}`,position:'DEFENDER',status:'DRAFT',biography:'Édition manuelle'}});
+ const review=await reviewCleanup(identity);assert.ok(!review.categories.some(c=>c.id===keptCategory.id));assert.ok(!review.players.some(p=>[published.id,customized.id].includes(p.id)));
+ const body={action:'cleanup',articles:review.articles.map(stamp),matches:review.matches.map(stamp),players:review.players.map(stamp),categories:review.categories.map(stamp)};
+ const result=await applyCleanup(identity,body);assert.ok(result.articles>=1);assert.equal(await db.article.findUnique({where:{slug:'test-a'}}),null);assert.equal(await db.match.findUnique({where:{id:match.id}}),null);assert.equal(await db.newsCategory.findUnique({where:{id:category.id}}),null);
+ assert.equal((await db.article.findUniqueOrThrow({where:{id:real.id}})).status,'PUBLISHED');assert.equal((await db.player.findUniqueOrThrow({where:{id:published.id}})).status,'PUBLISHED');assert.equal((await db.player.findUniqueOrThrow({where:{id:customized.id}})).status,'DRAFT');assert.equal((await db.player.findUniqueOrThrow({where:{id:imported.id}})).status,'ARCHIVED');
+ assert.ok(!(await listAdminPlayers(identity)).players.some(p=>p.id===imported.id));assert.equal((await readAdminPlayer(identity,imported.id)).status,'ARCHIVED');assert.ok(!(await listAdminArticles(identity)).articles.some(a=>a.status==='ARCHIVED'));
+ await assert.rejects(applyCleanup(identity,body),/changé/);assert.deepEqual(await applyCleanup(identity,empty),{articles:0,matches:0,players:0,categories:0});
+});

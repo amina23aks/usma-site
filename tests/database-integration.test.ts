@@ -318,7 +318,7 @@ test("stale editors cannot overwrite a newer version, and unknown publication fi
   );
 });
 
-test("demo import is repeatable and never republishes or replaces an existing private article", async () => {
+test("retired demo import cannot recreate or republish fictional news", async () => {
   const { createAdminArticle } = await import("../lib/news/admin");
   process.env.ADMIN_EMAIL = "editor@example.test";
   const editor = { subject: "google-editor", email: "editor@example.test" };
@@ -330,9 +330,9 @@ test("demo import is repeatable and never republishes or replaces an existing pr
       title: "Titre privé à conserver",
     },
   });
-  await createAdminArticle(editor, { action: "import-demo" });
+  await assert.rejects(createAdminArticle(editor, { action: "import-demo" }), error => error instanceof Error && "status" in error && error.status === 410);
   const count = await db.article.count();
-  await createAdminArticle(editor, { action: "import-demo" });
+  await assert.rejects(createAdminArticle(editor, { action: "import-demo" }), error => error instanceof Error && "status" in error && error.status === 410);
   assert.equal(await db.article.count(), count);
   const unchanged = await db.article.findUniqueOrThrow({
     where: { id: existing.id },

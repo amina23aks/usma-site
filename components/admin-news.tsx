@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
+import AdminCleanup from "./admin-cleanup";
 import AdminIcon from "@/components/admin-icons";
 import AdminConfirmDialog from "@/components/admin-confirm-dialog";
 import AdminPhoto from "@/components/admin-photo";
@@ -59,7 +60,7 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
   const busyRef = useRef(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [importOpen, setImportOpen] = useState(false);
+  const [view, setView] = useState("active");
   const [pendingAction, setPendingAction] = useState<{
     article: AdminArticleSummary;
     action: "unpublish" | "archive";
@@ -82,8 +83,8 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
       setBusy(false);
     }
   }
-  async function refresh(page = listing.page) {
-    const [articles, result] = await Promise.all([api<Listing>(`/api/admin/articles?page=${page}`), api<{ categories: NewsCategory[] }>("/api/admin/categories")]);
+  async function refresh(page = listing.page, scope = view) {
+    const [articles, result] = await Promise.all([api<Listing>(`/api/admin/articles?page=${page}&view=${scope}`), api<{ categories: NewsCategory[] }>("/api/admin/categories")]);
     setListing(articles); setCategories(result.categories);
   }
   function update(field: keyof ArticleInput, value: string) {
@@ -148,18 +149,6 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
           </button>
         )}
       </div>
-      <p className="workspace-editorial-entry"><Link href="/admin/edition">Préparer les actualités et rencontres vérifiées du 10 décembre ↗</Link></p>
-      <details className="workspace-demo-note">
-        <summary>
-          <AdminIcon name="info" />
-          Données de démonstration partagées
-        </summary>
-        <p>
-          Preview et Production utilisent actuellement la même base de
-          démonstration. Un article publié sera visible sur les deux après
-          actualisation.
-        </p>
-      </details>
       {message && (
         <p className="form-status" role="status">
           {message}
@@ -322,6 +311,7 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
         </form>
       ) : (
         <>
+          <div className="workspace-view-controls"><label>Afficher <select aria-label="Afficher les articles" value={view} disabled={busy} onChange={event => { const scope = event.target.value; setView(scope); void perform(() => refresh(1, scope)); }}><option value="active">Articles actuels</option><option value="archived">Archives</option></select></label><AdminCleanup /></div>
           <div className="workspace-list-toolbar">
             <p>
               <strong>{listing.total}</strong> article
@@ -503,35 +493,7 @@ export default function AdminNews({ initial, initialCategories }: { initial: Lis
               </button>
             </nav>
           </div>
-          <details
-            className="demo-import"
-            open={importOpen}
-            onToggle={(event) => setImportOpen(event.currentTarget.open)}
-          >
-            <summary>Conserver les récits de la maquette</summary>
-            <p>
-              Importer les huit récits fictifs du prototype dans la base
-              partagée. Cette action publie les récits manquants, sans remplacer
-              les articles existants ni leurs statuts.
-            </p>
-            <button
-              className="button outline"
-              disabled={busy}
-              onClick={() =>
-                void perform(async () => {
-                  await api("/api/admin/articles", "POST", {
-                    action: "import-demo",
-                  });
-                  await refresh(1);
-                  setMessage(
-                    "Import terminé. Les articles déjà présents sont conservés sans modification.",
-                  );
-                })
-              }
-            >
-              Importer les 8 récits de démonstration
-            </button>
-          </details>
+
         </>
       )}
     </section>

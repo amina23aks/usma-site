@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import AdminCleanup from "./admin-cleanup";
 import AdminIcon from "./admin-icons";
 import type { NewsCategory } from "@/lib/news/types";
 
@@ -60,6 +61,7 @@ export default function AdminCategories({ initial, ready: initialReady }: { init
   }
   return <section className="workspace-categories" aria-label="Gestion des catégories" aria-busy={busy}>
     <div className="workspace-page-heading"><div><p className="workspace-kicker">Organiser les actualités</p><h1>Catégories <span>{categories.length}</span></h1><p>Créez vos rubriques et retrouvez-les dans chaque article.</p></div><button className="workspace-refresh" disabled={busy || !!editing} onClick={() => void run(async () => { const result = await categoryApi(); setCategories(result.categories); setReady(result.ready); setMessage("Liste actualisée."); })}><AdminIcon name="refresh" />Actualiser</button></div>
+    <div className="workspace-view-controls"><AdminCleanup /></div>
     {!ready && <p className="workspace-photo-notice" role="status">La gestion des catégories sera activée après la migration 20261207220000_news_categories et les droits sur news_categories. Les catégories existantes restent disponibles pour les articles.</p>}
     <form className="workspace-category-create" onSubmit={(event) => { event.preventDefault(); void run(async () => { setCategories((await categoryApi({ action: "create", name })).categories); setName(""); setMessage("Catégorie ajoutée. Elle est disponible dans le formulaire d’article et les filtres du site."); }); }}>
       <div><label className="workspace-category-label" htmlFor="category-new">Nouvelle catégorie</label><input id="category-new" className="workspace-category-input" value={name} required maxLength={80} placeholder="Ex. Centre de formation" disabled={busy || !ready} onChange={(event) => setName(event.target.value)} /></div>

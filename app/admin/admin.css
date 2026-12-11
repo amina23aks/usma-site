@@ -379,3 +379,16 @@
 .workspace-release-check small { display:block; color:#667085; overflow-wrap:anywhere; }
 .workspace-release-accept { border-top:1px solid #e3e6eb; padding-top:20px; margin-top:22px; }
 @media(max-width:650px) { .workspace-release-stories { grid-template-columns:minmax(0,1fr); } .workspace-release-matches,.workspace-release fieldset { padding:16px; } }
+
+/* Dark, narrow navigation scrollbar keeps the account actions visible. */
+.workspace-navigation { scrollbar-width:thin; scrollbar-color:#080a0e #171a21; color-scheme:dark; }
+.workspace-navigation::-webkit-scrollbar { width:5px; }
+.workspace-navigation::-webkit-scrollbar-track { background:#171a21; }
+.workspace-navigation::-webkit-scrollbar-thumb { background:#080a0e; border-radius:8px; }
+.workspace-navigation::-webkit-scrollbar-thumb:hover { background:#4a515e; }
+.workspace-view-controls { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
+.workspace-view-controls label { display:flex; align-items:center; gap:9px; font-size:12px; color:#667085; }
+.workspace-view-controls select { background:#fff; color:#344054; border:1px solid #d5d9e1; border-radius:7px; padding:7px 11px; font-size:12px; }
+.workspace-cleanup-list { max-height:40vh; overflow:auto; padding-left:20px; font-size:12px; color:#475467; }
+.workspace-cleanup-list li { margin-block:6px; }
+.workspace-cleanup-choice { display:flex; align-items:flex-start; gap:9px; font-size:12px; margin-block:14px; }

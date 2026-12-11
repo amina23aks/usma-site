@@ -1,0 +1,20 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import type { CleanupReview } from '@/lib/news/cleanup-admin';
+async function request(body?:unknown) {
+  const response=await fetch('/api/admin/cleanup',{method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:undefined,body:body?JSON.stringify(body):undefined});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'Nettoyage indisponible. Réessayez.');return data;
+}
+function CleanupDialog({review,onClose}:{review:CleanupReview;onClose:()=>void}) {
+  const dialog=useRef<HTMLDialogElement>(null),cancel=useRef<HTMLButtonElement>(null),locked=useRef(false);
+  const [archivePlayers,setArchivePlayers]=useState(true),[accepted,setAccepted]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  useEffect(()=>{const opener=document.activeElement;dialog.current?.showModal();cancel.current?.focus();return()=>{if(opener instanceof HTMLElement&&opener.isConnected)opener.focus();};},[]);
+  async function apply(){if(locked.current||!accepted)return;locked.current=true;setBusy(true);setError('');try{const stamp=({id,updatedAt}:{id:string;updatedAt:string})=>({id,updatedAt});await request({action:'cleanup',articles:review.articles.map(stamp),matches:review.matches.map(stamp),categories:review.categories.map(stamp),players:archivePlayers?review.players.map(stamp):[]});window.location.reload();}catch(e){setError(e instanceof Error?e.message:'Nettoyage indisponible.');locked.current=false;setBusy(false);}}
+  return <dialog ref={dialog} className="workspace-confirm-dialog" aria-labelledby="cleanup-title" onCancel={e=>{e.preventDefault();if(!busy)onClose();}}><div className="workspace-confirm-card"><h2 id="cleanup-title">Nettoyer les anciens essais</h2><p className="workspace-confirm-description">Les éléments suivants seront supprimés définitivement de la base partagée. Les quatre actualités et les deux rencontres vérifiées restent conservées. Aucun fichier photo ne sera supprimé.</p><ul className="workspace-cleanup-list">{review.articles.map(row=><li key={row.id}>Article archivé : {row.title}</li>)}{review.matches.map(row=><li key={row.id}>Ancien match masqué : {row.opponent} · {row.competition}</li>)}{review.categories.map(row=><li key={row.id}>Catégorie devenue inutile : {row.name}</li>)}</ul>{review.players.length>0&&<label className="workspace-cleanup-choice"><input type="checkbox" checked={archivePlayers} disabled={busy} onChange={e=>setArchivePlayers(e.target.checked)}/><span>Archiver aussi les {review.players.length} fiches LFP importées, encore en brouillon et sans modification. Elles resteront accessibles dans Archives ; aucun joueur publié ou personnalisé ne sera modifié.</span></label>}<label className="workspace-cleanup-choice"><input type="checkbox" checked={accepted} disabled={busy} onChange={e=>setAccepted(e.target.checked)}/><span>J’ai vérifié la sélection. Appliquer ce nettoyage sur les données du site.</span></label>{error&&<p className="form-error" role="alert">{error}</p>}<div className="workspace-confirm-actions"><button className="button outline" ref={cancel} disabled={busy} onClick={onClose}>Annuler</button><button className="button" disabled={busy||!accepted} onClick={()=>void apply()}>{busy?'Nettoyage…':'Confirmer le nettoyage'}</button></div></div></dialog>;
+}
+export default function AdminCleanup(){
+  const [review,setReview]=useState<CleanupReview|null>(null),[opened,setOpened]=useState(false),[error,setError]=useState('');
+  useEffect(()=>{let live=true;void request().then(value=>{if(live)setReview(value);}).catch(()=>{});return()=>{live=false;};},[]);
+  if(!review||!Object.values(review).some(rows=>rows.length))return null;
+  return <><button type="button" className="workspace-refresh" onClick={()=>{setError('');void request().then(value=>{setReview(value);setOpened(true);}).catch(e=>setError(e.message));}}>Nettoyer les anciens essais</button>{error&&<p role="alert" className="form-error">{error}</p>}{opened&&<CleanupDialog review={review} onClose={()=>setOpened(false)}/>}</>;
+}
