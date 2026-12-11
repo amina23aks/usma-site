@@ -104,7 +104,7 @@ export async function publicNewsSpotlight() {
     if (!databaseConfigured())
       return { items: stories.slice(0, 4), failed: false };
     return {
-      items: (await getPublishedArticles()).slice(0, 4).map(publicStory),
+      items: (await getPublishedArticles(4)).map(publicStory),
       failed: false,
     };
   } catch {

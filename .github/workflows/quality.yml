@@ -64,6 +64,8 @@ jobs:
           node --import tsx scripts/grant-ci-database.ts
           node --conditions=react-server --import tsx scripts/database.ts setup-clubs --target usma_test
           node --conditions=react-server --import tsx scripts/database.ts check-clubs
+          node --conditions=react-server --import tsx scripts/database.ts setup-player-cleanup --target usma_test
+          node --conditions=react-server --import tsx scripts/database.ts check-player-cleanup
       - run: npm run test:db
       - run: npm run build
       - name: HTTP security and persistence checks

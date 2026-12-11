@@ -3,9 +3,9 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import PlayerPortrait from "./player-portrait";
-import { positionLabels, type PublicPlayer } from "@/lib/players/types";
+import { positionLabels, type PublicPlayerCard } from "@/lib/players/types";
 
-export default function SquadCarousel({ players }: { players: PublicPlayer[] }) {
+export default function SquadCarousel({ players }: { players: PublicPlayerCard[] }) {
   const id = useId();
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });

@@ -38,5 +38,39 @@ test('cleanup removes only archived test records and unused categories, archives
  const result=await applyCleanup(identity,body);assert.ok(result.articles>=1);assert.equal(await db.article.findUnique({where:{slug:'test-a'}}),null);assert.equal(await db.match.findUnique({where:{id:match.id}}),null);assert.equal(await db.newsCategory.findUnique({where:{id:category.id}}),null);
  assert.equal((await db.article.findUniqueOrThrow({where:{id:real.id}})).status,'PUBLISHED');assert.equal((await db.player.findUniqueOrThrow({where:{id:published.id}})).status,'PUBLISHED');assert.equal((await db.player.findUniqueOrThrow({where:{id:customized.id}})).status,'DRAFT');assert.equal((await db.player.findUniqueOrThrow({where:{id:imported.id}})).status,'ARCHIVED');
  assert.ok(!(await listAdminPlayers(identity)).players.some(p=>p.id===imported.id));assert.equal((await readAdminPlayer(identity,imported.id)).status,'ARCHIVED');assert.ok(!(await listAdminArticles(identity)).articles.some(a=>a.status==='ARCHIVED'));
- await assert.rejects(applyCleanup(identity,body),/changé/);assert.deepEqual(await applyCleanup(identity,empty),{articles:0,matches:0,players:0,categories:0});
+ await assert.rejects(applyCleanup(identity,body),/changé/);assert.deepEqual(await applyCleanup(identity,empty),{articles:0,matches:0,players:0,playerArchives:0,categories:0});
+});
+
+
+test('permanent archive cleanup has no general DELETE grant and protects published, personalized, photographed and stale records', async () => {
+ const [access] = await db.$queryRaw<Array<{ direct: boolean; restricted: boolean }>>`SELECT has_table_privilege(current_user, 'public.players', 'DELETE') AS direct, has_function_privilege(current_user, 'public.delete_unused_player_archive(uuid,timestamp with time zone)', 'EXECUTE') AS restricted`;
+ assert.equal(access.direct,false); assert.equal(access.restricted,true);
+ await assert.rejects(db.player.deleteMany({where:{id:randomUUID()}}));
+ let review=await reviewCleanup(identity);assert.ok(review.playerArchives.length>1);assert.equal(review.playerDeletionReady,true);
+ const candidate=review.playerArchives[0], other=review.playerArchives[1];
+ await db.player.update({where:{id:candidate.id},data:{biography:'Texte personnel à préserver'}});
+ await assert.rejects(applyCleanup(identity,{...empty,playerArchives:[stamp(other),stamp(candidate)]}),/protégée/);
+ assert.ok(await db.player.findUnique({where:{id:other.id}}),'Batch rolls back even when a valid candidate preceded an invalid one');
+ const changed=await db.player.findUniqueOrThrow({where:{id:candidate.id}});
+ const invoke=async(id:string,version:Date)=>(await db.$queryRaw<Array<{deleted:boolean}>>`SELECT public.delete_unused_player_archive(${id}::uuid, ${version}::timestamptz) AS deleted`)[0].deleted;
+ assert.equal(await invoke(changed.id,changed.updatedAt),false,'SQL function independently protects customized archives');
+ let row=await db.player.findUniqueOrThrow({where:{id:other.id}});
+ assert.equal(await invoke(row.id,new Date(row.updatedAt.getTime()-1000)),false,'Stale version cannot delete');
+ row=await db.player.update({where:{id:row.id},data:{status:'PUBLISHED'}});
+ assert.equal(await invoke(row.id,row.updatedAt),false,'Even an unchanged imported published profile is protected by SQL');
+ row=await db.player.update({where:{id:row.id},data:{status:'DRAFT'}});
+ assert.equal(await invoke(row.id,row.updatedAt),false,'Drafts are not eligible for permanent archive deletion');
+ row=await db.player.update({where:{id:row.id},data:{status:'ARCHIVED'}});
+ const photoId=randomUUID(),key=`usma/news/test/${photoId}`;
+ const asset=await db.mediaAsset.create({data:{id:photoId,provider:'cloudinary',namespace:'test-cloud',storageKey:key,sourceUrl:`https://res.cloudinary.com/test-cloud/image/upload/v12345/${key}.webp`,version:'12345',format:'webp',width:512,height:512,bytes:1000,originalName:'kept.webp',createdBy:'isolated',environment:'test',state:'READY',expiresAt:new Date()}});
+ row=await db.player.update({where:{id:row.id},data:{photoAssetId:asset.id}});
+ assert.equal(await invoke(row.id,row.updatedAt),false,'Owner portrait is preserved');
+ const published=await db.player.findMany({where:{status:'PUBLISHED'},orderBy:{id:'asc'}}),mediaCount=await db.mediaAsset.count();
+ review=await reviewCleanup(identity);assert.ok(!review.playerArchives.some(p=>[changed.id,row.id].includes(p.id)));
+ const selected=review.playerArchives.map(stamp);assert.ok(selected.length>0);
+ const result=await applyCleanup(identity,{...empty,playerArchives:selected});assert.equal(result.playerArchives,selected.length);
+ assert.equal(await db.player.count({where:{id:{in:selected.map(p=>p.id)}}}),0);
+ assert.deepEqual(await db.player.findMany({where:{status:'PUBLISHED'},orderBy:{id:'asc'}}),published);assert.equal(await db.mediaAsset.count(),mediaCount);
+ assert.ok(await db.player.findUnique({where:{id:changed.id}}));assert.ok(await db.player.findUnique({where:{id:row.id}}));
+ await assert.rejects(applyCleanup(identity,{...empty,playerArchives:selected}),/changé/);
 });

@@ -508,3 +508,10 @@ test("empty categories delete directly; a stale empty count never deletes articl
   assert.equal(moved.category, replacement.name);
   assert.equal(moved.status, "ARCHIVED"); assert.equal(moved.slug, article.slug);
 });
+
+
+test('spotlight article query requests only its bounded four published summaries', async () => {
+ const rows=await getPublishedArticles(4);assert.equal(rows.length,4);
+ assert.ok(rows.every(row=>!('body' in row)));
+ assert.ok((await getPublishedArticles(999)).length<=20);
+});

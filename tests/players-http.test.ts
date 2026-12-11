@@ -21,3 +21,21 @@ test('a separate visitor sees only published player pages, safe biography and up
  await update({action:'unpublish'});assert.equal((await req(path)).status,404);assert.doesNotMatch(await(await req('/equipe')).text(),new RegExp(player.slug));
  assert.equal((await req('/api/admin/players/'+player.id,'GET',auth)).headers.get('cache-control'),'no-store');
 });
+
+test('public squad cards omit biographies and private media metadata while profile edits and hiding stay fresh', async () => {
+ const { getDatabaseClient }=await import('../lib/database/client');
+ const { randomUUID }=await import('node:crypto');
+ const dbClient=getDatabaseClient(),id=randomUUID(),key=`usma/news/test/${id}`;
+ const asset=await dbClient.mediaAsset.create({data:{id,provider:'cloudinary',namespace:'usma-test',storageKey:key,sourceUrl:`https://res.cloudinary.com/usma-test/image/upload/v123456/${key}.webp`,version:'123456',format:'webp',width:512,height:512,bytes:12000,originalName:'PRIVATE_MEDIA_NAME_'+id,createdBy:'PRIVATE_MEDIA_OWNER_'+id,environment:'test',state:'READY',expiresAt:new Date(Date.now()+600000)}});
+ const auth=await cookie(),marker='BIOGRAPHY_PROFILE_ONLY_'+id;
+ const playerInput={...input,name:'Carte légère '+id,position:'GOALKEEPER',shirtNumber:1,biography:marker+' '+ 'texte '.repeat(800),photoAssetId:asset.id};
+ let response=await req('/api/admin/players','POST',auth,{action:'create',player:playerInput});assert.equal(response.status,201);let {player}=await response.json();
+ response=await req('/api/admin/players/'+player.id,'PATCH',auth,{action:'publish',updatedAt:player.updatedAt});assert.equal(response.status,200);player=(await response.json()).player;
+ for(const path of ['/','/equipe']){const html=await(await req(path)).text();assert.ok(html.includes(player.name));assert.ok(!html.includes(marker));assert.ok(!html.includes(asset.originalName));assert.ok(!html.includes(asset.createdBy));}
+ const profile='/equipe/'+player.slug;assert.ok((await(await req(profile)).text()).includes(marker));
+ const edited=marker+'_EDITED';response=await req('/api/admin/players/'+player.id,'PATCH',auth,{action:'save',updatedAt:player.updatedAt,player:{...playerInput,biography:edited}});assert.equal(response.status,200);player=(await response.json()).player;
+ assert.ok((await(await req(profile)).text()).includes(edited));
+ response=await req('/api/admin/players/'+player.id,'PATCH',auth,{action:'unpublish',updatedAt:player.updatedAt});assert.equal(response.status,200);
+ assert.equal((await req(profile)).status,404);assert.ok(!(await(await req('/')).text()).includes(player.name));
+ await dbClient.$disconnect();
+});
