@@ -65,6 +65,11 @@ test("signed photo ticket and server-verified confirmation work through real HTT
   const library = await (await request(undefined, cookie)).json();
   assert.ok(library.configured);
   assert.ok(library.assets.some((item: { id: string }) => item.id === asset.id));
+  const editorConfig = await fetch(new URL('/api/admin/media?recent=0', base), { headers: { Cookie: cookie } });
+  assert.equal(editorConfig.status, 200);
+  const withoutSuggestions = await editorConfig.json();
+  assert.equal(withoutSuggestions.configured, true); assert.deepEqual(withoutSuggestions.assets, []);
+  assert.equal(withoutSuggestions.galleryReady, library.galleryReady);
 });
 
 test("an ordered album saves and renders only after publication, and forged gallery changes leave it intact", { skip: process.env.HTTP_TEST_MEDIA_ON !== "1" }, async () => {

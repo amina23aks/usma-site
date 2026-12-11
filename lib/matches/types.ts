@@ -7,7 +7,7 @@ export type MatchInput = {
   opponent: string; competition: string; venue: string; kickoffAt: string | null;
   status: SportingStatus; isHome: boolean; usmaGoals: number | null; opponentGoals: number | null;
 };
-export type AdminMatch = MatchInput & { id: string; slug: string; isPublished: boolean; updatedAt: string };
+export type AdminMatch = MatchInput & { opponentLogoUrl?: string; id: string; slug: string; isPublished: boolean; updatedAt: string };
 export type MatchPage = { matches: AdminMatch[]; total: number; page: number; pages: number };
 export type PublicMatch = Omit<AdminMatch, "id" | "isPublished" | "updatedAt">;
 export type MatchView = "upcoming" | "results" | "other";

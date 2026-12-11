@@ -12,14 +12,14 @@ const loaded = loadEnv({ path: explicitEnvFile || ".env", quiet: true, override:
 async function main() {
   if (envFileIndex >= 0 && (!explicitEnvFile || loaded.error)) throw new Error("The requested private environment file could not be loaded.");
   const command = process.argv[2];
-  if (!["check", "migrate", "seed", "setup-videos", "check-videos"].includes(command)) throw new Error("Unknown database command.");
+  if (!["check", "migrate", "seed", "setup-videos", "check-videos", "setup-clubs", "check-clubs"].includes(command)) throw new Error("Unknown database command.");
   const config = readDatabaseConfig();
   const targetIndex = process.argv.indexOf("--target");
-  if (!["check", "check-videos"].includes(command)) assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1], {
+  if (!["check", "check-videos", "check-clubs"].includes(command)) assertWriteTarget(config, targetIndex < 0 ? undefined : process.argv[targetIndex + 1], {
     operation: command === "seed" ? "seed" : "migrate",
     confirmProductionMigration: process.argv.includes("--confirm-production-migration"),
   });
-  if (config.environment === "production" && ["migrate", "setup-videos"].includes(command) && !process.env.DIRECT_URL) {
+  if (config.environment === "production" && ["migrate", "setup-videos", "setup-clubs"].includes(command) && !process.env.DIRECT_URL) {
     throw new Error("Production migrations require an explicit private DIRECT_URL for the migration identity.");
   }
   let runtimeRole = "";
@@ -34,7 +34,7 @@ async function main() {
     } finally { await connection.end(); }
   }
   console.log(`Verified target: ${config.environment} / ${config.expectedDatabase}`);
-  if (["migrate", "setup-videos"].includes(command)) {
+  if (["migrate", "setup-videos", "setup-clubs"].includes(command)) {
     console.log("Applying reviewed additive migrations. No reset, drop or forced schema push is used.");
     const result = spawnSync(process.execPath, [path.resolve("node_modules/prisma/build/index.js"), "migrate", "deploy", "--config", "prisma7.config.ts"], {
       encoding: "utf8", env: process.env, timeout: 120000,
@@ -49,9 +49,10 @@ async function main() {
       await migration.connect();
       // Role comes from current_user on the runtime connection, never a CLI string.
       const quotedRole = '"' + runtimeRole.replaceAll('"', '""') + '"';
-      await migration.query(`GRANT SELECT, INSERT, UPDATE ON TABLE public.club_videos TO ${quotedRole}`);
+      const table = command === "setup-clubs" ? "opponent_clubs" : "club_videos";
+      await migration.query(`GRANT SELECT, INSERT, UPDATE ON TABLE public.${table} TO ${quotedRole}`);
     } finally { await migration.end(); }
-    console.log("Video-table read/create/update granted to the configured runtime role. No delete, schema or role privileges were granted.");
+    console.log("Read/create/update granted on the requested feature table to the configured runtime role. No delete, schema or role privileges were granted.");
   }
   const db = getDatabaseClient();
   if (["setup-videos", "check-videos"].includes(command)) {
@@ -59,6 +60,13 @@ async function main() {
     if (!permissions[0]?.read || !permissions[0]?.insert || !permissions[0]?.update) throw new Error("Video-table access is incomplete. Run the reviewed setup-videos command with the private migration profile.");
     await db.clubVideo.findFirst({ select: { id: true } });
     console.log("Videos ready: runtime read/create/update verified. No video was added or published by setup.");
+    return;
+  }
+  if (["setup-clubs", "check-clubs"].includes(command)) {
+    const permissions = await db.$queryRaw<Array<{ read: boolean; insert: boolean; update: boolean }>>`SELECT has_table_privilege(current_user, 'public.opponent_clubs', 'SELECT') AS read, has_table_privilege(current_user, 'public.opponent_clubs', 'INSERT') AS insert, has_table_privilege(current_user, 'public.opponent_clubs', 'UPDATE') AS update`;
+    if (!permissions[0]?.read || !permissions[0]?.insert || !permissions[0]?.update) throw new Error("Opponent-table access is incomplete. Run the reviewed setup-clubs command with the private migration profile.");
+    await db.opponentClub.findFirst({ select: { id: true } });
+    console.log("Clubs ready: runtime read/create/update verified. No club was added, imported or published by setup.");
     return;
   }
   if (command === "seed") {

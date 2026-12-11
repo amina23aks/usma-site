@@ -12,7 +12,7 @@ async function categoryApi(body?: unknown): Promise<{ categories: NewsCategory[]
 }
 function DeleteCategory({ category, choices, busy, error, onCancel, onConfirm }: {
   category: NewsCategory; choices: NewsCategory[]; busy: boolean; error: string;
-  onCancel: () => void; onConfirm: (replacementId: string) => void;
+  onCancel: () => void; onConfirm: (replacementId?: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null), cancel = useRef<HTMLButtonElement>(null);
   const [replacementId, setReplacementId] = useState("");
@@ -25,21 +25,17 @@ function DeleteCategory({ category, choices, busy, error, onCancel, onConfirm }:
     element?.showModal(); cancel.current?.focus();
     return () => { element?.close(); document.documentElement.style.overflow = overflow; if (opener instanceof HTMLElement && opener.isConnected) opener.focus(); };
   }, []);
-  return <dialog ref={dialog} className="workspace-confirm-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-help`} aria-busy={busy}
+  return <dialog ref={dialog} className="workspace-confirm-dialog workspace-category-dialog" aria-labelledby={`${id}-title`} aria-describedby={`${id}-help`} aria-busy={busy}
     onCancel={(event) => { event.preventDefault(); if (!busy) onCancel(); }}
     onClick={(event) => { if (event.target === event.currentTarget && !busy) { const box = event.currentTarget.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onCancel(); } }}>
-    <form className="workspace-confirm-card" onSubmit={(event) => { event.preventDefault(); if (!busy && replacementId) onConfirm(replacementId); }}>
-      <div className="workspace-confirm-header"><span className="workspace-confirm-icon"><AdminIcon name="categories" /></span><button className="workspace-confirm-close" type="button" aria-label="Fermer la confirmation" disabled={busy} onClick={onCancel}><AdminIcon name="close" /></button></div>
+    <form className="workspace-confirm-card" onSubmit={(event) => { event.preventDefault(); if (!busy && (!category.articles || replacementId)) onConfirm(replacementId || undefined); }}>
+      <div className="workspace-category-dialog-body"><div className="workspace-confirm-header"><span className="workspace-confirm-icon"><AdminIcon name="categories" /></span><button className="workspace-confirm-close" type="button" aria-label="Fermer la confirmation" disabled={busy} onClick={onCancel}><AdminIcon name="close" /></button></div>
       <h2 id={`${id}-title`}>Supprimer cette catégorie ?</h2>
       <p className="workspace-confirm-article">« {category.name} »</p>
-      <p id={`${id}-help`} className="workspace-confirm-description">Les articles seront conservés, avec leur statut, leur photo et leur lien. Choisissez leur nouvelle catégorie avant de supprimer celle-ci.</p>
-      <label className="workspace-category-label" htmlFor={`${id}-replacement`}>Déplacer les articles vers</label>
-      <select id={`${id}-replacement`} className="workspace-category-input" value={replacementId} required disabled={busy} onChange={(event) => setReplacementId(event.target.value)}>
-        <option value="" disabled>Choisir une catégorie</option>
-        {choices.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select>
+      <p id={`${id}-help`} className="workspace-confirm-description">{category.articles ? `${category.articles} article(s), y compris les brouillons et archives, seront conservés avec leurs photos, leurs liens et leurs statuts. Choisissez leur nouvelle catégorie.` : "Cette catégorie est vide. Vous pouvez la supprimer directement ; aucun article ne sera modifié."}</p>
+      {category.articles > 0 && <fieldset className="workspace-category-choices"><legend>Déplacer les articles vers</legend>{choices.map(item => <label key={item.id} className={replacementId === item.id ? "is-selected" : ""}><input type="radio" name="replacement" value={item.id} checked={replacementId === item.id} required disabled={busy} onChange={() => setReplacementId(item.id)} /><span><strong>{item.name}</strong><small>{item.articles} article(s)</small></span></label>)}</fieldset>}
       {error && <p className="form-error" role="alert">{error}</p>}
-      <div className="workspace-confirm-actions"><button ref={cancel} className="button outline" type="button" disabled={busy} onClick={onCancel}>Annuler</button><button className="button" disabled={busy || !replacementId}>{busy ? "Suppression…" : "Déplacer et supprimer"}</button></div>
+      </div><div className="workspace-confirm-actions"><button ref={cancel} className="button outline" type="button" disabled={busy} onClick={onCancel}>Annuler</button><button className="button" disabled={busy || (category.articles > 0 && !replacementId)}>{busy ? "Suppression…" : category.articles ? "Déplacer et supprimer" : "Supprimer la catégorie"}</button></div>
     </form>
   </dialog>;
 }
@@ -78,7 +74,7 @@ export default function AdminCategories({ initial, ready: initialReady }: { init
         </form> : <><div className="workspace-category-identity"><span className="workspace-category-icon"><AdminIcon name="categories" /></span><div><h2>{item.name}</h2><p>{ready ? `${item.articles} article${item.articles > 1 ? "s" : ""} · Tous statuts` : "Disponible dans les articles"}</p></div></div><div className="workspace-category-actions"><button className="button outline" disabled={busy || !ready || !!editing} aria-label={`Renommer ${item.name}`} onClick={() => { setEditing(item); setRename(item.name); setError(""); setMessage(""); }}>Renommer</button><button className="button outline workspace-category-delete" disabled={busy || !ready || !!editing || categories.length < 2} title={categories.length < 2 ? "Conservez au moins une catégorie." : undefined} aria-label={`Supprimer ${item.name}`} onClick={() => { setDeleting(item); setError(""); setMessage(""); }}>Supprimer</button></div></>}
       </div>)}
     </div>
-    <p className="workspace-category-footnote">Un changement de nom s’applique aussi aux articles déjà publiés. La suppression demande une catégorie de remplacement et ne supprime aucun article. Conservez au moins une catégorie.</p>
-    {deleting && <DeleteCategory category={deleting} choices={categories.filter((item) => item.id !== deleting.id)} busy={busy} error={error} onCancel={() => { if (!lock.current) { setDeleting(null); setError(""); } }} onConfirm={(replacementId) => void run(async () => { setCategories((await categoryApi({ action: "delete", id: deleting.id, updatedAt: deleting.updatedAt, replacementId })).categories); setDeleting(null); setMessage("Catégorie supprimée. Tous ses articles ont été déplacés vers la catégorie choisie."); })} />}
+    <p className="workspace-category-footnote">Un changement de nom s’applique aussi aux articles déjà publiés. Une catégorie vide se supprime directement. Sinon, choisissez où déplacer ses articles ; aucun article n’est supprimé. Conservez au moins une catégorie.</p>
+    {deleting && <DeleteCategory category={deleting} choices={categories.filter((item) => item.id !== deleting.id)} busy={busy} error={error} onCancel={() => { if (!lock.current) { setDeleting(null); setError(""); } }} onConfirm={(replacementId) => void run(async () => { setCategories((await categoryApi({ action: "delete", id: deleting.id, updatedAt: deleting.updatedAt, replacementId })).categories); setDeleting(null); setMessage(deleting.articles ? "Catégorie supprimée. Ses articles ont été déplacés vers la catégorie choisie." : "Catégorie vide supprimée."); })} />}
   </section>;
 }

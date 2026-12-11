@@ -16,3 +16,13 @@ test("opponent search accepts French/Arabic aliases, accents and abbreviations w
 });
 
 test('Black Bulls aliases resolve to a local crest on existing result cards without a database rewrite',()=>{for(const name of ['Black Bulls','Black Bulls Maputo','Associação Black Bulls'])assert.equal(findClub(name)?.logo,'/images/clubs/mz-black-bulls.webp');assert.ok(existsSync('public/images/clubs/mz-black-bulls.webp'));});
+
+
+test('custom club commands normalize whitespace and reject arbitrary URLs, statuses and unsupported names', async () => {
+ const { clubCommand } = await import('../lib/clubs/admin');
+ const good = { action: 'create', club: { name: '  Union   Sportive  ', code: 'USX', logoAssetId: null } };
+ assert.equal(clubCommand.parse(good).club.name, 'Union Sportive');
+ for (const club of [{ ...good.club, name: '' }, { ...good.club, code: 'A/B' }, { ...good.club, logoAssetId: 'https://evil.test/logo' }, { ...good.club, logoUrl: 'https://evil.test/logo' }]) assert.equal(clubCommand.safeParse({ ...good, club }).success, false);
+ assert.equal(clubCommand.safeParse({ ...good, isPublished: true }).success, false);
+ assert.equal(clubCommand.safeParse({ action: 'save', id: 'not-a-uuid', club: good.club }).success, false);
+});

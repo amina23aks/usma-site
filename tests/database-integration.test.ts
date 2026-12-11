@@ -486,3 +486,25 @@ test("unverified, unknown or inconsistent gallery references cannot partially ov
   assert.equal(after.title, input.title); assert.equal(after.updatedAt.toISOString(), article.updatedAt);
   assert.equal(await db.articlePhoto.count({ where: { articleId: article.id } }), 0);
 });
+
+
+test("empty categories delete directly; a stale empty count never deletes articles without a replacement", async () => {
+  const { changeCategory } = await import("../lib/news/categories");
+  process.env.ADMIN_EMAIL = "editor@example.test";
+  const identity = { subject: "category-empty", email: "editor@example.test" };
+  const name = `Vide ${randomUUID()}`;
+  let result = await changeCategory(identity, { action: "create", name });
+  const empty = result.categories.find(item => item.name === name)!;
+  await changeCategory(identity, { action: "delete", id: empty.id, updatedAt: empty.updatedAt });
+  assert.equal(await db.newsCategory.findUnique({ where: { id: empty.id } }), null);
+  result = await changeCategory(identity, { action: "create", name });
+  const stale = result.categories.find(item => item.name === name)!;
+  const article = await db.article.create({ data: { slug: slug(), title: "Article arrivé après ouverture", excerpt: "Une introduction conservée.", body: "Son statut et son lien doivent être conservés.", category: name, status: "ARCHIVED" } });
+  await assert.rejects(changeCategory(identity, { action: "delete", id: stale.id, updatedAt: stale.updatedAt }), /contient des articles/);
+  assert.equal((await db.article.findUniqueOrThrow({ where: { id: article.id } })).category, name);
+  const replacement = result.categories.find(item => item.name === "Le club")!;
+  await changeCategory(identity, { action: "delete", id: stale.id, updatedAt: stale.updatedAt, replacementId: replacement.id });
+  const moved = await db.article.findUniqueOrThrow({ where: { id: article.id } });
+  assert.equal(moved.category, replacement.name);
+  assert.equal(moved.status, "ARCHIVED"); assert.equal(moved.slug, article.slug);
+});
