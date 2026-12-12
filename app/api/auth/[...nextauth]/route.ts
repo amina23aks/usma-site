@@ -1,6 +1,6 @@
 import NextAuth from "next-auth";
 import { NextRequest, connection } from "next/server";
-import { authConfiguration } from "@/lib/auth/policy";
+import { authConfiguration, isSupportedAuthPath } from "@/lib/auth/policy";
 import { getAuthOptions } from "@/lib/auth/session";
 import { enforceRateLimit, requestClientKey } from "@/lib/auth/rate-limit";
 import {
@@ -13,6 +13,8 @@ import {
 type Context = { params: Promise<{ nextauth: string[] }> };
 async function handler(request: NextRequest, context: Context) {
   await connection();
+  const { nextauth } = await context.params;
+  if (!isSupportedAuthPath(nextauth)) return privateJson({ error: "Page introuvable." }, 404);
   if (!authConfiguration())
     return privateJson({ error: "Authentification à configurer." }, 503);
   try {
@@ -25,7 +27,6 @@ async function handler(request: NextRequest, context: Context) {
         headers: request.headers,
         body,
       });
-      const { nextauth } = await context.params;
       if (nextauth[0] === "signin")
         await enforceRateLimit("sign-in", requestClientKey(request), 20, 600);
     }

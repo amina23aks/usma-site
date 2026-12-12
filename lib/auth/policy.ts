@@ -78,3 +78,9 @@ export function authConfiguration(
     return null;
   }
 }
+
+
+export function isSupportedAuthPath(parts: readonly string[]) {
+  return (parts.length===1 && ['providers','csrf','session','signin','signout','error'].includes(parts[0])) ||
+    (parts.length===2 && ['signin','callback'].includes(parts[0]) && parts[1]==='google');
+}

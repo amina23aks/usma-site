@@ -1,3 +1,4 @@
+import { authErrorEvent } from "../operations/events";
 import "server-only";
 import { getServerSession, type NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
@@ -64,11 +65,7 @@ export function getAuthOptions(): NextAuthOptions {
       },
     },
     logger: {
-      error() {
-        console.error(
-          "Authentication request failed. Check private configuration and provider settings.",
-        );
-      },
+      error(code) { console.error(JSON.stringify(authErrorEvent(code))); },
       warn() {
         /* Never log OAuth objects, authorization codes or token details. */
       },

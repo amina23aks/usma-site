@@ -1,0 +1,36 @@
+name: Manual availability check
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Deployment to check (protected Preview is reported separately)
+        required: true
+        default: production
+        type: choice
+        options: [production, preview]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      CHECK_ENVIRONMENT: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+      - name: Check status and exact health JSON without following sign-in redirects
+        run: |
+          node --input-type=module -e '
+            const {probeHealth}=await import("./lib/operations/health-probe.ts");
+            const url=process.env.CHECK_ENVIRONMENT === "preview"
+              ? "https://usma-site-git-feat-admin-news-amina23aks-projects.vercel.app/api/health"
+              : "https://usma-site.vercel.app/api/health";
+            const result=await probeHealth(url);
+            console.log(JSON.stringify(result));
+            if(result.status!=="ok")process.exitCode=result.status==="protected"?2:1;
+          '
