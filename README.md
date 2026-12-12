@@ -1113,3 +1113,14 @@ run the health command (protected is distinct from unhealthy); verify real Googl
 login and the existing signed upload after Preview review. Hosted restore history,
 independent photo backup, automatic monitoring/budget alerts and real-device
 performance measurements remain owner or later launch checks.
+
+
+Backup troubleshooting: Windows instructions now invoke
+`node --import tsx scripts/backup-database.ts` directly, avoiding npm flag
+forwarding issues. Run `diagnose --env-file .env.preview.local --target neondb
+--pg-bin "C:\Program Files\PostgreSQL\18\bin"` first (one line). It exercises the
+read-only native snapshot/schema path without creating an archive or exposing
+schema/credentials. Native failures report bounded, fixed safe codes and phases;
+raw stderr is never printed. See the recovery guide for the complete commands.
+Hosted backup success remains an owner check; no real credentials are available
+in CI and a passed diagnostic is not proof of a verified backup.

@@ -15,10 +15,25 @@ with your installed compatible version. Keep the existing migration profile
 private on the PC; its `DIRECT_URL` must be **direct/unpooled**, not the runtime
 pooler endpoint. Do not copy that profile into Vercel or this documentation.
 
-From the project terminal after pulling the feature branch:
+From the project terminal after pulling the feature branch. On Windows use Node
+**directly** as below: some npm/PowerShell combinations consume named flags after
+`npm run`, causing `Choose ...` instead of running the intended command. Keep each
+command on one line; do not type the `PS C:\...>` prompt.
+
+First run a read-only diagnostic (it creates no archive and changes no data):
 
 ```powershell
-npm run ops:backup -- backup --env-file .env.preview.local --target neondb --out-dir "C:\USMA-Backups" --pg-bin "C:\Program Files\PostgreSQL\18\bin"
+node --import tsx scripts/backup-database.ts diagnose --env-file ".env.preview.local" --target neondb --pg-bin "C:\Program Files\PostgreSQL\18\bin"
+```
+
+Expected: `"ready":true`, `"snapshot":true`, `"schemaProbe":true`. This checks the
+Node connection, required public-table/sequence read permissions, tool/server
+versions, exported snapshot and native pg_dump schema probe. Schema output is
+discarded. It does not prove a full data export or recovery; run backup next:
+
+
+```powershell
+node --import tsx scripts/backup-database.ts backup --env-file .env.preview.local --target neondb --out-dir "C:\USMA-Backups" --pg-bin "C:\Program Files\PostgreSQL\18\bin"
 ```
 
 The script verifies the live database name, opens a read-only repeatable-read
@@ -28,7 +43,17 @@ while ordinary content edits continue. A private, uniquely named subdirectory
 contains `database.dump` and `database.dump.json`. The JSON output supplies their
 full paths. The manifest records the snapshot time, PostgreSQL major versions,
 byte length, SHA-256 and per-table counts/content fingerprints, not connection
-strings or passwords. Raw tool/driver messages are withheld.
+strings or passwords. Raw tool/driver messages are withheld. Failures now include
+a fixed phase and safe code, for example `[schema-probe] PG_PERMISSION`.
+
+If the diagnostic or backup fails, share **only its safe phase/code message**, not
+private profiles, connection strings or raw PostgreSQL logs. `PG_AUTH` means review
+credentials privately; `PG_PERMISSION` means review the backup identity and grants;
+`PG_TLS` means review TLS/client setup (never disable TLS); `PG_SNAPSHOT` means
+check direct/unpooled routing; `PG_VERSION` means incompatible tools/options;
+`PG_CONNECTION` or `PG_TIMEOUT` means connectivity/activity investigation.
+`PG_UNKNOWN` means the cause is still unclassified; do not guess or reset anything.
+A passing diagnostic followed by a failing backup is not a completed backup.
 
 The custom-format archive is compressed, **not encrypted**. Keep its directory in
 private encrypted storage with access limited to the club's responsible people.
@@ -40,7 +65,7 @@ Only restore trusted backups created from your own database.
 Verify the saved files, using the actual full path returned by backup:
 
 ```powershell
-npm run ops:backup -- verify --backup "C:\USMA-Backups\YOUR_BACKUP_DIRECTORY\database.dump"
+node --import tsx scripts/backup-database.ts verify --backup "C:\USMA-Backups\YOUR_BACKUP_DIRECTORY\database.dump"
 ```
 
 Expected: `verified: true`. Keep both files together. Handled export failures are cleaned from the script's newly created directory.
@@ -66,7 +91,7 @@ Fill only `RESTORE_DATABASE_URL` privately with the local database's credentials
 Do not paste its contents into chat, Git or Vercel. Then:
 
 ```powershell
-npm run ops:backup -- restore-drill --backup "C:\USMA-Backups\YOUR_BACKUP_DIRECTORY\database.dump" --restore-env-file .env.restore.local --target usma_restore_test --pg-bin "C:\Program Files\PostgreSQL\18\bin"
+node --import tsx scripts/backup-database.ts restore-drill --backup "C:\USMA-Backups\YOUR_BACKUP_DIRECTORY\database.dump" --restore-env-file .env.restore.local --target usma_restore_test --pg-bin "C:\Program Files\PostgreSQL\18\bin"
 ```
 
 The script rejects remote targets, the active development/test databases and any

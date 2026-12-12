@@ -6,6 +6,32 @@ import { probeHealth } from '../lib/operations/health-probe';
 import { requestErrorEvent, authErrorEvent } from '../lib/operations/events';
 import { restoreTarget } from '../scripts/operations/backup';
 import { isSupportedAuthPath } from '../lib/auth/policy';
+import { postgresFailure, runPostgresTool } from '../scripts/operations/postgres-tool';
+
+test('PostgreSQL errors expose fixed codes and phases, never raw connection or data details',()=>{
+  const secret='postgresql://private-role:private-password@private-host/private-db';
+  for(const [detail,code] of [
+    ['password authentication failed','PG_AUTH'],['certificate verify failed','PG_TLS'],
+    ['permission denied for table private_table','PG_PERMISSION'],['invalid snapshot identifier','PG_SNAPSHOT'],
+    ['aborting because of server version mismatch','PG_VERSION'],['canceling statement due to lock timeout','PG_TIMEOUT'],
+    ['connection refused','PG_CONNECTION'],['unknown internal issue','PG_UNKNOWN'],
+  ]){
+    const error=postgresFailure(`${detail}: ${secret}`,'schema-probe');
+    assert.equal(error.code,code);assert.equal(error.phase,'schema-probe');
+    assert.ok(!error.message.match(/private-|private_table|postgresql:\/\//));
+  }
+  assert.equal(postgresFailure('','snapshot','42501').code,'PG_PERMISSION');
+});
+
+test('failed native processes capture bounded stderr privately and report only a safe category',async()=>{
+  const env={...process.env,TEST_TOOL_ERROR:'password authentication failed: postgresql://private:secret@host/db'};
+  await assert.rejects(runPostgresTool(process.execPath,['-e','process.stderr.write(process.env.TEST_TOOL_ERROR);process.exitCode=1'],env,'backup-export'),error=>{
+    assert.match(String(error),/\[backup-export\] PG_AUTH/);
+    assert.doesNotMatch(String(error),/postgresql:|secret@|private:/);return true;
+  });
+  await assert.rejects(runPostgresTool(process.execPath,['-e',"process.stderr.write('x'.repeat(200000));process.exitCode=1"],env,'schema-probe'),/PG_UNKNOWN/);
+  assert.equal(await runPostgresTool(process.execPath,['-e',"process.stdout.write('discarded private schema')"],env,'schema-probe','ignore'),'');
+});
 
 test('availability probe rejects sign-in redirects, HTML false positives, invalid/large JSON, errors and timeouts',async()=>{
   let kind='ok';

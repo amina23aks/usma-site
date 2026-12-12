@@ -4,7 +4,9 @@ import { Client } from 'pg';
 import { mkdtemp, readFile, writeFile, copyFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createBackup, restoreDrill, verifyBackup } from '../scripts/operations/backup';
+import { createBackup, diagnoseBackup, restoreDrill, verifyBackup } from '../scripts/operations/backup';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 
 const source=process.env.DIRECT_URL,owner=process.env.TEST_OWNER_DATABASE_URL;
 if(process.env.APP_ENV!=='test'||!source||!owner)throw new Error('Use isolated CI test roles only.');
@@ -20,6 +22,16 @@ test('a consistent custom-format backup restores counts/content and restricted f
     await assert.rejects(createBackup(profile,'wrong-database',root),/expected --target/);
     await assert.rejects(createBackup(profile,'usma_test',process.cwd()),/outside the Git/);
     const before=(await ownerClient.query('SELECT id,slug,status,body FROM articles ORDER BY id')).rows;
+    const diagnostic=await diagnoseBackup(profile,'usma_test',process.env.TEST_PG_BIN);
+    assert.equal(diagnostic.ready,true);assert.equal(diagnostic.schemaProbe,true);
+    const invalid=new URL(source!);invalid.password='intentionally_wrong_test_password';
+    await assert.rejects(diagnoseBackup({...profile,DIRECT_URL:invalid.href},'usma_test',process.env.TEST_PG_BIN),/\[database-connection\] PG_AUTH/);
+    await assert.rejects(diagnoseBackup({...profile,DIRECT_URL:process.env.DATABASE_URL},'usma_test',process.env.TEST_PG_BIN),/PG_PERMISSION/);
+    const profileFile=path.join(root,'diagnostic.env');
+    await writeFile(profileFile,Object.entries(profile).map(([key,value])=>`${key}=${value}`).join('\n'),{mode:0o600});
+    const cli=await promisify(execFile)(process.execPath,['--import','tsx','scripts/backup-database.ts','diagnose','--env-file',profileFile,'--target','usma_test',...(process.env.TEST_PG_BIN?['--pg-bin',process.env.TEST_PG_BIN]:[])]);
+    assert.equal(JSON.parse(cli.stdout.split('\n')[0]).ready,true);
+    assert.ok(!cli.stdout.match(/postgresql:|isolated_migrator|CREATE TABLE/));assert.equal(cli.stderr,'');
     const backup=await createBackup(profile,'usma_test',root,process.env.TEST_PG_BIN);
     const manifest=await verifyBackup(backup.file);assert.ok(manifest.tables.articles);assert.equal(manifest.encrypted,false);assert.equal(manifest.mediaFilesIncluded,false);
     const metadata=await readFile(backup.manifestFile,'utf8');assert.ok(!metadata.includes('isolated_migrator'));assert.ok(!metadata.includes('postgresql://'));
