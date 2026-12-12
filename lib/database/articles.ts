@@ -15,11 +15,11 @@ const publicSummaryFields = {
 function publicWhere() {
   return { status: "PUBLISHED" as const, publishedAt: { lte: new Date() } };
 }
-export async function getPublishedArticles() {
+export async function getPublishedArticles(limit = 20) {
   return getDatabaseClient().article.findMany({
     where: publicWhere(),
     orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-    take: 20,
+    take: Number.isSafeInteger(limit) && limit > 0 ? Math.min(limit, 20) : 20,
     select: publicSummaryFields,
   });
 }

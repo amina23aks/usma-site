@@ -1016,3 +1016,65 @@ conflict. Unit, isolated database and HTTP tests cover authorization, strict
 input, verified media, duplicate/concurrent clubs and preservation of match data.
 Local browser tests use an explicitly guarded fake upload provider, not a claim
 that an owner Cloudinary upload or hosted cleanup has been performed.
+
+### Permanent unused-player archives and public payload review (11 December)
+
+PR #13 is merged (`f1fe827`). Published players remain the default admin view.
+Archiving was deliberately recoverable; the owner now requested permanent removal
+of surplus imported archives. Cleanup offers a separate, initially **unchecked**
+permanent-deletion choice listing the exact archived names. The server recomputes
+eligibility and versions in the existing serializable transaction. Published,
+customized, photographed, unknown-source and still-draft players are excluded.
+Existing draft archiving remains a distinct reviewed action. No Cloudinary asset
+is deleted, and no cleanup runs during a build, page load or migration.
+
+The new additive migration `20261211190000_unused_player_archives` installs a
+restricted `SECURITY DEFINER` function with a fixed `pg_catalog` search path,
+fully qualified objects, bound UUID/version arguments and no PUBLIC execution.
+The function independently checks ARCHIVED status and the complete dated LFP
+snapshot (source/name/position/role/number/nationality/season/empty biography/no
+uploaded photo). Runtime receives EXECUTE on this function only, **not DELETE on
+players**. Even a direct call cannot delete a published or customized player.
+The migration installs behavior only: it changes no player record.
+
+Owner activation from the project terminal after pulling this branch:
+
+```powershell
+node --conditions=react-server --import tsx scripts/database.ts setup-player-cleanup --env-file .env.preview.local --target neondb
+node --conditions=react-server --import tsx scripts/database.ts check-player-cleanup --env-file .env.preview.local
+```
+
+Target remains the single shared hosted demo Neon **neondb**, with ten reviewed
+migrations. Setup applies pending reviewed migrations, grants only restricted
+EXECUTE to the configured runtime identity and verifies that general player
+DELETE remains denied. Shared data do not imply shared role grants: if Production
+uses a different runtime role, activate with that role’s private profile (and
+`--confirm-production-migration` for APP_ENV=production), never an owner runtime
+credential. It deletes nothing. Use the existing private local
+migration profile; never place migration credentials in Vercel. Repeat setup is
+safe. Preview can review cleanup but cannot apply it; after owner merge and
+Production READY, open `/admin/equipe`, use **Nettoyer les anciens essais**, review
+the archived names, explicitly select permanent deletion and confirm. This is
+irreversible. Published and personalized profiles remain untouched. Without
+activation, the permanent checkbox is disabled and the existing site still works.
+
+Public homepage news now requests four summaries directly instead of fetching
+20 and discarding 16. Squad card queries select only fields needed by cards and
+portrait resolution; biographies and private media metadata are omitted. The
+compact homepage squad skips its unused count query, remains bounded to 28 rows
+before selecting 12 available portraits, and passes only card data to its client
+carousel. Full player profiles keep their biography; the paginated squad keeps
+its exact total. Public editorial data remain fresh per request, with existing
+write revalidation, while static/PPR content and optimized CDN images retain their
+existing caching. No cross-request cache of admin sessions or unpublished data,
+new paid service, dependency or background polling was introduced.
+
+Acceptance: declined/cancelled deletion preserves archives; missing function or
+EXECUTE permission disables only permanent cleanup; confirmation removes only the
+reviewed unchanged archives, retaining every published player and media file;
+phone/desktop confirmation actions remain reachable; homepage squad/photo links
+still work; profile edits appear after refresh and unpublishing returns real 404.
+The automated suite exercises database-level protection, stale/forged batches,
+HTTP authorization, lightweight public payloads and immediate visibility changes.
+Hosted cleanup, a real Cloudinary upload, backup/restore, real-device performance
+and quota/error monitoring remain owner acceptance or subsequent launch work.
