@@ -43,3 +43,10 @@ next-env.d.ts
 # Reviewed template only; generated database client is recreated at install.
 !.env.example
 /generated/prisma/
+
+# Owner database exports must live outside this repository.
+*.dump
+*.dump.*
+*.backup
+/backups/
+!.env.restore.example

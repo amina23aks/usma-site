@@ -12,3 +12,9 @@ test("production-mode HTML carries browser protections without breaking public p
   const api = await fetch(new URL("/api/admin/editorial-release", base)); assert.equal(api.status, 401); assert.equal(api.headers.get("cache-control"), "no-store");
   const write = await fetch(new URL("/api/admin/editorial-release", base), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "apply" }) }); assert.equal(write.status, 401);
 });
+
+test('unsupported auth subpaths return private real 404 without invoking OAuth',async()=>{
+  for(const path of ['/api/auth/callback/google/models','/api/auth/callback/google/v1/models','/api/auth/callback/credentials','/api/auth/signin/github']){
+    const response:Response=await fetch(base+path,{redirect:'manual'});assert.equal(response.status,404);assert.equal(response.headers.get('cache-control'),'no-store');assert.deepEqual(await response.json(),{error:'Page introuvable.'});
+  }
+});

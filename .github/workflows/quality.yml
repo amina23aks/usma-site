@@ -66,7 +66,16 @@ jobs:
           node --conditions=react-server --import tsx scripts/database.ts check-clubs
           node --conditions=react-server --import tsx scripts/database.ts setup-player-cleanup --target usma_test
           node --conditions=react-server --import tsx scripts/database.ts check-player-cleanup
+      - name: PostgreSQL restore tools
+        run: |
+          if [ ! -x /usr/lib/postgresql/18/bin/pg_dump ]; then
+            sudo apt-get update
+            sudo apt-get install -y postgresql-client-18
+          fi
+          echo "/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
       - run: npm run test:db
+      - name: Isolated backup and restore drill
+        run: npm run test:restore
       - run: npm run build
       - name: HTTP security and persistence checks
         run: |
@@ -78,3 +87,4 @@ jobs:
             sleep 1
           done
           npm run test:http
+          npm run test:ops-http

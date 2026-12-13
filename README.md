@@ -1078,3 +1078,49 @@ The automated suite exercises database-level protection, stale/forged batches,
 HTTP authorization, lightweight public payloads and immediate visibility changes.
 Hosted cleanup, a real Cloudinary upload, backup/restore, real-device performance
 and quota/error monitoring remain owner acceptance or subsequent launch work.
+
+### Backup/restore and operational checks (12 December)
+
+PR #14 is merged (`7f9c87d`). The next operations pass adds a private-PC,
+read-only logical backup with a shared PostgreSQL snapshot, integrity manifest
+and per-table content/count verification. Its restore drill accepts only an empty
+loopback `usma_restore_test`, refuses active/nonempty/hosted targets and restores
+without clean/drop/reset. Runtime ACLs are not copied; PUBLIC execution is revoked
+on restored restricted functions. Cloudinary binaries and private provider/account
+settings require independent owner backup. No hosted backup/restore was run.
+
+See [the operations and recovery guide](docs/operations-and-recovery.md) for exact
+Windows commands, tool versions, private profiles, restore acceptance and incident
+steps. Backups are compressed, not encrypted, and must live outside Git in private
+encrypted storage. Nothing runs automatically at build/deploy/page load.
+
+`npm run ops:health -- https://usma-site.vercel.app/api/health` validates exact JSON,
+status, timeout and redirects, so Vercel login HTML cannot become a false success.
+A manual-only GitHub availability workflow is supplied after merge, with no cron,
+new service, outbound alert recipient or provider-secret requirement. The current
+public health endpoint still reports only coarse core-table readiness.
+
+Next's request-error hook logs only sanitized operational context/fingerprints;
+the auth logger emits allowlisted codes without OAuth metadata. Unsupported extra
+Google callback path segments now return private 404 before invoking NextAuth,
+removing the specific unexpected-path error noise observed in read-only logs.
+Authentication providers, allowlist, session security and deployment protection
+are unchanged. Core outage/recovery and redaction checks use disposable databases.
+
+Owner acceptance: make/verify a real private backup; restore it only to the empty
+local drill target; inspect content/media links and restricted permissions;
+run the health command (protected is distinct from unhealthy); verify real Google
+login and the existing signed upload after Preview review. Hosted restore history,
+independent photo backup, automatic monitoring/budget alerts and real-device
+performance measurements remain owner or later launch checks.
+
+
+Backup troubleshooting: Windows instructions now invoke
+`node --import tsx scripts/backup-database.ts` directly, avoiding npm flag
+forwarding issues. Run `diagnose --env-file .env.preview.local --target neondb
+--pg-bin "C:\Program Files\PostgreSQL\18\bin"` first (one line). It exercises the
+read-only native snapshot/schema path without creating an archive or exposing
+schema/credentials. Native failures report bounded, fixed safe codes and phases;
+raw stderr is never printed. See the recovery guide for the complete commands.
+Hosted backup success remains an owner check; no real credentials are available
+in CI and a passed diagnostic is not proof of a verified backup.
