@@ -7,16 +7,16 @@ import PublicChrome from "@/components/public-chrome";
 import "./globals.css";
 const headings = localFont({
   src: [
-    { path: "./fonts/BarlowCondensed-Bold.ttf", weight: "700" },
-    { path: "./fonts/BarlowCondensed-ExtraBold.ttf", weight: "800" },
+    { path: "./fonts/BarlowCondensed-Bold.woff2", weight: "700" },
+    { path: "./fonts/BarlowCondensed-ExtraBold.woff2", weight: "800" },
   ],
   variable: "--font-headings",
   display: "swap",
 });
 const bodyFont = localFont({
   src: [
-    { path: "./fonts/SourceSans3-Regular.ttf", weight: "400" },
-    { path: "./fonts/SourceSans3-SemiBold.ttf", weight: "600" },
+    { path: "./fonts/SourceSans3-Regular.woff2", weight: "400" },
+    { path: "./fonts/SourceSans3-SemiBold.woff2", weight: "600" },
   ],
   variable: "--font-body",
   display: "swap",

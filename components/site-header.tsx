@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 const navigation = [["/actualites", "Actualités"], ["/matchs", "Matchs"], ["/equipe", "Équipe"], ["/histoire", "Histoire"], ["/palmares", "Palmarès"], ["/boutique", "Boutique"]];
+const mobileNavigation = [...navigation, ["/partenaires", "Partenaires"], ["/contact", "Contact"]];
 export default function SiteHeader() {
     const pathname = usePathname();
     const overlaysHero = pathname === "/" || pathname === "/equipe";
@@ -31,8 +32,8 @@ export default function SiteHeader() {
             window.cancelAnimationFrame(frame);
         };
     }, []);
-    function links() {
-        return navigation.map(([url, label]) => <Link key={url} href={url} aria-current={pathname.startsWith(url) ? "page" : undefined} onClick={() => { if (menu.current)
+    function links(items = navigation) {
+        return items.map(([url, label]) => <Link key={url} href={url} aria-current={pathname.startsWith(url) ? "page" : undefined} onClick={() => { if (menu.current)
             menu.current.open = false; }}>{label}</Link>);
     }
     return <><header className={`site-header ${overlaysHero ? "header-over-hero" : "header-solid"}`} ref={header}>
@@ -48,7 +49,7 @@ export default function SiteHeader() {
         menu.current.querySelector("summary")?.focus();
     } }}>
         <summary><span className="menu-bars" aria-hidden="true"/>Menu</summary>
-        <nav aria-label="Navigation mobile">{links()}<Link href="/partenaires">Partenaires</Link><Link href="/contact">Contact</Link></nav>
+        <nav aria-label="Navigation mobile">{links(mobileNavigation)}</nav>
       </details>
     </div><div className="nav-accent" aria-hidden="true"/>
   </header>{!overlaysHero && <div className="header-spacer" aria-hidden="true" />}</>;
