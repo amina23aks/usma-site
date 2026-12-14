@@ -1145,4 +1145,23 @@ Expected: `verified: true`, `readOnly: true`, `restrictedFunctions: true`. See
 This verifies the backup snapshot, not current Neon content, full schema parity,
 provider media or hosted grants. No migration, dependency, hosted data change or
 provider configuration is required. The owner created and integrity-verified a
-real Neon backup on 13 December; the existing local copy still needs this check.
+real Neon backup on 13 December and confirmed the existing local copy on
+14 December: 10 matching tables, readOnly:true and restrictedFunctions:true.
+
+
+### Public loading, navigation and readability review (14 December)
+
+The next focused pass uses the same four local font families/weights in WOFF2:
+644,064 source font bytes become 216,020 (about 66% smaller), with Unicode maps,
+glyph counts and metrics preserved. Original TTFs and OFL licences remain.
+Contact and Partners now close the mobile menu and identify the current page.
+Viewport minimum heights prevent the footer from jumping when news/squad data
+arrive, and secondary text/over-photo navigation contrast is stronger.
+
+See [the public review and owner checks](docs/public-review.md) for before/after
+file sizes, exact browser coverage and limitations. Lint/types/build, 48 unit
+tests and 18 local production-mode page/viewport checks passed; the selected axe
+rules reported no WCAG A/AA violations. This is a local sample-data review, not a
+field Core Web Vitals measurement or real hosted admin acceptance. PR #16 is a
+separate prerequisite. No database migration, account setting, production content,
+mail service or provider plan changes are involved.

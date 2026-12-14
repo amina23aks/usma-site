@@ -731,7 +731,7 @@ textarea:focus-visible {
 .page-content {
   padding-top: 46px;
   padding-bottom: 70px;
-  min-height: 65vh;
+  min-height: calc(100svh - 98px);
 }
 .page-heading {
   padding-block: 14px 32px;
@@ -1610,6 +1610,7 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 .team-roster-mini a > span:first-child { color: #f3a8b9; font: 700 1.3rem var(--font-headings); }
 .team-roster-mini strong { font-size: .85rem; }
 .team-roster-mini small { color: #c3b2bd; font-size: .7rem; }
+.squad-page { min-height:100svh; }
 .squad-campaign { position: relative; min-height: 530px; color: white; isolation: isolate; overflow: hidden; background: #171719; }
 .squad-campaign > img { object-fit: cover; object-position: 58% center; z-index: -2; }
 .squad-campaign::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#141316d9,transparent 78%); z-index: -1; }
@@ -1683,7 +1684,7 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 .footer-v2 .social-links a { display: inline-flex; align-items: center; gap: 8px; font-size: .72rem; margin: 0; }
 .social-links svg { width: 18px; height: 18px; }
 .footer-v2 .footer-club-site { margin-top: 25px; font-size: .75rem; }
-.footer-large-word { font: 800 clamp(7rem,25vw,23rem) var(--font-headings); letter-spacing: -.03em; color: #a3465e; line-height: .8; user-select: none; }
+.footer-large-word { font: 800 clamp(7rem,25vw,23rem) var(--font-headings); letter-spacing: -.03em; color: #bf7388; line-height: .8; user-select: none; }
 .footer-v2 .footer-bottom { border-color: #e0b1bd50; padding-block: 22px; margin-top: 15px; color: #deb9c4; font-size: .65rem; gap: 20px; }
 .footer-v2 .footer-bottom a { margin: 0; font-size: .7rem; }
 @media (max-width: 1000px) {
@@ -1820,7 +1821,7 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
 .site-header .nav-brand:hover .club-crest { transform: none; filter: drop-shadow(0 0 12px #e3bb6680); }
 .header-spacer { height: 98px; }
 .site-header.header-over-hero:not(.is-scrolled) {
-  background: transparent; border-color: transparent; backdrop-filter: none;
+  background: linear-gradient(180deg,#101217cc,#10121799); border-color: transparent; backdrop-filter: none;
   color: white; box-shadow: none;
 }
 .site-header.header-over-hero:not(.is-scrolled) .desktop-nav a { color: #fff; text-shadow: 0 1px 8px #0006; }
@@ -1925,6 +1926,7 @@ button:focus-visible,[tabindex="0"]:focus-visible { outline: 3px solid #327cc1; 
   .site-header .header-inner, .site-header.is-scrolled .header-inner { height: 82px; min-height: 82px; }
   .site-header .club-crest, .site-header.is-scrolled .club-crest { width: 66px; height: 74px; }
   .header-spacer { height: 84px; }
+  .page-content { min-height:calc(100svh - 84px); }
   .hero-copy { padding-block: 145px 106px; }
   .hero::after { background: linear-gradient(90deg,#170d18e6,#210e1b77),linear-gradient(0deg,#160c19b8,transparent); }
   .team-identity { gap: 6px; }
@@ -2143,7 +2145,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .squad-live-caption { position:relative; padding:17px 18px 19px; min-height:116px; }
 .squad-live-caption>p { margin:0 0 6px; font-size:10px; color:#a30c2f; }
 .squad-live-caption>h2 { font-size:25px; line-height:1.08; margin:0 25px 0 0; overflow-wrap:anywhere; }
-.squad-card-number { position:absolute; right:15px; top:15px; font:700 24px/1 var(--font-headings); color:#b8a99b; }
+.squad-card-number { position:absolute; right:15px; top:15px; font:700 24px/1 var(--font-headings); color:#75665a; }
 .squad-card-arrow { display:block; color:#a30c2f; margin-top:10px; font-size:16px; }
 .squad-mini-grid .squad-live-caption { padding:13px; min-height:126px; }
 .squad-mini-grid .squad-live-caption h2 { font-size:22px; margin-right:14px; }
@@ -2151,7 +2153,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .squad-mini-grid .player-portrait-label { font-size:8px; }
 .squad-live-empty { padding:30px; border:1px solid #d8d1c8; border-radius:14px; background:#fff; color:#625e59; }
 .dark-section .squad-live-empty { color:#ccc5bf; background:#27272b; border-color:#414044; }
-.squad-data-note { margin:26px 0 0; max-width:750px; color:#8a8077; font-size:12px; line-height:1.6; }
+.squad-data-note { margin:26px 0 0; max-width:750px; color:#71655d; font-size:12px; line-height:1.6; }
 .player-profile { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:60px; align-items:start; margin-top:30px; }
 .player-profile>.player-portrait { border-radius:14px; }
 .player-profile-copy { min-width:0; }
@@ -2191,15 +2193,15 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .home-history-archive .home-history-image { min-height:0; aspect-ratio:1.32; border-radius:4px; background:#e5ded3; }
 .home-history-archive .home-history-image img { object-fit:contain; object-position:center; }
 .home-history-archive .home-history-image>span { font-size:clamp(48px,7vw,88px); bottom:12px; left:18px; }
-.home-history-archive figcaption { color:#81766d; font-size:11px; margin-top:12px; line-height:1.6; }
+.home-history-archive figcaption { color:#71655d; font-size:11px; margin-top:12px; line-height:1.6; }
 .home-history-archive a { text-underline-offset:3px; text-decoration:underline; }
 .home-history-copy>p:not(.eyebrow) { max-width:460px; }
 .history-photo { margin:0; min-width:0; }
 .history-photo .history-spread-art { min-height:0; aspect-ratio:4/3; border-radius:4px; background:#e7e0d8; }
 .history-photo .history-spread-art>img { object-fit:contain; object-position:center; }
-.history-photo figcaption { font-size:11px; color:#80766d; line-height:1.65; margin-top:12px; }
+.history-photo figcaption { font-size:11px; color:#71655d; line-height:1.65; margin-top:12px; }
 .history-photo figcaption a { text-decoration:underline; text-underline-offset:3px; }
-.history-fact-source { font-size:12px; color:#946553; text-decoration:underline; text-underline-offset:4px; }
+.history-fact-source { font-size:12px; color:#865845; text-decoration:underline; text-underline-offset:4px; }
 .heritage-image { background:#ddd3c7; }
 .heritage-image img { object-fit:contain; object-position:center; }
 .heritage-image>span { border-radius:4px; }
