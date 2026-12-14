@@ -18,7 +18,7 @@ const quote=(value:string)=>'"'+value.replaceAll('"','""')+'"';
 function binary(name:string,directory?:string){return directory?path.join(directory,process.platform==='win32'?name+'.exe':name):name;}
 export function restoreTarget(value:string,target:string){
   const url=new URL(value);
-  if(target!=='usma_restore_test'||!['postgres:','postgresql:'].includes(url.protocol)||!['localhost','127.0.0.1','[::1]'].includes(url.hostname)||decodeURIComponent(url.pathname.slice(1))!=='usma_restore_test'||!url.username||[...url.searchParams.keys()].some(key=>key!=='sslmode'))throw new BackupError('Restore drills accept only an empty loopback usma_restore_test database.');
+  if(target!=='usma_restore_test'||!['postgres:','postgresql:'].includes(url.protocol)||!['localhost','127.0.0.1','[::1]'].includes(url.hostname)||decodeURIComponent(url.pathname.slice(1))!=='usma_restore_test'||!url.username||[...url.searchParams.keys()].some(key=>key!=='sslmode'))throw new BackupError('Restore operations accept only the loopback usma_restore_test database; restore-drill additionally requires it to be empty.');
   return url;
 }
 function cleanEnvironment(){
@@ -107,6 +107,31 @@ export async function verifyBackup(file:string){
   if(info.size!==manifest.bytes||await hash(file)!==manifest.sha256)throw new BackupError('Backup integrity verification failed. Restore was not attempted.');
   return manifest;
 }
+function assertMatchingTables(actual:Manifest['tables'],expected:Manifest['tables']){
+  if(Object.keys(actual).length!==Object.keys(expected).length||Object.keys(actual).some(name=>actual[name].count!==expected[name]?.count||actual[name].digest!==expected[name]?.digest))throw new BackupError('Restored row counts/content fingerprints differ from the backup snapshot. Keep the test target for inspection.');
+}
+export async function verifyRestoredBackup(file:string,connectionString:string,target:string){
+  restoreTarget(connectionString,target);
+  const manifest=await verifyBackup(file);
+  const client=new Client({connectionString,connectionTimeoutMillis:5000,query_timeout:120000});let connected=false;
+  try{
+    await client.connect();connected=true;
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    await client.query("SET LOCAL statement_timeout='120s'");
+    await database(client,target);
+    const restored=await inventory(client);assertMatchingTables(restored,manifest.tables);
+    const [{unsafe}]=(await client.query<{unsafe:boolean}>("SELECT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl,acldefault('f',p.proowner))) a WHERE n.nspname='public' AND p.prosecdef AND a.grantee=0 AND a.privilege_type='EXECUTE') AS unsafe")).rows;
+    if(unsafe)throw new BackupError('Restored restricted functions still permit PUBLIC execution. Verification made no permission changes; keep the local test target for review.');
+    return {database:target,tables:Object.keys(restored).length,verified:true,readOnly:true,restrictedFunctions:true};
+  }catch(error){
+    if(error instanceof BackupError)throw error;
+    const candidate=error as {message?:unknown;code?:unknown};
+    throw postgresFailure(typeof candidate?.message==='string'?candidate.message:'','restore-verification',typeof candidate?.code==='string'?candidate.code:undefined);
+  }finally{
+    if(connected)try{await client.query('ROLLBACK');}catch{}
+    try{await client.end();}catch{}
+  }
+}
 export async function restoreDrill(file:string,connectionString:string,target:string,pgBin?:string){
   const url=restoreTarget(connectionString,target),manifest=await verifyBackup(file),restoreMajor=await version('pg_restore',pgBin);
   if(restoreMajor<manifest.dumpMajor)throw new BackupError('pg_restore must be at least the backup tool major version.');
@@ -114,7 +139,7 @@ export async function restoreDrill(file:string,connectionString:string,target:st
   try{
     await client.connect();const serverMajor=await database(client,target);if(serverMajor<manifest.dumpMajor)throw new BackupError('Use a restore-test server at least as new as the backup tool major version.');
     const [{objects}]=(await client.query<{objects:string}>("SELECT ((SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname !~ '^pg_(toast|temp)')+(SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname NOT IN ('pg_catalog','information_schema') AND n.nspname !~ '^pg_'))::text AS objects")).rows;
-    if(objects!=='0')throw new BackupError('Restore target is not empty. No reset, clean, drop or overwrite is performed.');
+    if(objects!=='0')throw new BackupError('Restore target is not empty. No reset, clean, drop or overwrite is performed. To check an earlier local restore without changes, use verify-restore with the same backup, restore profile and target.');
     // The fresh database already has its empty public schema. Exclude only that
     // schema-creation TOC entry, not tables, functions, constraints or data.
     const listing=await runPostgresTool(binary('pg_restore',pgBin),['--list',file],cleanEnvironment(),'archive-list');
@@ -126,7 +151,7 @@ export async function restoreDrill(file:string,connectionString:string,target:st
     const functions=(await client.query<{signature:string}>("SELECT format('%I.%I(%s)',n.nspname,p.proname,pg_get_function_identity_arguments(p.oid)) AS signature FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.prosecdef")).rows;
     for(const {signature} of functions)await client.query(`REVOKE ALL ON FUNCTION ${signature} FROM PUBLIC`);
     const restored=await inventory(client);
-    if(Object.keys(restored).length!==Object.keys(manifest.tables).length||Object.keys(restored).some(name=>restored[name].count!==manifest.tables[name]?.count||restored[name].digest!==manifest.tables[name]?.digest))throw new BackupError('Restored row counts/content fingerprints differ from the backup snapshot. Keep the test target for inspection.');
+    assertMatchingTables(restored,manifest.tables);
     await client.query('ANALYZE');return {database:target,tables:Object.keys(restored).length,verified:true};
   }finally{await client.end();if(listDirectory)await rm(listDirectory,{recursive:true,force:true});}
 }
