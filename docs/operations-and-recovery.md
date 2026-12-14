@@ -111,6 +111,31 @@ For another drill, the owner can inspect/remove the old local test copy in pgAdm
 and create a fresh empty `usma_restore_test`; the tool never deletes it for you.
 Do not change the website's DATABASE_URL to the drill database.
 
+### Check an existing local restore without deleting it
+
+If `restore-drill` reports that the target is not empty, do not assume that the
+backup is damaged or that tables need deletion. An earlier restore may already
+have populated it. Table names alone do not prove that contents match. Use:
+
+```powershell
+node --import tsx scripts/backup-database.ts verify-restore --backup "C:\USMA-Backups\YOUR_BACKUP_DIRECTORY\database.dump" --restore-env-file .env.restore.local --target usma_restore_test
+```
+
+This validates the dump's integrity, restricts the target to the same loopback
+test database, and reads table counts/content fingerprints in a read-only
+repeatable-read transaction. It also refuses PUBLIC execution on any restored
+public SECURITY DEFINER function. It does not invoke pg_restore, need `--pg-bin`,
+write/delete data, change grants or repair mismatches. SELECT-only table access
+is sufficient. It does not load any hosted profile or compare against today's
+Neon data; it compares the local copy to the chosen backup snapshot.
+
+Expected: `verified: true`, `readOnly: true`, `restrictedFunctions: true`, and the
+manifest table count. A mismatch or unsafe permission fails without exposing row
+contents or changing the local copy. Preserve that copy for review. Passing
+confirms the checked table data and restricted-function PUBLIC permissions; it
+does not prove full schema equivalence, hosted runtime ACLs, photos or account
+recovery. The original `restore-drill` still refuses every nonempty target.
+
 CI performs this exercise with synthetic data on its own temporary PostgreSQL 18
 service, including checksum failure, target/overwrite refusal, unchanged source
 records and restricted-function permissions. That proves the tool flow; it does

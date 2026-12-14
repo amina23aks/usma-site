@@ -1124,3 +1124,25 @@ schema/credentials. Native failures report bounded, fixed safe codes and phases;
 raw stderr is never printed. See the recovery guide for the complete commands.
 Hosted backup success remains an owner check; no real credentials are available
 in CI and a passed diagnostic is not proof of a verified backup.
+
+### Verify an existing local restore (14 December)
+
+PR #15 is merged. When `restore-drill` refuses a nonempty `usma_restore_test`,
+`verify-restore` now compares that existing local copy to the selected backup
+without deleting or restoring anything. It verifies archive integrity, exact
+public-table names/counts/content fingerprints and absence of PUBLIC execution on
+public SECURITY DEFINER functions, using a read-only repeatable-read transaction.
+The loopback/name/query-parameter guards remain enforced. A difference fails
+without changing data or grants; the original restore still requires emptiness.
+No native PostgreSQL tool is invoked for this verification.
+
+```powershell
+node --import tsx scripts/backup-database.ts verify-restore --backup "C:\USMA-Backups\YOUR_BACKUP_DIRECTORY\database.dump" --restore-env-file .env.restore.local --target usma_restore_test
+```
+
+Expected: `verified: true`, `readOnly: true`, `restrictedFunctions: true`. See
+[the recovery guide](docs/operations-and-recovery.md) for scope and owner checks.
+This verifies the backup snapshot, not current Neon content, full schema parity,
+provider media or hosted grants. No migration, dependency, hosted data change or
+provider configuration is required. The owner created and integrity-verified a
+real Neon backup on 13 December; the existing local copy still needs this check.

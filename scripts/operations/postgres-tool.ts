@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 
 export class BackupError extends Error {}
-export type PostgresPhase = 'tool-version' | 'database-connection' | 'snapshot' | 'schema-probe' | 'backup-export' | 'archive-list' | 'restore';
+export type PostgresPhase = 'tool-version' | 'database-connection' | 'snapshot' | 'schema-probe' | 'backup-export' | 'archive-list' | 'restore' | 'restore-verification';
 const advice = {
   PG_AUTH: 'Authentication failed. Check DIRECT_URL credentials privately; do not paste them into chat.',
   PG_TLS: 'TLS/certificate/channel-binding negotiation failed. Check the private connection settings and PostgreSQL client installation. Do not disable TLS.',
